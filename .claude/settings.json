@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "godot-prompter-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "jame581/GodotPrompter",
+        "ref": "30da60cd25a64c7d32096c42b5efe5d73a1f5cc0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "godot-prompter@godot-prompter-marketplace": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node tools/test.mjs *)",
+      "Bash(node tools/screenshot.mjs *)",
+      "Bash(node tools/risk.mjs *)",
+      "Bash(node tools/check-docs.mjs *)",
+      "Bash(node tools/automation-stats.mjs *)",
+      "Bash(node tools/doctor.mjs)",
+      "Bash(node --test *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)"
+    ],
+    "deny": [
+      "Edit(/game/addons/**)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.mjs"], "timeout": 15 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs"], "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}

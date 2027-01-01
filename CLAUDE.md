@@ -1,0 +1,37 @@
+# Dark fantasy dungeon crawler (munkacím)
+
+Souls-szerű, low poly, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
+Ketten fejlesztik. Az ötlet és a játékélmény megítélése az övék, a megvalósítás Claude-é.
+
+## Munkamenet
+`/idea` → `/plan` → `/build <issue>` (kód, QA, javítás, PR). Történethez `/story`, a folyamat javításához `/optimize`.
+Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokumentáció akkor sem marad el.
+
+## Szabályok
+- Kreatív döntést (történet, hangulat, játékszabály, egyensúly) ne hozz meg csendben: kérdezz, vagy jelöld `JAVASLAT`-nak.
+- A main ágra csak PR-rel kerül változás. Merge: `node tools/automerge.mjs <PR>`. A PR-t sosem te hagyod jóvá.
+- Tesztet ne törölj, ne hagyj ki és ne gyengíts azért, hogy zöld legyen. Hibajavításhoz előbb a hibát megfogó teszt készül.
+- Csak azt mondd késznek, amit lefuttattál. Ha valami nem ellenőrizhető, írd le.
+- Egy jelenetfájlt (`.tscn`) egyszerre csak egy ág módosít. Kezdés előtt nézd meg a nyitott PR-eket.
+- `game/addons/` külső kód, ne módosítsd.
+
+## Kód
+- Kód, fájlnév, commit: angol. Dokumentáció és beszélgetés: magyar.
+- `game/src/<terület>/` logika, `game/scenes/` jelenetek, `game/assets/` modellek és hangok, `game/tests/` a `src` tükörképe (`*_test.gd`).
+- Minden változó, paraméter és visszatérés típusos. A hangolható érték `@export`, nem szám a kód közepén.
+- A szabályok (sebzés, állóképesség, állapotok) jelenet nélkül is tesztelhetők legyenek.
+- Commit: `feat|fix|docs|test|chore: rövid leírás (#issue)`.
+
+## Parancsok
+- `node tools/test.mjs` teljes teszt. Szűkítve: `--suite res://tests/<fájl>`
+- `node tools/screenshot.mjs --scene res://scenes/<x>.tscn` kép a `.qa/` mappába
+- `node tools/risk.mjs` automatikus vagy emberi merge
+- `node tools/check-docs.mjs --base main` dokumentáció
+- `node tools/doctor.mjs` hiányzó eszközök
+
+## Dokumentáció
+Minden PR-hez új fájl kell: `docs/devlog/`. Játékkódnál `docs/automation/log/` is. Sablonok: `_template` fájlok.
+Kánon: `docs/story/`. Döntések oka: `docs/decisions/`. Részletes folyamat: `README.md`.
+
+## GodotPrompter
+Új Godot-rendszer előtt (nem meglévő kód módosításakor) hívd meg az illő `godot-prompter:*` skillt. Subagentekre is érvényes. Ha az ottani folyamat ütközik az ittenivel, ez a fájl az erősebb.

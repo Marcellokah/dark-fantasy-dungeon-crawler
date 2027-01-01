@@ -1,0 +1,52 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { validateLog } from './automation.mjs';
+
+const SCENE = /\bCH\d{2}-S\d{2}\b/g;
+
+function markdown(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? markdown(p) : p.endsWith('.md') ? [p] : [];
+  });
+}
+
+/** Consistency problems in docs/. Files starting with _ are templates. */
+export function docProblems(root) {
+  const problems = [];
+  const files = markdown(join(root, 'docs')).map((p) => ({ p, rel: relative(root, p).replaceAll('\\', '/'), text: readFileSync(p, 'utf8') }));
+  const scenes = new Map();
+  for (const { rel, text } of files) {
+    if (!rel.startsWith('docs/story/script/') || /\/_/.test(rel)) continue;
+    for (const [, id] of text.matchAll(/^##\s+(CH\d{2}-S\d{2})\b/gm)) {
+      if (scenes.has(id)) problems.push(`${rel}: ${id} already defined in ${scenes.get(id)}`);
+      scenes.set(id, rel);
+    }
+  }
+  for (const { p, rel, text } of files) {
+    if (/\/_/.test(rel)) continue;
+    const prose = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+    if (/^docs\/(specs|devlog|story)\//.test(rel)) {
+      for (const [id] of prose.matchAll(SCENE)) if (!scenes.has(id)) problems.push(`${rel}: unknown scene ${id}`);
+    }
+    for (const [, target] of prose.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+      if (!/^[a-z]+:/i.test(target) && !existsSync(join(dirname(p), decodeURIComponent(target)))) problems.push(`${rel}: broken link ${target}`);
+    }
+  }
+  const logs = join(root, 'docs/automation/log');
+  for (const f of existsSync(logs) ? readdirSync(logs).filter((x) => x.endsWith('.json')) : []) {
+    try { for (const b of validateLog(JSON.parse(readFileSync(join(logs, f), 'utf8')))) problems.push(`docs/automation/log/${f}: ${b}`); }
+    catch (e) { problems.push(`docs/automation/log/${f}: ${e.message}`); }
+  }
+  return problems;
+}
+
+/** What a PR must document, judged by what it changes. */
+export function missingDocs(files) {
+  const added = (re) => files.some((f) => f.status === 'added' && re.test(f.path));
+  const out = [];
+  if (!added(/^docs\/devlog\/\d{4}-\d{2}-\d{2}-.+\.md$/)) out.push('new docs/devlog/YYYY-MM-DD-<issue>-<name>.md is missing');
+  if (files.some((f) => /^game\/(src|scenes|assets)\//.test(f.path)) && !added(/^docs\/automation\/log\/.+\.json$/)) out.push('new docs/automation/log/<issue>-<name>.json is missing');
+  return out;
+}

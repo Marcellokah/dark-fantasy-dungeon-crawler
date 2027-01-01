@@ -1,0 +1,3 @@
+# The gate decides who must review. This only requests the review automatically.
+# Replace with both GitHub user names, see docs/automation/setup.md
+# * @elso @masodik

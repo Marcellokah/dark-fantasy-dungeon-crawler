@@ -1,0 +1,7 @@
+.godot/
+game/reports/
+.qa/
+build/
+*.tmp
+.claude/settings.local.json
+CLAUDE.local.md

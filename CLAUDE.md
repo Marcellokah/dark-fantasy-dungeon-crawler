@@ -25,6 +25,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 ## Látvány
 - Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
 - Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
+- Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.
 - Dark fantasy: fakó színek, kevés fényforrás. Nem vidám, nem mesekönyvszerű.
 
 ## Parancsok

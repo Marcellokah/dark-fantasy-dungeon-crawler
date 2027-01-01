@@ -91,7 +91,8 @@ A történet jelenetei azonosítót kapnak (`CH01-S03`), a specifikációk erre 
 2. 10 új napló után Claude a munkamenet elején szól, hogy érdemes lefuttatni az `/optimize` parancsot.
 3. Az `/optimize` legalább két naplóban látott mintára javasol megoldást: scriptet, hookot, tesztet vagy törlést.
 4. Minden elfogadott javaslat külön PR, amelyet a másik fejlesztő hagy jóvá.
-5. A következő elemzés visszaméri, hogy használt-e. Ha nem, a visszavonását javasolja.
+5. Az `/optimize` és a `/plan` azt is megnézi, hogy kell-e új [külső skill](docs/automation/third-party.md). Telepíteni csak jóváhagyással lehet.
+6. A következő elemzés visszaméri, hogy használt-e. Ha nem, a visszavonását javasolja.
 
 A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyási szabályokat.
 
@@ -105,7 +106,7 @@ A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyás
 ```text
 CLAUDE.md            közös szabályok Claude-nak
 .claude/agents/      qa, reviewer, fixer
-.claude/skills/      a fenti parancsok és két külső skill
+.claude/skills/      a fenti parancsok és négy külső skill
 .claude/hooks/       tiltott műveletek, munkamenet-indítás
 .github/             CI, human-gate, sablonok
 docs/                dokumentáció és forgatókönyv

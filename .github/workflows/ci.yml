@@ -1,6 +1,8 @@
 name: ci
 on:
   pull_request:
+    # Label changes too: human-gate runs after this workflow and reads the labels.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 permissions:

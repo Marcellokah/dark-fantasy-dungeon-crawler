@@ -1,3 +1,9 @@
-# The gate decides who must review. This only requests the review automatically.
-# Replace with both GitHub user names, see docs/automation/setup.md
-# * @elso @masodik
+# Requests the review automatically. Whether it is required is decided by tools/lib/risk.mjs.
+/.claude/ @Marcellokah @Danifeka
+/.github/ @Marcellokah @Danifeka
+/tools/ @Marcellokah @Danifeka
+/CLAUDE.md @Marcellokah @Danifeka
+/docs/story/ @Marcellokah @Danifeka
+/docs/specs/ @Marcellokah @Danifeka
+/game/scenes/ @Marcellokah @Danifeka
+/game/assets/ @Marcellokah @Danifeka

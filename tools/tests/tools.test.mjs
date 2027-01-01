@@ -55,6 +55,11 @@ test('guard blocks forbidden commands and allows normal ones', () => {
   const run = (command, branch = 'feat/1-x', hasCommits = true) => verdict({ tool_name: 'Bash', tool_input: { command } }, { branch, hasCommits });
   for (const c of ['gh pr merge 3 --squash', 'gh pr review 3 --approve', 'git push --force', 'git push -f origin x', 'git push origin main', 'git push origin HEAD:main', 'git commit --no-verify -m x', 'git push origin +x']) assert.ok(run(c), c);
   for (const c of ['git push -u origin feat/1-x', 'git push --force-with-lease', 'git commit -m "never git push --force to main"', 'gh pr view 3', 'git log main']) assert.equal(run(c), null, c);
+  assert.equal(run('git push -u origin feat/1-x\ngh api x -f a=b'), null);
+  assert.ok(run('git push \\\n  --force'));
+  assert.ok(run('git status\ngit push -f origin x'));
+  assert.equal(run('git push -q -u origin feat/1-x', 'main'), null);
+  for (const c of ['git push', 'git push origin', 'git push -u origin HEAD', 'git push origin main']) assert.ok(run(c, 'main'), c);
   assert.ok(run('git commit -m x', 'main'));
   assert.equal(run('git commit -m x', 'main', false), null);
   assert.equal(run('git switch -c feat/2-y && git commit -m x', 'main'), null);

@@ -1,9 +1,11 @@
 # Sets the "human-gate" commit status: green when the change is low risk, or the
 # other developer approved the latest commit. Runs the rules from main, never code from the PR.
+# Starts after ci instead of on pull_request_target, which GitHub blocks in public repositories.
 name: human-gate
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
   pull_request_review:
     types: [submitted, dismissed]
 permissions:
@@ -11,9 +13,11 @@ permissions:
   pull-requests: read
   statuses: write
 concurrency:
-  group: human-gate-${{ github.event.pull_request.number }}
+  group: human-gate-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
 jobs:
   gate:
+    # Empty for pushes to main and for forks: a fork never passes the gate on its own.
+    if: github.event.pull_request || github.event.workflow_run.pull_requests[0]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,5 +27,5 @@ jobs:
           persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
         run: node tools/gate.mjs

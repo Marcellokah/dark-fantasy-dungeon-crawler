@@ -1,10 +1,14 @@
 class_name FighterRig
 extends Node3D
-## Low poly humanoid made of code, with procedural animation. Joints ease
+## Blocky pixel art humanoid made of code, with procedural animation. Joints ease
 ## toward target poses, so every transition is smooth. Forward is -Z.
 
 const JOINTS: Array[StringName] = [&"hips", &"spine", &"head", &"arm_l", &"arm_r", &"fore_l", &"fore_r", &"leg_l", &"leg_r", &"shin_l", &"shin_r"]
 const TRAIL_POINTS: int = 14
+const LEATHER: Color = Color("3b271a")
+const GOLD: Color = Color("a07c36")
+const RUST: Color = Color("6e3a22")
+const PLUME: Color = Color("7d1a20")
 
 var joints: Dictionary[StringName, Node3D] = {}
 var blade_base: Node3D
@@ -24,9 +28,9 @@ var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
 
 
 func build(is_player: bool, bulky: bool = false) -> void:
-	var metal: Color = Color("4a4e57") if is_player else Color("3a332c")
-	var cloth: Color = Color("4d1518") if is_player else Color("2c2620")
-	var bone: Color = Color("4a4e57") if is_player else Color("b3a689")
+	var metal: Color = Color("7c8799") if is_player else Color("5a4a42")
+	var cloth: Color = Color("6b1a20") if is_player else Color("3b3040")
+	var bone: Color = Color("c4b894")
 	_pivot = Node3D.new()
 	_pivot.position.y = 0.95
 	add_child(_pivot)
@@ -40,50 +44,7 @@ func build(is_player: bool, bulky: bool = false) -> void:
 		_joint(StringName("leg_" + suffix), joints[&"hips"], Vector3(0.12 * side, -0.03, 0))
 		_joint(StringName("shin_" + suffix), joints[StringName("leg_" + suffix)], Vector3(0, -0.43, 0))
 
-	var thick: float = 1.0 if is_player or bulky else 0.62
-	var part: LowPolyBatch = LowPolyBatch.new(3)
-	part.prism(0.17 * thick, 0.2 * thick, 0.2, 6, _at(0, 0, 0), cloth, 0.008)
-	_attach(part, &"hips", 0.9, 0.0)
-	part = LowPolyBatch.new(4)
-	part.prism(0.27 * thick, 0.17 * thick, 0.46, 7, _at(0, 0.27, 0), metal, 0.012)
-	part.box(Vector3(0.2, 0.28, 0.1) * thick, _at(0, 0.3, -0.16 * thick), metal.lightened(0.12), 0.012)
-	part.prism(0.07, 0.09, 0.12, 6, _at(0, 0.53, 0), bone.darkened(0.2))
-	for side: int in [-1, 1]:
-		part.rock(0.14 * thick, _at(0.3 * side, 0.48, 0), metal.lightened(0.08), 0.015)
-	_attach(part, &"spine", 0.42 if is_player else 0.85, 0.65 if is_player else 0.1)
-
-	part = LowPolyBatch.new(5)
-	if is_player or bulky:
-		part.prism(0.09, 0.145, 0.28, 7, _at(0, 0.13, 0), metal.lightened(0.1), 0.006)
-		part.prism(0.0, 0.09, 0.12, 7, _at(0, 0.33, 0), metal)
-		part.box(Vector3(0.22, 0.028, 0.05), _at(0, 0.15, -0.115), Color("050505"))
-	else:
-		part.rock(0.13, _at(0, 0.14, 0), bone, 0.01)
-		part.box(Vector3(0.13, 0.08, 0.1), _at(0, 0.04, -0.06), bone.darkened(0.15), 0.008)
-	_attach(part, &"head", 0.45 if is_player else 0.8, 0.6 if is_player else 0.0)
-	if not is_player:
-		var eyes: LowPolyBatch = LowPolyBatch.new(6)
-		var eye_color: Color = Color("ff5a1f") if bulky else Color("7fd6ff")
-		for side: int in [-1, 1]:
-			eyes.box(Vector3(0.032, 0.02, 0.02), _at(0.05 * side, 0.155, -0.135), eye_color)
-		joints[&"head"].add_child(eyes.build(1.0, 0.0, 7.0))
-
-	for suffix: String in ["l", "r"]:
-		part = LowPolyBatch.new(7)
-		part.prism(0.085 * thick, 0.07 * thick, 0.3, 6, _at(0, -0.15, 0), bone if not bulky else metal, 0.006)
-		_attach(part, StringName("arm_" + suffix), 0.5, 0.4 if is_player else 0.0)
-		part = LowPolyBatch.new(8)
-		part.prism(0.075 * thick, 0.06 * thick, 0.28, 6, _at(0, -0.13, 0), metal if is_player or bulky else bone, 0.006)
-		part.rock(0.065, _at(0, -0.3, 0), cloth.darkened(0.3), 0.006)
-		_attach(part, StringName("fore_" + suffix), 0.5, 0.5 if is_player else 0.0)
-		part = LowPolyBatch.new(9)
-		part.prism(0.11 * thick, 0.08 * thick, 0.43, 6, _at(0, -0.21, 0), cloth if is_player or bulky else bone, 0.008)
-		_attach(part, StringName("leg_" + suffix), 0.85, 0.0)
-		part = LowPolyBatch.new(10)
-		part.prism(0.085 * thick, 0.06 * thick, 0.42, 6, _at(0, -0.21, 0), metal if is_player or bulky else bone, 0.006)
-		part.box(Vector3(0.11, 0.08, 0.24), _at(0, -0.44, -0.05), metal.darkened(0.3), 0.008)
-		_attach(part, StringName("shin_" + suffix), 0.5, 0.5 if is_player else 0.0)
-
+	_build_body(is_player, bulky, metal, cloth, bone)
 	if is_player:
 		_add_cape(cloth)
 	_add_weapon(1.35 if bulky else 1.0, is_player)
@@ -97,6 +58,89 @@ func build(is_player: bool, bulky: bool = false) -> void:
 	_target_idle()
 	for joint: StringName in JOINTS:
 		joints[joint].rotation = _pose[joint]
+
+
+func _build_body(is_player: bool, bulky: bool, metal: Color, cloth: Color, bone: Color) -> void:
+	var armored: bool = is_player or bulky
+	var shine: float = 0.15 if armored else 0.0
+	var part: PixelBatch = _part(3)
+	if armored:
+		part.box(Vector3(0.38, 0.2, 0.26), _at(0, 0.0, 0), cloth)
+		part.box(Vector3(0.41, 0.07, 0.29), _at(0, 0.09, 0), LEATHER)
+		part.box(Vector3(0.1, 0.1, 0.03), _at(0, 0.09, -0.15), GOLD if is_player else RUST)
+		for side: int in [-1, 1]:
+			part.box(Vector3(0.14, 0.2, 0.31), _at(0.15 * side, -0.1, 0), metal.darkened(0.15))
+		part.box(Vector3(0.15, 0.34, 0.04), _at(0, -0.15, -0.15), cloth)
+	else:
+		part.box(Vector3(0.28, 0.1, 0.16), _at(0, 0.02, 0), bone.darkened(0.2))
+		part.box(Vector3(0.3, 0.26, 0.19), _at(0, -0.1, 0), cloth)
+	_attach(part, &"hips", 0.85, 0.0)
+
+	part = _part(4)
+	if armored:
+		part.box(Vector3(0.44, 0.46, 0.28), _at(0, 0.28, 0), metal)
+		part.box(Vector3(0.34, 0.26, 0.05), _at(0, 0.36, -0.155), metal.lightened(0.14))
+		part.box(Vector3(0.13, 0.4, 0.03), _at(0, 0.24, -0.19), cloth)
+		part.box(Vector3(0.3, 0.09, 0.3), _at(0, 0.53, 0), metal.darkened(0.25))
+		for side: int in [-1, 1]:
+			part.box(Vector3(0.22, 0.15, 0.28), _at(0.31 * side, 0.5, 0), metal.lightened(0.1))
+			part.box(Vector3(0.24, 0.05, 0.3), _at(0.31 * side, 0.41, 0), GOLD if is_player else RUST)
+			if bulky:
+				part.box(Vector3(0.07, 0.2, 0.07), _at(0.36 * side, 0.66, 0), bone)
+	else:
+		part.box(Vector3(0.09, 0.52, 0.09), _at(0, 0.26, 0.05), bone.darkened(0.15))
+		for row: int in 3:
+			part.box(Vector3(0.36 - row * 0.05, 0.065, 0.22), _at(0, 0.45 - row * 0.115, 0), bone.darkened(0.06 * row))
+		part.box(Vector3(0.5, 0.08, 0.13), _at(0, 0.5, 0), bone)
+		part.box(Vector3(0.18, 0.34, 0.25), _at(-0.14, 0.34, 0), cloth)
+	_attach(part, &"spine", 0.45 if armored else 0.9, shine)
+
+	part = _part(5)
+	if armored:
+		part.box(Vector3(0.36, 0.36, 0.36), _at(0, 0.19, 0), metal.lightened(0.08))
+		part.box(Vector3(0.39, 0.07, 0.39), _at(0, 0.3, 0), metal.darkened(0.1))
+		part.box(Vector3(0.28, 0.06, 0.03), _at(0, 0.21, -0.18), Color("08080a"))
+		part.box(Vector3(0.05, 0.2, 0.04), _at(0, 0.11, -0.185), GOLD if is_player else RUST)
+		for side: int in [-1, 1]:
+			part.box(Vector3(0.03, 0.03, 0.02), _at(0.08 * side, 0.09, -0.185), Color("08080a"))
+			if bulky:
+				part.box(Vector3(0.16, 0.08, 0.09), _at(0.25 * side, 0.32, 0), bone)
+				part.box(Vector3(0.08, 0.2, 0.08), _at(0.31 * side, 0.44, 0), bone.lightened(0.1))
+		if is_player:
+			part.box(Vector3(0.07, 0.13, 0.34), _at(0, 0.43, 0.02), PLUME)
+			part.box(Vector3(0.07, 0.24, 0.1), _at(0, 0.32, 0.22), PLUME)
+	else:
+		part.box(Vector3(0.34, 0.27, 0.34), _at(0, 0.21, 0), bone)
+		part.box(Vector3(0.25, 0.09, 0.27), _at(0, 0.035, -0.02), bone.darkened(0.12))
+		part.box(Vector3(0.04, 0.06, 0.02), _at(0, 0.13, -0.17), Color("14100c"))
+		for side: int in [-1, 1]:
+			part.box(Vector3(0.1, 0.1, 0.02), _at(0.085 * side, 0.21, -0.17), Color("14100c"))
+			part.box(Vector3(0.03, 0.05, 0.02), _at(0.05 * side, 0.05, -0.155), Color("14100c"))
+	_attach(part, &"head", 0.45 if armored else 0.9, shine)
+	if not is_player:
+		var eyes: PixelBatch = _part(6)
+		for side: int in [-1, 1]:
+			eyes.box(Vector3(0.05, 0.035, 0.02), _at(0.08 * side, 0.21, -0.19), Color("ff5a1f") if bulky else Color("7fd6ff"))
+		joints[&"head"].add_child(eyes.build(1.0, 0.0, 6.0))
+
+	for suffix: String in ["l", "r"]:
+		var wide: float = 1.0 if armored else 0.55
+		part = _part(7)
+		part.box(Vector3(0.15 * wide, 0.3, 0.16 * wide), _at(0, -0.15, 0), cloth if armored else bone)
+		_attach(part, StringName("arm_" + suffix), 0.8, 0.0)
+		part = _part(8)
+		part.box(Vector3(0.17 * wide, 0.22, 0.18 * wide), _at(0, -0.12, 0), metal if armored else bone.darkened(0.08))
+		part.box(Vector3(0.13, 0.11, 0.14), _at(0, -0.28, 0), LEATHER if armored else bone.darkened(0.15))
+		_attach(part, StringName("fore_" + suffix), 0.5, shine)
+		part = _part(9)
+		part.box(Vector3(0.18 * wide, 0.43, 0.2 * wide), _at(0, -0.21, 0), cloth.darkened(0.2) if armored else bone)
+		_attach(part, StringName("leg_" + suffix), 0.85, 0.0)
+		part = _part(10)
+		part.box(Vector3(0.19 * wide, 0.36, 0.21 * wide), _at(0, -0.18, 0), metal if armored else bone.darkened(0.08))
+		part.box(Vector3(0.18 if armored else 0.12, 0.11, 0.28), _at(0, -0.42, -0.04), metal.darkened(0.3) if armored else bone.darkened(0.2))
+		if armored:
+			part.box(Vector3(0.14, 0.1, 0.05), _at(0, -0.01, -0.12), metal.lightened(0.14))
+		_attach(part, StringName("shin_" + suffix), 0.5, shine)
 
 
 func flash() -> void:
@@ -240,16 +284,16 @@ func _joint(joint: StringName, parent: Node3D, offset: Vector3) -> void:
 	joints[joint] = node
 
 
-func _attach(part: LowPolyBatch, joint: StringName, roughness: float, metallic: float) -> void:
+func _attach(part: PixelBatch, joint: StringName, roughness: float, metallic: float) -> void:
 	var mesh: MeshInstance3D = part.build(roughness, metallic)
 	mesh.material_overlay = _flash_material
 	joints[joint].add_child(mesh)
 
 
 func _add_cape(color: Color) -> void:
-	var cape: LowPolyBatch = LowPolyBatch.new(12)
+	var cape: PixelBatch = _part(12)
 	for i: int in 4:
-		cape.box(Vector3(0.4 + i * 0.05, 0.24, 0.025), Transform3D(Basis(Vector3.RIGHT, -0.12 - i * 0.05), Vector3(0, 0.4 - i * 0.22, 0.2 + i * 0.035)), color, 0.014)
+		cape.box(Vector3(0.42 + i * 0.03, 0.25, 0.035), Transform3D(Basis(Vector3.RIGHT, -0.1 - i * 0.05), Vector3(0, 0.42 - i * 0.23, 0.18 + i * 0.033)), color)
 	_attach(cape, &"spine", 0.95, 0.0)
 
 
@@ -261,12 +305,15 @@ func _add_weapon(size: float, is_player: bool) -> void:
 	joints[&"fore_r"].add_child(holder)
 	var steel: Color = Color("aeb6c2") if is_player else Color("6b5a4a")
 	var along: Basis = Basis(Vector3.RIGHT, -PI / 2.0)
-	var blade: LowPolyBatch = LowPolyBatch.new(20)
-	blade.box(Vector3(0.065, 0.92, 0.018), Transform3D(along, Vector3(0, 0, -0.62)), steel, 0.004)
-	blade.prism(0.0, 0.038, 0.14, 4, Transform3D(along, Vector3(0, 0, -1.14)), steel)
-	blade.box(Vector3(0.26, 0.05, 0.05), _at(0, 0, -0.14), steel.darkened(0.45))
-	blade.prism(0.022, 0.022, 0.24, 6, Transform3D(along, Vector3.ZERO), Color("2a1a10"))
-	holder.add_child(blade.build(0.28, 0.85))
+	var blade: PixelBatch = _part(20)
+	blade.box(Vector3(0.1, 0.84, 0.035), Transform3D(along, Vector3(0, 0, -0.6)), steel)
+	blade.box(Vector3(0.035, 0.8, 0.045), Transform3D(along, Vector3(0, 0, -0.56)), steel.darkened(0.3))
+	blade.box(Vector3(0.065, 0.07, 0.035), Transform3D(along, Vector3(0, 0, -1.055)), steel)
+	blade.box(Vector3(0.033, 0.07, 0.035), Transform3D(along, Vector3(0, 0, -1.12)), steel.lightened(0.15))
+	blade.box(Vector3(0.32, 0.07, 0.07), _at(0, 0, -0.15), GOLD if is_player else RUST)
+	blade.box(Vector3(0.05, 0.24, 0.05), Transform3D(along, Vector3.ZERO), LEATHER)
+	blade.box(Vector3(0.085, 0.085, 0.085), _at(0, 0, 0.14), GOLD if is_player else RUST)
+	holder.add_child(blade.build(0.3, 0.35))
 	blade_base = Node3D.new()
 	blade_base.position.z = -0.35
 	holder.add_child(blade_base)
@@ -308,6 +355,10 @@ func _update_trail(active: bool) -> void:
 		_trail.surface_set_color(Color(_trail_color, alpha))
 		_trail.surface_add_vertex(_trail_points[i][1])
 	_trail.surface_end()
+
+
+func _part(random_seed: int) -> PixelBatch:
+	return PixelBatch.new(random_seed, PixelBatch.CHARACTER_DENSITY)
 
 
 func _at(x: float, y: float, z: float) -> Transform3D:

@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, low poly, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
+Souls-szerű, kockás 3D világ pixelart textúrákkal (Hytale-szerű), dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
 Ketten fejlesztik. Az ötlet és a játékélmény megítélése az övék, a megvalósítás Claude-é.
 
 ## Munkamenet
@@ -21,6 +21,11 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Minden változó, paraméter és visszatérés típusos. A hangolható érték `@export`, nem szám a kód közepén.
 - A szabályok (sebzés, állóképesség, állapotok) jelenet nélkül is tesztelhetők legyenek.
 - Commit: `feat|fix|docs|test|chore: rövid leírás (#issue)`.
+
+## Látvány
+- Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
+- Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
+- Dark fantasy: fakó színek, kevés fényforrás. Nem vidám, nem mesekönyvszerű.
 
 ## Parancsok
 - `node tools/test.mjs` teljes teszt. Szűkítve: `--suite res://tests/<fájl>`

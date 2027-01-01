@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Full game test run: import, then resource check and GdUnit4 side by side.
+// Full game test run: import, then the resource check and every test file side by side
+// (each file in its own Godot process, at most 4 at once).
 // Exit 0 only when everything ran and passed.
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { GAME, option, runGodot } from './lib/common.mjs';
 
@@ -13,10 +15,24 @@ const importRun = await runGodot(['--headless', '--path', GAME, '--import']);
 if (importRun.code !== 0) problems.push(`import failed (exit ${importRun.code}${importRun.timedOut ? ', timeout' : ''})`);
 
 rmSync(join(GAME, 'reports'), { recursive: true, force: true });
-const [check, unit] = await Promise.all([
+const testFiles = suite.endsWith('.gd') ? [suite] : readdirSync(join(GAME, suite.replace('res://', '')), { recursive: true })
+  .map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('_test.gd')).sort().map((f) => `${suite}/${f}`);
+async function runTests() {
+  const results = [];
+  const queue = testFiles.map((file, i) => [file, i]);
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const [file, i] = job;
+      results[i] = { file, ...await runGodot(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
+        '--ignoreHeadlessMode', '-c', '-a', file, '-rd', `res://reports/${i}`], { timeoutMs: 300_000 }) };
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2))) }, worker));
+  return results;
+}
+const [check, units] = await Promise.all([
   runGodot(['--headless', '--path', GAME, '-s', 'res://tools/check_resources.gd']),
-  runGodot(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
-    '--ignoreHeadlessMode', '-c', '-a', suite, '-rd', 'res://reports'], { timeoutMs: 300_000 }),
+  runTests(),
 ]);
 
 const errorLines = (text) => text.split(/\r?\n/).filter((l) => /SCRIPT ERROR|Parse Error|^ERROR:|BROKEN res|FAILED|^\s+at: /.test(l)).slice(0, 40);
@@ -24,24 +40,33 @@ const errorLines = (text) => text.split(/\r?\n/).filter((l) => /SCRIPT ERROR|Par
 const checked = check.out.match(/CHECKED (\d+) BROKEN (\d+)/);
 if (check.code !== 0 || !checked) problems.push(`resource check failed (exit ${check.code})`);
 
-const summary = unit.out.match(/Overall Summary:\s*(\d+) test cases \| (\d+) errors \| (\d+) failures \| (\d+) flaky \| (\d+) skipped \| (\d+) orphans/);
-if (!summary) problems.push(`tests did not finish (exit ${unit.code}${unit.timedOut ? ', timeout' : ''})`);
-else {
-  const [, total, errors, failures, flaky, skipped, orphans] = summary.map(Number);
-  console.log(`tests: ${total}, errors: ${errors}, failures: ${failures}, flaky: ${flaky}, skipped: ${skipped}, orphans: ${orphans}`);
-  if (total === 0) problems.push('no tests were found');
-  if (errors || failures) problems.push(`${errors + failures} test(s) failed`);
-  if (flaky) problems.push(`${flaky} flaky test(s)`);
-  if (skipped) problems.push(`${skipped} skipped test(s)`);
-  if (orphans) problems.push(`${orphans} orphan node(s): something is not freed`);
+const sum = [0, 0, 0, 0, 0, 0];
+for (const unit of units) {
+  const m = unit.out.match(/Overall Summary:\s*(\d+) test cases \| (\d+) errors \| (\d+) failures \| (\d+) flaky \| (\d+) skipped \| (\d+) orphans/);
+  unit.failed = unit.code !== 0 || !m || Number(m[1]) === 0;
+  if (!m) problems.push(`${unit.file} did not finish (exit ${unit.code}${unit.timedOut ? ', timeout' : ''})`);
+  else {
+    m.slice(1).forEach((n, k) => { sum[k] += Number(n); });
+    if (Number(m[1]) === 0) problems.push(`${unit.file} contains no tests`);
+    if (m.slice(2).some((n) => Number(n) > 0)) unit.failed = true;
+  }
 }
-if (unit.code !== 0 && !problems.length) problems.push(`GdUnit4 exit ${unit.code}`);
+const [total, errors, failures, flaky, skipped, orphans] = sum;
+console.log(`tests: ${total} in ${units.length} files, errors: ${errors}, failures: ${failures}, flaky: ${flaky}, skipped: ${skipped}, orphans: ${orphans}`);
+if (total === 0) problems.push('no tests were found');
+if (errors || failures) problems.push(`${errors + failures} test(s) failed`);
+if (flaky) problems.push(`${flaky} flaky test(s)`);
+if (skipped) problems.push(`${skipped} skipped test(s)`);
+if (orphans) problems.push(`${orphans} orphan node(s): something is not freed`);
+if (!problems.length && units.some((u) => u.failed)) problems.push('GdUnit4 reported an error');
 if (checked) console.log(`resources: ${checked[1]} checked, ${checked[2]} broken`);
 
 if (problems.length) {
   console.log([...errorLines(importRun.out), ...errorLines(check.out)].join('\n'));
-  const at = unit.out.indexOf('Run Test Suite');
-  console.log(unit.out.slice(at < 0 ? -4000 : at).split(/\r?\n/).filter((l) => l.trim() && !/PASSED|STARTED/.test(l)).slice(0, 120).join('\n'));
+  for (const unit of units.filter((u) => u.failed)) {
+    const at = unit.out.indexOf('Run Test Suite');
+    console.log(unit.out.slice(at < 0 ? -4000 : at).split(/\r?\n/).filter((l) => l.trim() && !/PASSED|STARTED/.test(l)).slice(0, 120).join('\n'));
+  }
 }
 console.log(`time: ${((Date.now() - started) / 1000).toFixed(1)}s`);
 if (existsSync(join(GAME, 'reports'))) console.log('report: game/reports/');

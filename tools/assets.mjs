@@ -32,8 +32,12 @@ try {
 const { values } = args;
 const [mode, ...patterns] = args.positionals;
 // PowerShell passes * through, so it is expanded here.
-const files = patterns.flatMap((p) => (p.includes('*') ? globSync(p.replaceAll('\\', '/')).sort() : p));
-if (patterns.length && !files.length) fail(`no file matches ${patterns.join(' ')}`);
+const files = patterns.flatMap((pattern) => {
+  if (!pattern.includes('*')) return pattern;
+  const found = globSync(pattern.replaceAll('\\', '/')).sort();
+  if (!found.length) fail(`no file matches ${pattern}`);
+  return found;
+});
 if (!['check', 'sheet'].includes(mode) || !files.length) fail('usage: node tools/assets.mjs check|sheet <png...>');
 if (values.size !== undefined && !/^[1-9]\d*x[1-9]\d*$/.test(values.size)) fail('--size must look like 16x16');
 const rules = { size: values.size, alpha: values.alpha, maxColors: count('max-colors', values['max-colors'], 1e9), pixelArt: values['pixel-art'] };

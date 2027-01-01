@@ -105,6 +105,8 @@ test('asset rules find the usual mistakes', () => {
   const blocky = inspect(image(enlarge([[RED, GREY], [GREY, RED]], 8)));
   assert.deepEqual(assetProblems(blocky, { size: '16x16', pixelArt: true }), [], 'coarse art of the requested size is fine');
   assert.match(assetProblems(inspect(image([[RED, [200, 30, 30, 90]]])), { pixelArt: true })[0], /half-transparent/);
+  const faint = inspect(image([[RED, [200, 30, 30, 1]]]));
+  assert.deepEqual([faint.clear, faint.soft], [0, 1], 'a barely visible pixel is not transparent');
   assert.equal(inspect(image([[RED, RED], [RED, RED]])).scale, 1, 'one flat colour is not an enlarged image');
   assert.equal(inspect(image([[[9, 9, 9, 0], [1, 1, 1, 0]]])).colors, 1, 'hidden colours do not count');
 });
@@ -137,7 +139,7 @@ test('command line reports pass and fail', () => {
     mkdirSync(join(dir, 'taken'));
     assert.equal(run('check', join(dir, '*.png')).status, 0, 'the script expands * itself');
     for (const bad of [['sheet', file, '--out', join(dir, 'taken')], ['sheet', file, '--out', join(file, 'x.png')], ['sheet', file, '--out', ''],
-      ['check', file, '--size', ''], ['check', join(dir, 'none-*.png')], ['check', file, '--size', '9x9'], ['check', join(dir, 'missing.png')], ['check'], ['check', file, '--max-colours', '4'], ['check', file, '--max-colors', 'x'], ['check', file, '--size', '9']]) {
+      ['check', file, '--size', ''], ['check', join(dir, 'none-*.png')], ['check', file, join(dir, 'none-*.png')], ['check', file, '--size', '9x9'], ['check', join(dir, 'missing.png')], ['check'], ['check', file, '--max-colours', '4'], ['check', file, '--max-colors', 'x'], ['check', file, '--size', '9']]) {
       const r = run(...bad);
       assert.equal(r.status, 1, bad.join(' '));
       assert.match(r.stdout, /RESULT: FAIL/, bad.join(' '));

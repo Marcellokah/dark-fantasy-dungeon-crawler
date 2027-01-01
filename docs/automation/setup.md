@@ -19,7 +19,11 @@
    claude plugin install godot-prompter@godot-prompter-marketplace --scope project
    ```
    A Claude Code-nak előbb meg kell bíznia a mappában. A plugin verzióját a `.claude/settings.json` rögzíti.
-4. Ellenőrzés:
+4. A repó publikus, és a commitokban az e-mail címed is látszik. A GitHub rejtett címét a [beállításoknál](https://github.com/settings/emails) találod, ezt add meg a repó mappájában:
+   ```powershell
+   git config user.email "<szám>+<felhasználónév>@users.noreply.github.com"
+   ```
+5. Ellenőrzés:
    ```powershell
    node tools/doctor.mjs
    ```
@@ -34,7 +38,7 @@
    ```powershell
    node tools/setup-github.mjs --apply
    ```
-4. Nem kötelező: a két felhasználónév beírása a `.github/CODEOWNERS` fájlba, így a GitHub magától kér áttekintést.
+4. A `.github/CODEOWNERS` miatt a GitHub magától kér áttekintést a legtöbb emberi jóváhagyást igénylő fájlhoz. Névváltozáskor itt kell átírni.
 
 Privát repónál az ágvédelemhez fizetős GitHub csomag kellhet. Nélküle minden ellenőrzés lefut, de a GitHub nem kényszeríti ki őket. Ilyenkor a `tools/automerge.mjs` nem kapcsol be semmit, és kézzel kell merge-elni.
 

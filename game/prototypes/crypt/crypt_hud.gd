@@ -2,6 +2,13 @@ class_name CryptHud
 extends CanvasLayer
 ## Health, stamina, flasks, boss bar and the big end messages.
 
+## Blackletter, only for big short words. Sharp at multiples of TITLE_GRID.
+const TITLE_FONT: FontFile = preload("res://assets/fonts/jacquard12/Jacquard12-Regular.ttf")
+## Everything that must be read quickly. Sharp at multiples of TEXT_GRID.
+const TEXT_FONT: FontFile = preload("res://assets/fonts/jersey10/Jersey10-Regular.ttf")
+const TITLE_GRID: int = 21
+const TEXT_GRID: float = 56.0 / 3.0
+
 var _bars: Dictionary[StringName, ColorRect] = {}
 var _ghosts: Dictionary[StringName, ColorRect] = {}
 var _widths: Dictionary[StringName, float] = {}
@@ -11,25 +18,23 @@ var _message: Label
 var _hint: Label
 var _hint_fade: Tween
 var _shade: ColorRect
-var _lock_mark: Label
-var _font: SystemFont = SystemFont.new()
+var _lock_mark: ColorRect
 
 
 func _ready() -> void:
-	_font.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "serif"])
 	_add_vignette()
 	_bar(self, &"health", Vector2(48, 40), Vector2(360, 16), Color("8f1d1d"))
 	_bar(self, &"stamina", Vector2(48, 64), Vector2(300, 11), Color("4f7a3a"))
-	_flasks = _label(20, Color("e0a24a"))
-	_flasks.position = Vector2(48, 84)
+	_flasks = _label(TEXT_FONT, roundi(TEXT_GRID * 2.0), Color("e0a24a"))
+	_flasks.position = Vector2(48, 78)
 	add_child(_flasks)
 	_boss_box = Control.new()
 	_boss_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_boss_box.visible = false
 	add_child(_boss_box)
-	var title: Label = _label(22, Color("d8cdb8"))
+	var title: Label = _label(TITLE_FONT, TITLE_GRID * 2, Color("d8cdb8"))
 	title.text = "Kriptaőr"
-	title.position = Vector2(-340, -108)
+	title.position = Vector2(-340, -126)
 	_boss_box.add_child(title)
 	_bar(_boss_box, &"boss", Vector2(-340, -74), Vector2(680, 13), Color("8f1d1d"))
 	_shade = ColorRect.new()
@@ -37,20 +42,24 @@ func _ready() -> void:
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
-	_message = _label(84, Color.WHITE)
+	_message = _label(TITLE_FONT, TITLE_GRID * 6, Color.WHITE)
 	_message.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message.modulate.a = 0.0
 	add_child(_message)
-	_hint = _label(17, Color("b8ae9c"))
+	_hint = _label(TEXT_FONT, roundi(TEXT_GRID), Color("b8ae9c"))
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_hint.offset_top = -40
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.text = "WASD mozgás · Shift futás · Space gurulás · bal egér ütés · jobb egér nehéz ütés · Q célzás · E gyógyital · R újra · Esc egér"
 	add_child(_hint)
-	_lock_mark = _label(26, Color("f0e6d0"))
-	_lock_mark.text = "◆"
+	_lock_mark = ColorRect.new()
+	_lock_mark.color = Color("f0e6d0")
+	_lock_mark.size = Vector2(12, 12)
+	_lock_mark.pivot_offset = _lock_mark.size * 0.5
+	_lock_mark.rotation = PI / 4.0
+	_lock_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lock_mark.visible = false
 	add_child(_lock_mark)
 
@@ -111,9 +120,9 @@ func _bar(parent: Node, bar: StringName, at: Vector2, size: Vector2, color: Colo
 	_widths[bar] = size.x
 
 
-func _label(size: int, color: Color) -> Label:
+func _label(font: FontFile, size: int, color: Color) -> Label:
 	var label: Label = Label.new()
-	label.add_theme_font_override("font", _font)
+	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))

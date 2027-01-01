@@ -2,14 +2,52 @@
   "issue": 0,
   "date": "2027-01-01",
   "result": "done",
-  "fix_rounds": 0,
+  "fix_rounds": 1,
   "failures": [
-    { "round": 0, "found_by": "screenshot", "cause": "visual", "what": "a páncél textúrája túl zajos és barnás volt" }
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a páncél textúrája túl zajos és barnás volt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "gurulás közben a fej és a felsőtest a padlóba süllyedt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "rés volt a törzs és a medence között"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a csípőpáncél átütött a köpenyen"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "egy síkba eső lapok a páncélon"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "lebegő gyertyák az oltárnál"
+    }
   ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],
-  "human_corrections": ["a látványirány low polyról pixelartra változott"],
+  "human_corrections": [
+    "a látványirány low polyról pixelartra változott",
+    "a felhasználó a Jacquard 12 és Jersey 10 fontot választotta"
+  ],
   "rules_broken": [],
   "skills_used": []
 }

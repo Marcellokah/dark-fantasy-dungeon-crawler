@@ -78,8 +78,10 @@ func _build_floor() -> void:
 	var size: float = 1.0
 	for x: int in int(HALF_WIDTH * 2.0 / size) + 1:
 		for z: int in int((NEAR - FAR) / size) + 1:
-			# Blocks sink or rise by whole texels only.
+			# Blocks sink by whole texels, and only beside the walking path.
 			var at: Vector3 = Vector3(-HALF_WIDTH + x * size, -0.5 - _rng.randi_range(0, 1) / 16.0 * float(_rng.randf() < 0.3), FAR + z * size)
+			if absf(at.x) < 4.5 or absf(at.x) > 6.5:
+				at.y = -0.5
 			tiles.box(Vector3.ONE * size, Transform3D(Basis.IDENTITY, at), STONE * _rng.randf_range(0.62, 0.85))
 	add_child(tiles.build(0.7, 0.0, 0.0, 0.2))
 	_collider(Vector3(40, 1, 60), Vector3(0, -0.5, 0))
@@ -114,7 +116,7 @@ func _build_pillars() -> void:
 	while z > FAR + 7.0:
 		for side: int in [-1, 1]:
 			var x: float = side * 4.3
-			stone.box(Vector3(1.5, 0.3, 1.5), _at(x, 0.15, z), STONE * 0.8)
+			stone.box(Vector3(1.5, 0.4, 1.5), _at(x, 0.1, z), STONE * 0.8)
 			stone.box(Vector3(1.25, 0.25, 1.25), _at(x, 0.42, z), STONE * 0.9)
 			for part: int in 4:
 				stone.box(Vector3(1.0, 1.1, 1.0), _at(x, 1.1 + part * 1.1, z), STONE * _rng.randf_range(0.75, 0.95))
@@ -206,7 +208,7 @@ func _build_props() -> void:
 	for i: int in 4:
 		var side: int = -1 if i % 2 == 0 else 1
 		var at: Vector3 = Vector3(side * 5.9, 0, 9.5 - i * 5.4)
-		stone.box(Vector3(1.1, 0.7, 2.3), _at(at.x, 0.35, at.z), STONE * 0.8)
+		stone.box(Vector3(1.1, 0.8, 2.3), _at(at.x, 0.3, at.z), STONE * 0.8)
 		stone.box(Vector3(1.25, 0.2, 2.45), _at(at.x + i / 16.0, 0.8, at.z), STONE * 0.95)
 		_collider(Vector3(1.2, 1.6, 2.4), at + Vector3.UP * 0.5)
 	for i: int in 90:
@@ -217,7 +219,7 @@ func _build_props() -> void:
 
 	var bones: PixelBatch = PixelBatch.new(16, PixelBatch.CHARACTER_DENSITY)
 	for i: int in 40:
-		var at: Vector3 = Vector3(_rng.randf_range(-6.5, 6.5), 0.05, _rng.randf_range(FAR + 2, 9))
+		var at: Vector3 = Vector3(_rng.randf_range(-6.5, 6.5), 0.03, _rng.randf_range(FAR + 2, 9))
 		if absf(at.x) < 3.2 and i % 3 != 0:
 			at.x = signf(at.x) * _rng.randf_range(4.9, 6.6)
 		if i % 4 == 0:
@@ -230,7 +232,7 @@ func _build_props() -> void:
 
 	var wax: PixelBatch = PixelBatch.new(17, PixelBatch.CHARACTER_DENSITY)
 	var wicks: PixelBatch = PixelBatch.new(18, PixelBatch.CHARACTER_DENSITY)
-	for center: Vector3 in [Vector3(-5.9, 0.9, 9.5), Vector3(5.9, 0.9, -6.7), Vector3(-2.2, 0.5, FAR + 2.6), Vector3(2.2, 0.5, FAR + 2.6)]:
+	for center: Vector3 in [Vector3(-5.9, 0.9, 9.5), Vector3(5.9, 0.9, -6.7), Vector3(-2.2, 0.49, FAR + 1.75), Vector3(2.2, 0.49, FAR + 1.75)]:
 		for i: int in 6:
 			var height: float = _rng.randf_range(0.1, 0.32)
 			var at: Vector3 = center + Vector3(_rng.randf_range(-0.35, 0.35), height * 0.5, _rng.randf_range(-0.4, 0.4))

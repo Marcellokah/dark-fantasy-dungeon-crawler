@@ -5,6 +5,13 @@ extends Node3D
 
 const JOINTS: Array[StringName] = [&"hips", &"spine", &"head", &"arm_l", &"arm_r", &"fore_l", &"fore_r", &"leg_l", &"leg_r", &"shin_l", &"shin_r"]
 const TRAIL_POINTS: int = 14
+## Joint, offset and radius of the body parts that can touch the floor in a roll.
+const ROLL_POINTS: Array[Array] = [
+	[&"head", Vector3(0, 0.25, 0.05), 0.26],
+	[&"spine", Vector3(0, 0.45, 0), 0.2],
+	[&"shin_l", Vector3(0, -0.4, 0), 0.12],
+	[&"shin_r", Vector3(0, -0.4, 0), 0.12],
+]
 const LEATHER: Color = Color("3b271a")
 const GOLD: Color = Color("a07c36")
 const RUST: Color = Color("6e3a22")
@@ -69,7 +76,7 @@ func _build_body(is_player: bool, bulky: bool, metal: Color, cloth: Color, bone:
 		part.box(Vector3(0.41, 0.07, 0.29), _at(0, 0.09, 0), LEATHER)
 		part.box(Vector3(0.1, 0.1, 0.03), _at(0, 0.09, -0.15), GOLD if is_player else RUST)
 		for side: int in [-1, 1]:
-			part.box(Vector3(0.14, 0.2, 0.31), _at(0.15 * side, -0.1, 0), metal.darkened(0.15))
+			part.box(Vector3(0.14, 0.2, 0.31), _at(0.15 * side, -0.1, -0.02), metal.darkened(0.15))
 		part.box(Vector3(0.15, 0.34, 0.04), _at(0, -0.15, -0.15), cloth)
 	else:
 		part.box(Vector3(0.28, 0.1, 0.16), _at(0, 0.02, 0), bone.darkened(0.2))
@@ -78,17 +85,18 @@ func _build_body(is_player: bool, bulky: bool, metal: Color, cloth: Color, bone:
 
 	part = _part(4)
 	if armored:
+		part.box(Vector3(0.3, 0.24, 0.2), _at(0, 0.0, 0), LEATHER.darkened(0.2))
 		part.box(Vector3(0.44, 0.46, 0.28), _at(0, 0.28, 0), metal)
 		part.box(Vector3(0.34, 0.26, 0.05), _at(0, 0.36, -0.155), metal.lightened(0.14))
 		part.box(Vector3(0.13, 0.4, 0.03), _at(0, 0.24, -0.19), cloth)
 		part.box(Vector3(0.3, 0.09, 0.3), _at(0, 0.53, 0), metal.darkened(0.25))
 		for side: int in [-1, 1]:
-			part.box(Vector3(0.22, 0.15, 0.28), _at(0.31 * side, 0.5, 0), metal.lightened(0.1))
-			part.box(Vector3(0.24, 0.05, 0.3), _at(0.31 * side, 0.41, 0), GOLD if is_player else RUST)
+			part.box(Vector3(0.22, 0.15, 0.31), _at(0.31 * side, 0.5, 0), metal.lightened(0.1))
+			part.box(Vector3(0.24, 0.05, 0.34), _at(0.31 * side, 0.41, 0), GOLD if is_player else RUST)
 			if bulky:
 				part.box(Vector3(0.07, 0.2, 0.07), _at(0.36 * side, 0.66, 0), bone)
 	else:
-		part.box(Vector3(0.09, 0.52, 0.09), _at(0, 0.26, 0.05), bone.darkened(0.15))
+		part.box(Vector3(0.09, 0.66, 0.09), _at(0, 0.19, 0.03), bone.darkened(0.15))
 		for row: int in 3:
 			part.box(Vector3(0.36 - row * 0.05, 0.065, 0.22), _at(0, 0.45 - row * 0.115, 0), bone.darkened(0.06 * row))
 		part.box(Vector3(0.5, 0.08, 0.13), _at(0, 0.5, 0), bone)
@@ -108,7 +116,7 @@ func _build_body(is_player: bool, bulky: bool, metal: Color, cloth: Color, bone:
 				part.box(Vector3(0.08, 0.2, 0.08), _at(0.31 * side, 0.44, 0), bone.lightened(0.1))
 		if is_player:
 			part.box(Vector3(0.07, 0.13, 0.34), _at(0, 0.43, 0.02), PLUME)
-			part.box(Vector3(0.07, 0.24, 0.1), _at(0, 0.32, 0.22), PLUME)
+			part.box(Vector3(0.06, 0.24, 0.1), _at(0, 0.32, 0.22), PLUME)
 	else:
 		part.box(Vector3(0.34, 0.27, 0.34), _at(0, 0.21, 0), bone)
 		part.box(Vector3(0.25, 0.09, 0.27), _at(0, 0.035, -0.02), bone.darkened(0.12))
@@ -210,6 +218,16 @@ func animate_roll(delta: float, progress: float) -> void:
 	_drop = 0.5 * tuck
 	_apply(delta)
 	_pivot.rotation.x = -TAU * smoothstep(0.0, 1.0, progress)
+	_lift_above_floor()
+
+
+## Raises the whole body when the turning head or knees would sink into the floor.
+func _lift_above_floor() -> void:
+	var lowest: float = INF
+	for point: Array in ROLL_POINTS:
+		var joint: Node3D = joints[point[0]]
+		lowest = minf(lowest, to_local(joint.to_global(point[1])).y - float(point[2]))
+	_pivot.position.y += maxf(-lowest, 0.0)
 
 
 func animate_drink(delta: float) -> void:
@@ -293,7 +311,7 @@ func _attach(part: PixelBatch, joint: StringName, roughness: float, metallic: fl
 func _add_cape(color: Color) -> void:
 	var cape: PixelBatch = _part(12)
 	for i: int in 4:
-		cape.box(Vector3(0.42 + i * 0.03, 0.25, 0.035), Transform3D(Basis(Vector3.RIGHT, -0.1 - i * 0.05), Vector3(0, 0.42 - i * 0.23, 0.18 + i * 0.033)), color)
+		cape.box(Vector3(0.42 + i * 0.03, 0.25, 0.035), Transform3D(Basis(Vector3.RIGHT, -0.1 - i * 0.05), Vector3(0, 0.42 - i * 0.23, 0.19 + i * 0.045)), color)
 	_attach(cape, &"spine", 0.95, 0.0)
 
 

@@ -26,6 +26,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
 - Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
 - Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.
+- Betű: Jacquard 12 csak nagy, rövid feliratra, Jersey 10 minden másra, a rácsuk többszörösein (`docs/decisions/005-betutipusok.md`).
 - Dark fantasy: fakó színek, kevés fényforrás. Nem vidám, nem mesekönyvszerű.
 
 ## Parancsok

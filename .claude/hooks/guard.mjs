@@ -13,7 +13,8 @@ export function verdict({ tool_name: tool, tool_input: input = {} }, { branch, h
   }
   if (!['Bash', 'PowerShell'].includes(tool)) return null;
   // Quoted text (commit messages, issue bodies) is not a command.
-  const cmd = (input.command ?? '').replace(/"[^"]*"|'[^']*'/g, '""');
+  // Each line is its own command, unless it ends with a continuation mark.
+  const cmd = (input.command ?? '').replace(/"[^"]*"|'[^']*'/g, '""').replace(/[\\`]\r?\n/g, ' ').replace(/\r?\n/g, ';');
   const has = (re) => re.test(cmd);
   if (has(/\bgh\s+pr\s+merge\b/)) return 'Közvetlen merge tilos. Használd: node tools/automerge.mjs <PR>.';
   if (has(/\bgh\s+pr\s+review\b.*(--approve|\s-a\b)/)) return 'PR-t csak ember hagyhat jóvá.';
@@ -22,7 +23,10 @@ export function verdict({ tool_name: tool, tool_input: input = {} }, { branch, h
   if (has(/\bgit\b[^|;&]*\bpush\b[^|;&]*(\s|:)(main|master)\b/)) return 'Közvetlen push a main ágra tilos, nyiss PR-t.';
   const onMain = ['main', 'master'].includes(branch) && hasCommits;
   const switches = has(/\bgit\b[^|;&]*\b(switch|checkout)\b/);
-  if (onMain && !switches && has(/\bgit\b[^|;&]*\b(commit|push)\b/)) return 'A main ágon vagy. Előbb: git switch -c feat/<issue>-<nev>.';
+  // Pushing another branch by name is fine from main; a bare push or HEAD is not.
+  const pushesOther = /\bgit\s+push\s+(-\S+\s+)*[^\s|;&-][^\s|;&]*\s+(?!HEAD\b)[^\s|;&-]/;
+  const pushesMain = has(/\bgit\b[^|;&]*\bpush\b/) && !has(pushesOther);
+  if (onMain && !switches && (pushesMain || has(/\bgit\b[^|;&]*\bcommit\b/))) return 'A main ágon vagy. Előbb: git switch -c feat/<issue>-<nev>.';
   return null;
 }
 

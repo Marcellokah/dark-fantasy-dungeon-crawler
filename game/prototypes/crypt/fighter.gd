@@ -20,6 +20,7 @@ var body_radius: float = 0.35
 var stagger_time: float = 0.45
 ## Hits weaker than this do not interrupt the fighter.
 var poise: float = 0.0
+var protected: bool = false
 var _already_hit: Array[CryptFighter] = []
 var _swing_announced: bool = false
 
@@ -60,7 +61,7 @@ func change_state(new_state: State) -> void:
 
 
 func is_invulnerable() -> bool:
-	return state == State.DEAD
+	return protected or state == State.DEAD
 
 
 ## Returns false when the hit was avoided.
@@ -135,9 +136,17 @@ func _strike() -> void:
 			continue
 		if not CombatRules.in_arc(global_transform, other.global_position, move.reach + other.body_radius, move.arc):
 			continue
+		if _is_wall_between(other):
+			continue
 		_already_hit.append(other)
 		if other.take_hit(move.damage, global_position):
 			hit_landed.emit(other, move.damage)
+
+
+func _is_wall_between(other: CryptFighter) -> bool:
+	var chest: Vector3 = Vector3.UP * 1.1
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position + chest, other.global_position + chest, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _on_depleted() -> void:

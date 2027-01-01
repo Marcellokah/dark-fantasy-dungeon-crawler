@@ -5,7 +5,7 @@ extends Node3D
 const KEYS: Dictionary[StringName, Key] = {
 	&"crypt_forward": KEY_W, &"crypt_back": KEY_S, &"crypt_left": KEY_A, &"crypt_right": KEY_D,
 	&"crypt_sprint": KEY_SHIFT, &"crypt_roll": KEY_SPACE, &"crypt_lock": KEY_Q, &"crypt_drink": KEY_E,
-	&"crypt_restart": KEY_R, &"crypt_light": KEY_NONE, &"crypt_heavy": KEY_NONE,
+	&"crypt_restart": KEY_R, &"crypt_release_mouse": KEY_ESCAPE, &"crypt_light": KEY_NONE, &"crypt_heavy": KEY_NONE,
 	&"crypt_look_left": KEY_NONE, &"crypt_look_right": KEY_NONE, &"crypt_look_up": KEY_NONE, &"crypt_look_down": KEY_NONE,
 }
 const PAD_BUTTONS: Dictionary[StringName, JoyButton] = {
@@ -26,10 +26,13 @@ var finished: bool = false
 var _hud: CryptHud = CryptHud.new()
 var _audio: CryptAudio = CryptAudio.new()
 var _freeze_until: int = 0
+var _spark_process: ParticleProcessMaterial = ParticleProcessMaterial.new()
+var _spark_mesh: BoxMesh = BoxMesh.new()
 
 
 func _ready() -> void:
 	_register_input()
+	_prepare_sparks()
 	add_child(CryptLevel.new())
 	add_child(_hud)
 	add_child(_audio)
@@ -43,6 +46,7 @@ func _ready() -> void:
 	player.rules.stamina_changed.connect(func(now: float, top: float) -> void: _hud.set_bar(&"stamina", now, top))
 	boss.rules.health_changed.connect(func(now: float, top: float) -> void: _hud.set_bar(&"boss", now, top))
 	player.flasks_changed.connect(_hud.set_flasks)
+	player.rolled.connect(func() -> void: _audio.play(&"roll", -12.0))
 	_hud.set_flasks(player.flasks)
 	_hud.fade_hint()
 	if DisplayServer.get_name() != "headless":
@@ -65,7 +69,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"crypt_restart"):
 		get_tree().reload_current_scene()
-	elif event.is_action_pressed(&"ui_cancel"):
+	elif event.is_action_pressed(&"crypt_release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -107,29 +111,34 @@ func _on_died(fighter: CryptFighter) -> void:
 		_hud.announce("MEGHALTÁL", Color("9c1c1c"))
 	elif fighter == boss:
 		finished = true
+		player.protected = true
+		for enemy: CryptEnemy in enemies:
+			enemy.target = null
 		_hud.announce("AZ ŐR ELBUKOTT", Color("d9b45a"))
 
 
-func _sparks(at: Vector3) -> void:
-	var process: ParticleProcessMaterial = ParticleProcessMaterial.new()
-	process.direction = Vector3.UP
-	process.spread = 75.0
-	process.initial_velocity_min = 2.0
-	process.initial_velocity_max = 5.5
-	process.gravity = Vector3(0, -12, 0)
-	var chip: BoxMesh = BoxMesh.new()
-	chip.size = Vector3.ONE * 0.035
+## Shared by all hits, so a hit never has to compile a shader.
+func _prepare_sparks() -> void:
+	_spark_process.direction = Vector3.UP
+	_spark_process.spread = 75.0
+	_spark_process.initial_velocity_min = 2.0
+	_spark_process.initial_velocity_max = 5.5
+	_spark_process.gravity = Vector3(0, -12, 0)
+	_spark_mesh.size = Vector3.ONE * 0.035
 	var glow: StandardMaterial3D = StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color = Color(4.0, 1.7, 0.6)
-	chip.material = glow
+	_spark_mesh.material = glow
+
+
+func _sparks(at: Vector3) -> void:
 	var particles: GPUParticles3D = GPUParticles3D.new()
 	particles.amount = 20
 	particles.lifetime = 0.5
 	particles.one_shot = true
 	particles.explosiveness = 1.0
-	particles.process_material = process
-	particles.draw_pass_1 = chip
+	particles.process_material = _spark_process
+	particles.draw_pass_1 = _spark_mesh
 	particles.finished.connect(particles.queue_free)
 	add_child(particles)
 	particles.global_position = at

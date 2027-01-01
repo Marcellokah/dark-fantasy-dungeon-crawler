@@ -9,6 +9,7 @@ var _flasks: Label
 var _boss_box: Control
 var _message: Label
 var _hint: Label
+var _hint_fade: Tween
 var _shade: ColorRect
 var _lock_mark: Label
 var _font: SystemFont = SystemFont.new()
@@ -81,13 +82,18 @@ func announce(text: String, color: Color) -> void:
 	_message.text = text
 	_message.add_theme_color_override("font_color", color)
 	_hint.text = "R újrakezdés"
+	if _hint_fade != null:
+		_hint_fade.kill()
+	_hint.modulate.a = 1.0
+	move_child(_hint, -1)
 	var tween: Tween = create_tween().set_parallel().set_ignore_time_scale()
 	tween.tween_property(_shade, "color:a", 0.6, 1.6)
 	tween.tween_property(_message, "modulate:a", 1.0, 1.6)
 
 
 func fade_hint() -> void:
-	create_tween().tween_property(_hint, "modulate:a", 0.35, 2.0)
+	_hint_fade = create_tween()
+	_hint_fade.tween_property(_hint, "modulate:a", 0.0, 3.0).set_delay(20.0)
 
 
 func _bar(parent: Node, bar: StringName, at: Vector2, size: Vector2, color: Color) -> void:

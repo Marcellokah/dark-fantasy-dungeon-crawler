@@ -182,7 +182,7 @@ func _flame(at: Vector3, size: float) -> void:
 	var glow: StandardMaterial3D = StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.vertex_color_use_as_albedo = true
-	glow.albedo_color = Color(1.7, 0.95, 0.5)
+	glow.albedo_color = Color(1.35, 0.8, 0.42)
 	chunk.material = glow
 	var particles: GPUParticles3D = GPUParticles3D.new()
 	particles.amount = 34

@@ -279,6 +279,7 @@ func _add_trail() -> void:
 	_trail_node = MeshInstance3D.new()
 	_trail_node.mesh = _trail
 	_trail_node.top_level = true
+	_trail_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_trail_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -13,3 +13,7 @@ gdscript/warnings/untyped_declaration=1
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+
+[physics]
+
+common/physics_interpolation=true

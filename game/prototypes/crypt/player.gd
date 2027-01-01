@@ -3,6 +3,7 @@ extends CryptFighter
 ## Third-person souls-like controls: free camera, lock-on, roll, light and heavy attack, flask.
 
 signal flasks_changed(left: int)
+signal rolled
 
 const WALK_SPEED: float = 4.2
 const SPRINT_SPEED: float = 6.4
@@ -27,6 +28,7 @@ var _arm: SpringArm3D = SpringArm3D.new()
 var _roll_direction: Vector3 = Vector3.FORWARD
 var _combo: int = 0
 var _healed: bool = false
+var _winded: bool = false
 var _buffered: Callable
 var _buffer_left: float = 0.0
 var _trauma: float = 0.0
@@ -41,6 +43,8 @@ var _heavy: AttackMove = AttackMove.new(AttackMove.Style.OVERHEAD, Vector3(0.48,
 func _ready() -> void:
 	setup(&"player", 100.0, 100.0)
 	_camera_focus.top_level = true
+	# The camera moves every rendered frame, so the engine must not interpolate it again.
+	_camera_focus.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera_focus)
 	_arm.spring_length = 3.9
 	_arm.collision_mask = 1
@@ -59,6 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative
 		_turn_camera(-motion * 0.0028)
+	elif event is InputEventMouseButton and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return # This click only captures the mouse.
 	elif event.is_action_pressed(&"crypt_light"):
 		request(try_light)
 	elif event.is_action_pressed(&"crypt_heavy"):
@@ -74,9 +80,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	rules.tick(delta)
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
-	if state == State.FREE and _buffer_left > 0.0:
+	if _buffer_left > 0.0 and _buffered.call():
 		_buffer_left = 0.0
-		_buffered.call()
 	if state == State.ATTACK and state_time < move.windup and is_locked():
 		face(lock_target.global_position - global_position, delta * 12.0)
 	if not process_shared_states(delta):
@@ -98,7 +103,7 @@ func _process(delta: float) -> void:
 		var to_target: Vector3 = lock_target.global_position - global_position
 		_camera_yaw = lerp_angle(_camera_yaw, atan2(-to_target.x, -to_target.z), 1.0 - exp(-7.0 * delta))
 		_camera_pitch = lerpf(_camera_pitch, -0.24, 1.0 - exp(-4.0 * delta))
-	_camera_focus.global_position = _camera_focus.global_position.lerp(global_position + Vector3.UP * 1.5, 1.0 - exp(-12.0 * delta))
+	_camera_focus.global_position = _camera_focus.global_position.lerp(get_global_transform_interpolated().origin + Vector3.UP * 1.5, 1.0 - exp(-12.0 * delta))
 	_camera_focus.rotation = Vector3(_camera_pitch, _camera_yaw, 0)
 	_trauma = maxf(_trauma - delta * 1.8, 0.0)
 	_shake_clock += delta
@@ -116,11 +121,15 @@ func request(action: Callable) -> void:
 
 func try_light() -> bool:
 	# A press near the end of a light attack chains into the next one.
-	if state == State.ATTACK and move in _light and state_time > move.windup + move.active + 0.05:
+	if state == State.ATTACK and move in _light:
+		if state_time <= move.windup + move.active + 0.05 or rules.stamina <= 0.0:
+			return false
 		change_state(State.FREE)
 		_combo = (_combo + 1) % _light.size()
 	elif state == State.FREE:
 		_combo = 0
+	else:
+		return false
 	return start_attack(_light[_combo])
 
 
@@ -134,6 +143,7 @@ func try_roll() -> bool:
 	var wanted: Vector3 = _wanted_direction()
 	_roll_direction = wanted.normalized() if wanted.length() > 0.1 else forward()
 	change_state(State.ROLL)
+	rolled.emit()
 	return true
 
 
@@ -159,6 +169,7 @@ func toggle_lock() -> void:
 	if is_locked():
 		lock_target = null
 		return
+	lock_target = null
 	var best: float = LOCK_RANGE
 	for node: Node in get_tree().get_nodes_in_group(&"fighters"):
 		var other: CryptFighter = node as CryptFighter
@@ -181,9 +192,14 @@ func look_toward(yaw: float) -> void:
 
 func _process_free(delta: float) -> void:
 	var direction: Vector3 = _wanted_direction()
-	var sprinting: bool = Input.is_action_pressed(&"crypt_sprint") and direction.length() > 0.1 and rules.stamina > 1.0
+	var wants_sprint: bool = Input.is_action_pressed(&"crypt_sprint")
+	if not wants_sprint:
+		_winded = false
+	var sprinting: bool = wants_sprint and not _winded and direction.length() > 0.1
 	if sprinting:
 		rules.spend_stamina(SPRINT_COST * delta)
+		# Out of breath: sprint again only after letting go of the key.
+		_winded = rules.stamina <= 0.0
 	var target: Vector3 = direction * (SPRINT_SPEED if sprinting else WALK_SPEED)
 	var blend: float = 1.0 - exp(-11.0 * delta)
 	velocity.x = lerpf(velocity.x, target.x, blend)

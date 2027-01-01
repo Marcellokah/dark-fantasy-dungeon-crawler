@@ -10,6 +10,8 @@ func _ready() -> void:
 	crypt.player.look_toward(0.25)
 	crypt.boss.position = Vector3(-0.4, 0.05, -12.6)
 	crypt.boss.awake = true
+	crypt.player.reset_physics_interpolation()
+	crypt.boss.reset_physics_interpolation()
 	crypt.player.lock_target = crypt.boss
 	await get_tree().create_timer(0.35).timeout
 	crypt.player.try_light()

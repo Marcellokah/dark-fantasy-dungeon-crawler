@@ -16,7 +16,7 @@ rmSync(join(GAME, 'reports'), { recursive: true, force: true });
 const [check, unit] = await Promise.all([
   runGodot(['--headless', '--path', GAME, '-s', 'res://tools/check_resources.gd']),
   runGodot(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
-    '--ignoreHeadlessMode', '-a', suite, '-rd', 'res://reports'], { timeoutMs: 300_000 }),
+    '--ignoreHeadlessMode', '-c', '-a', suite, '-rd', 'res://reports'], { timeoutMs: 300_000 }),
 ]);
 
 const errorLines = (text) => text.split(/\r?\n/).filter((l) => /SCRIPT ERROR|Parse Error|^ERROR:|BROKEN res|FAILED|^\s+at: /.test(l)).slice(0, 40);

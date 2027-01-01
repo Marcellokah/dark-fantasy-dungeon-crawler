@@ -27,6 +27,11 @@ export function docProblems(root) {
   for (const { p, rel, text } of files) {
     if (/\/_/.test(rel)) continue;
     const prose = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+    if (rel.startsWith('docs/devlog/')) {
+      // A label followed by nothing but the next label (or the end) was left unfilled.
+      for (const [, label] of text.matchAll(/^\*\*([^*\n]+):\*\*[ \t]*\r?\n(?=\s*(?:\*\*|$(?![\s\S])))/gm)) problems.push(`${rel}: empty section "${label}"`);
+      if (/YYYY/.test(text)) problems.push(`${rel}: date is not filled in`);
+    }
     if (/^docs\/(specs|devlog|story)\//.test(rel)) {
       for (const [id] of prose.matchAll(SCENE)) if (!scenes.has(id)) problems.push(`${rel}: unknown scene ${id}`);
     }

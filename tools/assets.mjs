@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node tools/assets.mjs check <png...> [--size 16x16] [--alpha] [--max-colors 16] [--pixel-art]
 // node tools/assets.mjs sheet <png...> [--out .qa/sheet.png] [--columns 4] [--cell 192]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { assetProblems, contactSheet, inspect } from './lib/assets.mjs';
@@ -30,9 +30,12 @@ try {
   fail(error.message);
 }
 const { values } = args;
-const [mode, ...files] = args.positionals;
+const [mode, ...patterns] = args.positionals;
+// PowerShell passes * through, so it is expanded here.
+const files = patterns.flatMap((p) => (p.includes('*') ? globSync(p.replaceAll('\\', '/')).sort() : p));
+if (patterns.length && !files.length) fail(`no file matches ${patterns.join(' ')}`);
 if (!['check', 'sheet'].includes(mode) || !files.length) fail('usage: node tools/assets.mjs check|sheet <png...>');
-if (values.size && !/^[1-9]\d*x[1-9]\d*$/.test(values.size)) fail('--size must look like 16x16');
+if (values.size !== undefined && !/^[1-9]\d*x[1-9]\d*$/.test(values.size)) fail('--size must look like 16x16');
 const rules = { size: values.size, alpha: values.alpha, maxColors: count('max-colors', values['max-colors'], 1e9), pixelArt: values['pixel-art'] };
 const layout = { columns: count('columns', values.columns, 64), cell: count('cell', values.cell, 1024) };
 
@@ -55,8 +58,13 @@ for (const file of files) {
 }
 if (failed) fail(`${failed} of ${files.length} file(s)`);
 if (mode === 'sheet') {
-  mkdirSync(dirname(values.out), { recursive: true });
-  writeFileSync(values.out, encodePng(contactSheet(images, layout)));
+  try {
+    const sheet = encodePng(contactSheet(images, layout));
+    mkdirSync(dirname(values.out), { recursive: true });
+    writeFileSync(values.out, sheet);
+  } catch (error) {
+    fail(`cannot write the sheet: ${error.message}`);
+  }
   console.log(`sheet: ${values.out}`);
 }
 console.log('RESULT: PASS');

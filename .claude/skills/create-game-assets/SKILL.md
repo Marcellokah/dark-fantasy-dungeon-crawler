@@ -15,8 +15,8 @@ description: >
 
 ## Project notes
 
-- The look is settled: blocky 3D world with pixel art textures, dark fantasy mood. Read the
-  decisions about it in `docs/decisions/` before proposing a style. Changing it is the owners' call.
+- The look is settled: blocky 3D world with pixel art textures, dark fantasy mood. Read
+  `docs/decisions/004-pixelart.md` before proposing a style. Changing it is the owners' call.
 - Textures go on 3D surfaces, so the filter is set on the material
   (`BaseMaterial3D.texture_filter`, a nearest mode), not in the 2D project settings.
 - Files live in `game/assets/`. Images are stored with Git LFS.
@@ -130,8 +130,9 @@ alone does not guarantee transparency.
 ## Raster QA recipes
 
 Check PNG files against the limits. `--alpha` also fails an RGBA file whose every pixel is opaque,
-which is how a baked background or fake checkerboard shows up. `--pixel-art` fails files that were
-scaled up or have half-transparent edges:
+which is how a baked background or fake checkerboard shows up. `--pixel-art` fails half-transparent
+edges, and without `--size` also files enlarged by a whole number. It cannot see uneven or cropped
+enlargement, so always give the real `--size` of pixel art:
 
 ```bash
 node tools/assets.mjs check game/assets/textures/stone.png --size 16x16 --max-colors 16 --pixel-art

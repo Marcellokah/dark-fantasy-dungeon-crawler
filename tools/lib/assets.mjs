@@ -1,3 +1,5 @@
+import { MAX_PIXELS } from './png.mjs';
+
 /** Facts about an image that decide whether it is usable. Invisible pixels count as one colour. */
 export function inspect({ width, height, hasAlpha, rgba }) {
   const colors = new Set();
@@ -35,7 +37,8 @@ export function assetProblems(facts, { size, alpha, maxColors, pixelArt } = {}) 
   if (alpha && !facts.hasAlpha) problems.push('no alpha channel');
   else if (alpha && !facts.clear) problems.push('no transparent pixel, the background is probably painted in');
   if (maxColors && facts.colors > maxColors) problems.push(`${facts.colors} colours, at most ${maxColors} allowed`);
-  if (pixelArt && facts.scale > 1) problems.push(`enlarged ${facts.scale}x, save it at ${facts.width / facts.scale}x${facts.height / facts.scale}`);
+  // Coarse art looks the same as an enlarged file. A matching --size settles it.
+  if (pixelArt && !size && facts.scale > 1) problems.push(`enlarged ${facts.scale}x, save it at ${facts.width / facts.scale}x${facts.height / facts.scale}`);
   if (pixelArt && facts.soft) problems.push(`${facts.soft} half-transparent pixels, edges must be hard`);
   return problems;
 }
@@ -45,6 +48,7 @@ export function contactSheet(images, { columns = 4, cell = 192, padding = 12 } =
   const step = cell + padding;
   const width = Math.min(columns, images.length) * step + padding;
   const height = Math.ceil(images.length / columns) * step + padding;
+  if (width * height > MAX_PIXELS) throw new Error(`the sheet would be ${width}x${height}, use a smaller --cell or fewer files`);
   const rgba = Buffer.alloc(width * height * 4, Buffer.from([32, 33, 36, 255]));
   images.forEach((image, index) => {
     const left = padding + (index % columns) * step;

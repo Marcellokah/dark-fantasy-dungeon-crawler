@@ -3,7 +3,7 @@ import { crc32, deflateSync, inflateSync } from 'node:zlib';
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 const DEPTHS = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
-const MAX_PIXELS = 64_000_000;
+export const MAX_PIXELS = 64_000_000;
 
 /** PNG bytes to { width, height, hasAlpha, rgba }. 16 bit channels keep their high byte. */
 export function decodePng(bytes) {
@@ -11,6 +11,7 @@ export function decodePng(bytes) {
   if (!bytes.subarray(0, 8).equals(SIGNATURE)) throw new Error('not a PNG file');
   let header, palette, transparency;
   const data = [];
+  let ended = false;
   for (let at = 8; at + 12 <= bytes.length;) {
     const size = bytes.readUInt32BE(at);
     const type = bytes.toString('latin1', at + 4, at + 8);
@@ -21,9 +22,10 @@ export function decodePng(bytes) {
     else if (type === 'PLTE') palette = body;
     else if (type === 'tRNS') transparency = body;
     else if (type === 'IDAT') data.push(body);
-    else if (type === 'IEND') break;
+    else if (type === 'IEND') { ended = true; break; }
     at += 12 + size;
   }
+  if (!ended) throw new Error('truncated PNG');
   if (header?.length !== 13 || !data.length) throw new Error('damaged PNG: missing header or image data');
   const width = header.readUInt32BE(0);
   const height = header.readUInt32BE(4);
@@ -33,10 +35,17 @@ export function decodePng(bytes) {
   if (!width || !height || width * height > MAX_PIXELS) throw new Error(`unsupported PNG size ${width}x${height}`);
   if (color === 3 && !palette) throw new Error('damaged PNG: missing palette');
 
+  if (transparency && ({ 0: 2, 2: 6 }[color] ?? transparency.length) !== transparency.length) throw new Error('damaged PNG: bad tRNS');
+
   const channels = CHANNELS[color];
   const stride = Math.ceil(width * channels * depth / 8);
   const back = Math.max(1, channels * depth / 8);
-  const raw = inflateSync(Buffer.concat(data), { maxOutputLength: (stride + 1) * height + 1 });
+  let raw;
+  try {
+    raw = inflateSync(Buffer.concat(data), { maxOutputLength: (stride + 1) * height + 1 });
+  } catch (error) {
+    throw new Error(`damaged PNG: image data cannot be unpacked (${error.code})`);
+  }
   if (raw.length !== (stride + 1) * height) throw new Error('damaged PNG: wrong amount of image data');
   const lines = Buffer.alloc(stride * height);
   for (let y = 0; y < height; y++) {

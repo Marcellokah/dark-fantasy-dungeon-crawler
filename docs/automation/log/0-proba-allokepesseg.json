@@ -1,0 +1,18 @@
+{
+  "issue": 0,
+  "date": "2027-01-01",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    { "round": 1, "found_by": "qa+reviewer", "cause": "logic", "what": "a töltődés a képkockaszámtól függött" },
+    { "round": 1, "found_by": "qa+reviewer", "cause": "logic", "what": "új költés nem indította újra a várakozást" },
+    { "round": 1, "found_by": "qa+reviewer", "cause": "logic", "what": "negatív költség töltött, a maximum fölé is" },
+    { "round": 1, "found_by": "qa+reviewer", "cause": "test-wrong", "what": "a tesztek hibás működésnél is zöldek voltak" }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": ["a tesztfuttató az első bukásnál leállt, az összes hibához közvetlen GdUnit-hívás kellett"],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

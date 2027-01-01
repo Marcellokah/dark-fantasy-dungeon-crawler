@@ -80,6 +80,15 @@ test('document problems are found', () => {
   assert.doesNotMatch(p, /CH08/);
   rmSync(root, { recursive: true });
 });
+test('an unfilled devlog is rejected', () => {
+  const root = repo({
+    'docs/devlog/2027-01-01-1-a.md': '# A\nDátum: YYYY-MM-DD\n\n**Mi:** kész\n\n**Miért így:**\n\n**QA:**\n- lista\n\n**Hiányok:**\n',
+    'docs/devlog/2027-01-01-2-b.md': '# B\n\n**Mi:** kész\n\n**Lista:**\n- egy\n',
+  });
+  const p = docProblems(root);
+  assert.deepEqual(p.map((x) => x.split(': ')[1]), ['empty section "Miért így"', 'empty section "Hiányok"', 'date is not filled in']);
+  rmSync(root, { recursive: true });
+});
 test('a PR must be documented', () => {
   const code = { path: 'game/src/a.gd', status: 'added' };
   assert.equal(missingDocs([code]).length, 2);

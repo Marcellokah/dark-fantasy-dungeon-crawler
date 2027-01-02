@@ -16,9 +16,14 @@
    git lfs install
    ```
    ```powershell
-   claude plugin install godot-prompter@godot-prompter-marketplace --scope project
+   claude plugin install godot-prompter@godot-prompter-marketplace --scope user
    ```
-   A Claude Code-nak előbb meg kell bíznia a mappában. A plugin verzióját a `.claude/settings.json` rögzíti.
+   Ha nincs `claude` parancs, mert csak az asztali alkalmazás van telepítve, az alkalmazás beépített példánya is megteszi:
+   ```powershell
+   & (Get-ChildItem "$env:LOCALAPPDATA\Claude-Data\*\claude-code\*\*\claude.exe" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName plugin install godot-prompter@godot-prompter-marketplace --scope user
+   ```
+   Ha ez sem találja, kérd meg Claude-ot a sessionben, hogy futtassa a `node tools/doctor.mjs` parancsot, és telepítse a kiírt paranccsal.
+   A Claude Code-nak előbb meg kell bíznia a mappában. A plugin verzióját a `.claude/settings.json` rögzíti. A `--scope user` azért kell, mert a `project` csak egyetlen mappára szól, a sessionök viszont külön worktree-ben dolgoznak. Telepítés után indíts új sessiont.
 4. A repó publikus, és a commitokban az e-mail címed is látszik. A GitHub rejtett címét a [beállításoknál](https://github.com/settings/emails) találod, ezt add meg a repó mappájában:
    ```powershell
    git config user.email "<szám>+<felhasználónév>@users.noreply.github.com"

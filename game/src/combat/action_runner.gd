@@ -88,6 +88,15 @@ func phase_time_left() -> float:
 	return maxf(0.0, end - elapsed)
 
 
+## Seconds until the phase, the action or the stagger changes. Infinite while the character is free.
+func time_to_change() -> float:
+	if current == null:
+		return stagger_left if is_staggered() else INF
+	if _next == null:
+		return phase_time_left()
+	return minf(phase_time_left(), maxf(0.0, current.opens_at(_next) - elapsed))
+
+
 ## Starts the action if possible, otherwise remembers it when it is only slightly early.
 ## Returns true only if it started now.
 func request(action: CombatAction) -> bool:

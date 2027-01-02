@@ -11,7 +11,7 @@ Amire a specifikáció nem tért ki, ott a legegyszerűbb olvasat készült el:
 - `JAVASLAT`: ha a megütött társ végig nyomva tartja a gombot, nem kell újra lenyomnia. A 3 másodperc akkor indul újra, amikor már nem tántorog. Ezt a hívó kód adja meg, mert a szabály csak azt kapja meg, hogy a társ éppen segít-e.
 - `JAVASLAT`: a felélesztett játékos legalább 1 élettel kel fel, és nem kap külön védettséget.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a független átnézés még fut.
+**Mit vett észre a QA, és hogyan javítottuk:** a QA és az átnézés kódhibát nem talált, 10 saját rontásukat mind elkapták a tesztek.
 
 **Ismert hiányok:** nincs bekötve a játékosba. Nincs szabály arra, mi történik, ha mindkét játékos a földön van: most mindkettőnek külön telik az ideje.
 

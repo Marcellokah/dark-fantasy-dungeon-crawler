@@ -1,0 +1,57 @@
+{
+  "issue": 116,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "major",
+      "cause": "other",
+      "what": "a kripta alaphangjában ütemes csöppenés szólt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "severity": "major",
+      "cause": "test-wrong",
+      "what": "a licenclista swing_* mintája elfedte a hiányzó swing_big_* sort"
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "nagybetűs kiterjesztésű hangfájl kimaradt az ellenőrzésből"
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "severity": "minor",
+      "cause": "other",
+      "what": "borítókép maradt a menüzene fájljában"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "other",
+      "what": "a nyögések előtt 0,1 másodperc csend volt"
+    }
+  ],
+  "trial_breaks": {
+    "total": 3,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "a hangok vágása és rétegezése repón kívüli szkripttel készült, a következő zónánál újra kell"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:audio-system"
+  ]
+}

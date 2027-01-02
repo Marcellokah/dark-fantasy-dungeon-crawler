@@ -42,6 +42,9 @@ func _capture() -> void:
 			print("NOTE the scene changed %s before the picture was taken" % setting)
 	await RenderingServer.frame_post_draw
 	var error: Error = root.get_texture().get_image().save_png(args["out"])
+	# Sounds need a moment to let go of their files, otherwise quitting reports them as an error.
+	scene.queue_free()
+	await create_timer(0.15).timeout
 	quit(0 if error == OK else 1)
 
 

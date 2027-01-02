@@ -27,6 +27,27 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "minor: a fegyverazonosítók összevetése önmagával hasonlít"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: ha ugyanarra a mentésre két LastingProgress él, a régebbi csendben felülírja az újabb szerzést; a játékban egyetlen közös objektum legyen",
+      "deferred_to": 79
+    },
+    {
+      "round": 2,
+      "found_by": "qa, reviewer",
+      "cause": "test-wrong",
+      "what": "minor: a test_weapon_ids_of_the_characters_match_the_weapon_rules önmagával hasonlít, kiírt listához kellene mérnie",
+      "deferred_to": 79
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "engine-api",
+      "what": "minor: csak olvasható save.json után a .bak nem törölhető, és minden további mentés hibát ad",
+      "deferred_to": 79
     }
   ],
   "trial_breaks": {

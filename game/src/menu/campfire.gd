@@ -5,6 +5,10 @@ extends Node3D
 @export var look: MenuLook
 @export var light_energy: float = 5.0
 @export var flicker: float = 1.6
+@export var ember_color: Color = Color("b8360c")
+## High, because the dark wood under the embers dims them.
+@export var ember_energy: float = 36.0
+@export var smoke_drift: Vector3 = Vector3(0.05, 0.04, -0.03)
 
 var _light: OmniLight3D = OmniLight3D.new()
 var _noise: FastNoiseLite = FastNoiseLite.new()
@@ -33,19 +37,30 @@ func _process(delta: float) -> void:
 
 
 func _build_logs() -> void:
-	var stones: BlockMeshBuilder = BlockMeshBuilder.new(21)
+	var surfaces: MenuSurfaces = MenuSurfaces.shared(look)
+	# The stones of the far picture are large: each block here shows one or two of them.
+	var stones: PaintedMeshBuilder = surfaces.character_blocks(MenuSurfaces.Surface.FAR_STONE)
+	var sizes: RandomNumberGenerator = RandomNumberGenerator.new()
+	sizes.seed = 21
 	for i: int in 10:
 		var turn: Basis = Basis(Vector3.UP, TAU * i / 10.0)
-		stones.chunk(0.3, Transform3D(turn, turn * Vector3(0, 0.08, 0.62)), Color("55545a").darkened(0.12 * (i % 3)))
+		stones.chunk(0.3, Transform3D(turn, turn * Vector3(0, 0.08, 0.62)), sizes, 1.0 - 0.15 * (i % 3))
 	add_child(stones.build())
-	var logs: BlockMeshBuilder = BlockMeshBuilder.new(22)
+	var logs: PaintedMeshBuilder = surfaces.character_blocks(MenuSurfaces.Surface.WOOD)
 	for i: int in 4:
 		var lean: Basis = Basis(Vector3.UP, TAU * i / 4.0 + 0.4) * Basis(Vector3.RIGHT, 0.6)
-		logs.box(Vector3(0.14, 0.14, 0.85), Transform3D(lean, lean * Vector3(0, 0.05, 0.16) + Vector3(0, 0.14, 0)), Color("2c1c13"))
+		logs.turned_box(Vector3(0.14, 0.14, 0.85), Transform3D(lean, lean * Vector3(0, 0.05, 0.16) + Vector3(0, 0.14, 0)), 0.5)
 	add_child(logs.build())
-	var coals: BlockMeshBuilder = BlockMeshBuilder.new(23)
-	coals.box(Vector3(0.75, 0.06, 0.75), Transform3D(Basis.IDENTITY, Vector3(0, 0.03, 0)), Color("b8360c"))
-	var glow: MeshInstance3D = coals.build(1.0, 0.0, 2.5)
+	var coals: PaintedMeshBuilder = surfaces.character_blocks(MenuSurfaces.Surface.WOOD)
+	coals.box(Vector3(0.75, 0.06, 0.75), Vector3(0, 0.03, 0))
+	var glow: MeshInstance3D = coals.build()
+	var ember: StandardMaterial3D = glow.get_active_material(0)
+	ember.emission_enabled = true
+	ember.emission = ember_color
+	ember.emission_energy_multiplier = ember_energy
+	# The blotches of the wood become brighter and darker embers.
+	ember.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	ember.emission_texture = surfaces.texture(MenuSurfaces.Surface.WOOD)
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(glow)
 
@@ -82,4 +97,5 @@ func _build_particles() -> void:
 	add_child(sparks.fly(Vector3.UP, 1.5, 22.0, Vector3(0.12, 0.2, -0.05), 1.4))
 	var smoke: ParticleCloud = ParticleCloud.puffs(look.smoke_color, 0.6, 0.9, 26, 5.0, Vector3(0.3, 0.1, 0.3))
 	smoke.position.y = 1.5
-	add_child(smoke.fly(Vector3.UP, 0.8, 12.0, Vector3(0.05, 0, -0.03), 0.5))
+	# No turbulence: it pushed some of the smoke down in front of the stones.
+	add_child(smoke.fly(Vector3.UP, 0.8, 18.0, smoke_drift))

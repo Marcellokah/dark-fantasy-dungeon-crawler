@@ -133,3 +133,30 @@ func test_refilling_gives_all_health_back_and_tells_it() -> void:
 	_health.refill()
 	_assert_health(100, 100)
 	assert_array(seen).is_equal([100])
+
+
+func test_healing_stops_at_the_maximum_and_reports_what_was_gained() -> void:
+	_health.hit(50.0)
+	assert_int(_health.heal(20)).is_equal(20)
+	_assert_health(70, 100)
+	assert_int(_health.heal(40)).is_equal(30)
+	_assert_health(100, 100)
+
+
+func test_healing_does_not_revive_the_dead_or_hurt() -> void:
+	_health.hit(50.0)
+	assert_int(_health.heal(-10)).is_equal(0)
+	_assert_health(50, 100)
+	_health.hit(500.0)
+	assert_int(_health.heal(40)).is_equal(0)
+	_assert_health(0, 100)
+
+
+func test_healing_is_told_only_when_something_was_gained() -> void:
+	var seen: Array[int] = []
+	_health.hit(50.0)
+	_health.changed.connect(func() -> void: seen.append(_health.current))
+	_health.heal(0)
+	_health.heal(60)
+	_health.heal(10)
+	assert_array(seen).is_equal([100])

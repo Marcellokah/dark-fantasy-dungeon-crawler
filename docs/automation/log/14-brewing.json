@@ -1,0 +1,21 @@
+{
+  "issue": 14,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "49 próbarontás 3 párhuzamos másolatban: 389 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:resource-pattern"
+  ],
+  "trial_breaks": {
+    "total": 48,
+    "missed": 1
+  }
+}

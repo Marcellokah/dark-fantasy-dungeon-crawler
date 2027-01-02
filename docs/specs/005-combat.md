@@ -202,7 +202,7 @@ Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet m
 | #41 | a paladin mozgása, irányítása és mozdulatai | 18, 37, 40, 41, 42 | #37, #40 | `paladin.tscn` |
 | #42 | a kardos csontváz modellje és viselkedése | 15 | #37, #38 | `skeleton_swordsman.tscn` |
 | #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 18, 19, 31, 32, 33, 34, 39 | #40, #41, #42 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
-| #44 | a találatok súlya (megakadás, szikra, hangok) | emberi próba | #43 | `duel_hall.tscn` |
+| #44 | a találatok súlya (megakadás, szikra, hangok) | emberi próba, valamint a [009](009-audio.md) 3, 5, 6, 18 | #43, #118, #119, #120 | `duel_hall.tscn` |
 
 Sorrend, egy soron belül párhuzamosan:
 1. #35, #40

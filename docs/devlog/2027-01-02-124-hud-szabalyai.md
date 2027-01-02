@@ -13,7 +13,7 @@ Dátum: 2027-01-02
 - **JAVASLAT:** a megjelenés 0,08 másodperc, hogy a 0,1 másodperces határ két képkocka között is teljesüljön.
 - **JAVASLAT:** a sárga rész áttetszővé válva tűnik el, nem rövidül. Az 1 képpontos legkisebb kitöltés az állóképességre is érvényes.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a független QA még nem futott le. A saját tesztek egy hibát fogtak meg: a láthatóság nem tartotta életben a sávot, amelyre figyelt, így sérüléskor nem jelent meg a HUD. Az 50 próbarontásból egyet nem vettek észre elsőre a tesztek (az állóképesség sávja feltöltődés után kint maradhatott volna), erre készült teszt.
+**Mit vett észre a QA, és hogyan javítottuk:** a QA és az átnézés elsőre átengedte. Két apróság a #126-ra maradt: nyitott menünél a látható HUD ideje nem indul újra egy új eseménytől, és a specifikáció nem írja le, hogy az alacsony élet sávja menü alatt is előjön. A saját tesztek egy hibát fogtak meg: a láthatóság nem tartotta életben a sávot, amelyre figyelt, így sérüléskor nem jelent meg a HUD. Az 50 próbarontásból egyet nem vettek észre elsőre a tesztek (az állóképesség sávja feltöltődés után kint maradhatott volna), erre készült teszt.
 
 **Ismert hiányok:** a játékban még semmi sem használja. A kirajzolás a #126, a bekötés a harcterembe a #43 része. A gyógyulást a tesztek utánozzák, mert ivás még nincs.
 

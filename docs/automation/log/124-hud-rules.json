@@ -3,7 +3,22 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "minor, a #126-ra marad: nyitott menünél a notify() és az állóképesség változása elvész akkor is, ha a HUD látszik, ezért a menü bezárása után azonnal elhalványul",
+      "deferred_to": 126
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "docs",
+      "what": "minor, a #126-ra marad: a 010-es specifikációból és a hud_visibility.gd megjegyzéséből hiányzik, hogy a 30% alatti élet sávja nyitott menünél is előjön",
+      "deferred_to": 126
+    }
+  ],
   "trial_breaks": {
     "total": 50,
     "missed": 1

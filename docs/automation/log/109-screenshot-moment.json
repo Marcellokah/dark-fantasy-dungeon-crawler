@@ -45,10 +45,24 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a felülírt vektort, a színt és a global_ tulajdonságok kihagyását nem védte teszt"
+    },
+    {
+      "round": 3,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, ismert hiány: a sets_early használatát és a 0,7] x alakot nem védi teszt"
+    },
+    {
+      "round": 3,
+      "found_by": "qa",
+      "cause": "environment",
+      "what": "a room_generator_test.gd közben a Godot egyszer összeomlott (0xC06D007F), több egyszerre futó próba mellett; kétszer megismételve jó volt"
     }
   ],
   "ci_only_failures": [],
-  "slow_steps": [],
+  "slow_steps": [
+    "három teljes QA-kör, egyenként 3-10 perc"
+  ],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [

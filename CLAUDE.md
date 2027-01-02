@@ -28,7 +28,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Festett, koszos felület: szabálytalan kövek, repedések, kopott faragás, kevés szín, durva képernyőpixelek. Zónánként más színek és fény. Oka: `docs/decisions/009-festett-pixelstilus.md`, a zónák: `docs/story/zones.md`.
 - Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
 - Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
-- Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.
+- Csak a stílus kockás: nincs bontás és építés, nincs voxelmotor. A harci szobák szabályokból épülnek, a bossterem és a pihenő kézzel tervezett (`docs/specs/008-room-generation.md`).
 - Betű: Jacquard 12 csak nagy, rövid feliratra, Jersey 10 minden másra, a rácsuk többszörösein (`docs/decisions/005-betutipusok.md`).
 - Dark fantasy: fakó színek, kevés fényforrás. Nem vidám, nem mesekönyvszerű.
 

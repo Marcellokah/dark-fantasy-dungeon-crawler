@@ -21,15 +21,15 @@ Ha meghal, a futam építése elvész, de sosem tér haza üres kézzel. A Hubba
 Az XP és a bossanyag a megszerzésekor azonnal mentődik.
 
 ### Futam
-- Kézzel tervezett szobák véletlen sorrendben, 35–45 perc. A pályagenerálás külön specifikáció.
-- **JAVASLAT:** 3 terület, mindegyik így épül fel: 3 normál szoba → pihenő → 1 normál és 1 elit szoba → pihenő → boss. Ez 15 harci szoba, 6 pihenő és 3 boss, becsülve 40 perc.
+- Szabályokból generált harci szobák, kézzel tervezett bosstermek és pihenők, 35–45 perc. A részletek: [008](008-room-generation.md).
+- **JAVASLAT:** 3 terület, mindegyikben 4 normál szoba, 1 elit szoba, 2 pihenő és 1 boss. A sorrend a 008-as specifikáció öt változatának egyike, például: 3 normál szoba → pihenő → 1 normál és 1 elit szoba → pihenő → boss. Ez 15 harci szoba, 6 pihenő és 3 boss, becsülve 40 perc.
 
 ### Jutalom (JAVASLAT)
 | Forrás | XP | Parázs | Bossanyag | Növény | Tárgy |
 |---|---|---|---|---|---|
-| Normál ellenfél (szobánként kb. 5) | 10 | 10 | – | – | – |
+| Egy normál szoba ellenfelei összesen | 50 | 50 | – | – | – |
 | Normál szoba | – | – | – | 1 (nem vérmoha) | 1: 70% páncél, 30% rúna |
-| Elit (a szobájában még 3 normál) | 50 | 50 | 1 | 2 (nem vérmoha) | 1 rúna és 1 legalább szokatlan páncél |
+| Elit (a szobájában még 3 normál, összesen 30 XP és 30 parázs) | 50 | 50 | 1 | 2 (nem vérmoha) | 1 rúna és 1 legalább szokatlan páncél |
 | Boss az 1. és 2. területen | 150 | 100 | 3 | – | 1 rúna és 1 legalább ritka páncél |
 | Az utolsó boss | 150 | – | 5 | – | – |
 
@@ -37,7 +37,7 @@ Az utolsó boss azért ad több bossanyagot, mert a tárgy és a parázs a futam
 
 A vérmoha ezen felül, külön szabály szerint terem (lásd: Növények és buffok).
 
-Egy teljes futam 1290 XP és 14 bossanyag. Az „átlagos futam” a számításokban a 2. terület első pihenőjéig tart: 580 XP és 4 bossanyag.
+Egy teljes futam 1290 XP és 14 bossanyag. Az „átlagos futam” a számításokban a 2. terület első pihenőjéig tart: 580 XP és 4 bossanyag, ha előtte 3 normál szoba van. Ha csak 2, akkor 530 XP.
 
 ### Karakterek
 Négy karakter, mind elérhető az elejétől (**JAVASLAT**). Mindegyiknek 3 fegyvere és 4 skillje van. A nevek, a skillek és az alapértékek mind **JAVASLAT**.
@@ -201,7 +201,7 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 - Két játékosnál jó hangulatú-e az osztozkodás?
 
 ## Nem része
-- Pályagenerálás, szobák, ellenfelek és bossok tervezése.
+- Pályagenerálás és szobák ([008](008-room-generation.md)), ellenfelek és bossok tervezése.
 - A harc alapjai: mozgás, ütés, gurulás, célkövetés. Ezek kellenek a skillek és rúnák előtt.
 - A skillek és rúnák végleges listája és animációi.
 - Hálózat.

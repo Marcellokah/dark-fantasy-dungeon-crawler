@@ -9,13 +9,15 @@ var shown: HudEnemyBar
 var distance: float = 0.0
 
 var _height: float
+var _overhead: float
 
 
-## The height is where the bar floats above the feet.
-func _init(rules: HudRules, followed: Node3D, health: Health, height: float) -> void:
+## The height is that of the enemy, the bar floats this much above it.
+func _init(rules: HudRules, followed: Node3D, health: Health, height: float, overhead: float) -> void:
 	enemy = followed
 	shown = HudEnemyBar.new(rules, health)
 	_height = height
+	_overhead = overhead
 	length = shown.bar.length()
 
 
@@ -26,10 +28,11 @@ func follow(camera: CombatCamera, delta: float) -> void:
 	modulate.a = shown.opacity()
 	var head: Vector3 = enemy.get_global_transform_interpolated().origin + Vector3.UP * _height
 	distance = camera.global_position.distance_to(head)
-	visible = modulate.a > 0.0 and not camera.is_position_behind(head)
+	var place: Vector3 = head + Vector3.UP * _overhead
+	visible = modulate.a > 0.0 and not camera.is_position_behind(place)
 	if not visible:
 		return
-	position = (camera.unproject_position(head) - Vector2(size.x / 2.0, size.y)).round()
+	position = (camera.unproject_position(place) - Vector2(size.x / 2.0, size.y)).round()
 	visible = get_viewport_rect().encloses(Rect2(position, size)) and (shown.targeted or _sees(camera, head))
 
 

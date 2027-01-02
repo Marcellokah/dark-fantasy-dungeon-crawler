@@ -2,8 +2,27 @@
   "issue": 126,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "a takarást vizsgáló sugár a sáv lebegési pontjához ment, nem a fejhez, ezért egy 1,85–2,05 m magas fal mögött is volt sáv"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: a kirajzolt részek helyére és a HUD frissítési sorrendjére nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "minor: a megszűnő játékos után a HUD befagyva a képen maradt"
+    }
+  ],
   "trial_breaks": {
     "total": 21,
     "missed": 1

@@ -48,7 +48,7 @@ func show_player(player: Player, camera: CombatCamera) -> void:
 
 ## The bar lasts until the enemy leaves the scene. The height is that of the enemy in metres.
 func add_enemy(enemy: Node3D, brain: EnemyBrain, height: float = 1.8) -> void:
-	var bar: HudOverheadBar = HudOverheadBar.new(rules, enemy, brain.health, height + overhead)
+	var bar: HudOverheadBar = HudOverheadBar.new(rules, enemy, brain.health, height, overhead)
 	bar.look = look
 	bar.thickness = enemy_thickness
 	bar.visible = false
@@ -64,7 +64,9 @@ func notify() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(_player) or not is_instance_valid(_camera):
+	_enemy_bars.visible = is_instance_valid(_player) and is_instance_valid(_camera)
+	_fixed.visible = _enemy_bars.visible
+	if not _fixed.visible:
 		return
 	_health.advance(delta)
 	_visibility.target_locked = _camera.locked_target() != null

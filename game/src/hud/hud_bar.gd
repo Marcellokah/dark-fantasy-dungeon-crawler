@@ -105,8 +105,13 @@ func _draw() -> void:
 	if _frame == null:
 		return
 	draw_texture_rect(_frame, Rect2(Vector2.ZERO, outer_size() * pixel), false)
-	_draw_part(_filling, filled_part(), 1.0)
-	_draw_part(_lost, lost_part(), lost_opacity)
+	var parts: Dictionary[Texture2D, Rect2i] = drawn_parts()
+	for texture: Texture2D in parts:
+		_draw_part(texture, parts[texture], lost_opacity if texture == _lost else 1.0)
+
+
+func drawn_parts() -> Dictionary[Texture2D, Rect2i]:
+	return {_filling: filled_part(), _lost: lost_part()}
 
 
 ## Both parts are in HUD pixels, from the corner of the inside. Without a width there is nothing to see.

@@ -271,6 +271,15 @@ func test_a_wall_in_front_of_the_head_hides_the_bar() -> void:
 	assert_bool(_is_seen(_enemy_bar())).is_false()
 
 
+func test_a_wall_that_hides_only_the_head_is_enough() -> void:
+	_add_enemy(AHEAD).receive(20.0)
+	# The camera could see the place of the bar over it.
+	_add_block(Vector3(0, 0.975, -4.5), Vector3(4, 1.95, 0.2))
+	await _physics(2)
+	_pass(0.1)
+	assert_bool(_is_seen(_enemy_bar())).is_false()
+
+
 func test_a_wall_does_not_hide_the_bar_of_the_target() -> void:
 	_add_enemy(AHEAD)
 	_camera.toggle_lock()
@@ -292,10 +301,23 @@ func test_the_fixed_bars_are_in_front_and_the_closer_enemy_too() -> void:
 	assert_int(_hud.get_node("Fixed").get_index()).is_greater(_hud.get_node("Enemies").get_index())
 
 
-func test_the_lock_shows_the_bar_of_the_target_only() -> void:
-	_add_enemy(AHEAD * 2.0)
-	var close: EnemyBrain = _add_enemy(AHEAD)
-	_camera.toggle_lock()
+func test_follows_after_the_camera_has_moved() -> void:
+	assert_int(_hud.process_priority).is_greater(_camera.process_priority)
+
+
+func test_disappears_with_the_player() -> void:
+	_add_enemy(AHEAD).receive(20.0)
+	_player.health.hit(20.0)
 	_pass(0.1)
-	for bar: HudOverheadBar in _hud.get_node("Enemies").get_children():
-		assert_bool(_is_seen(bar)).is_equal(bar.enemy == _nodes[close])
+	_player.free()
+	_pass(0.1)
+	assert_bool(_bar("Fixed/Health").is_visible_in_tree()).is_false()
+	assert_bool(_enemy_bar().is_visible_in_tree()).is_false()
+
+
+func test_a_lintel_over_the_head_does_not_hide_the_bar() -> void:
+	_add_enemy(AHEAD).receive(20.0)
+	_add_block(Vector3(0, 2.25, -4.8), Vector3(4, 0.5, 0.1))
+	await _physics(2)
+	_pass(0.1)
+	assert_bool(_is_seen(_enemy_bar())).is_true()

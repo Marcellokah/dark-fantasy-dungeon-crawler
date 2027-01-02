@@ -71,3 +71,11 @@ func test_the_parts_lie_on_the_pixels_of_the_frame() -> void:
 	_bar.lost_until = 60
 	assert_that(_bar.on_screen(_bar.filled_part())).is_equal(Rect2i(12, 12, 160, 24))
 	assert_that(_bar.on_screen(_bar.lost_part())).is_equal(Rect2i(172, 12, 80, 24))
+
+
+func test_draws_each_part_in_its_own_place() -> void:
+	_bar.filled = 40
+	_bar.lost_until = 60
+	var parts: Dictionary[Texture2D, Rect2i] = _bar.drawn_parts()
+	assert_that(parts[_bar._filling]).is_equal(Rect2i(0, 0, 40, 6))
+	assert_that(parts[_bar._lost]).is_equal(Rect2i(40, 0, 20, 6))

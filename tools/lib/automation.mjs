@@ -21,6 +21,9 @@ export function validateLog(log) {
     need(Array.isArray(log[key]), `${key}: array`);
   }
   for (const f of Array.isArray(log.failures) ? log.failures : []) need(CAUSES.includes(f.cause) && f.what, `failures: cause (${CAUSES.join(', ')}) and what`);
+  for (const f of Array.isArray(log.failures) ? log.failures : []) {
+    if (f.deferred_to !== undefined) need(Number.isInteger(f.deferred_to) && f.deferred_to > 0 && f.deferred_to !== log.issue, 'failures: deferred_to is the number of another issue');
+  }
   // Logs from before this field stay valid; check-docs asks for it in new ones.
   if ('trial_breaks' in log) need(isReason(log.trial_breaks) || isCount(log.trial_breaks), TRIAL_BREAKS);
   return bad;

@@ -3,7 +3,22 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "minor: a belépés utolsó fél másodpercében nyomott gomb később adja át az irányítást, mint ha nem nyomna semmit",
+      "deferred_to": 151
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "minor: a hub_due és az enter() között nyomott gomb elvész, a belépés végigmegy",
+      "deferred_to": 151
+    }
+  ],
   "trial_breaks": {
     "total": 20,
     "missed": 1

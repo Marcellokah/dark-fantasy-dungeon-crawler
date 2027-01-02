@@ -2,7 +2,7 @@
   "issue": 28,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 0,
@@ -75,6 +75,18 @@
       "found_by": "reviewer",
       "cause": "test-wrong",
       "what": "a gyertyateszt az adatot nézte, nem a megépült fényeket"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az új, szilárd oszlop kitakarta az oldalfalat, ezért a fal tesztje hiányzó falnál is zöld maradt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a végfali oszlopokat és a köd adatait semmi nem tesztelte"
     }
   ],
   "ci_only_failures": [],

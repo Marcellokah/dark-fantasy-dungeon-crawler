@@ -3,7 +3,15 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "minor: a gyakorlóbábu utolsó ütése 0 életet jelez, ezért a sávja halottként, 1 másodperc után tűnik el; az Enemy node ugyanezért halottnak venné",
+      "deferred_to": 151
+    }
+  ],
   "trial_breaks": {
     "total": 20,
     "missed": 0

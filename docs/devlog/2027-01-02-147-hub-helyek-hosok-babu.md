@@ -17,7 +17,7 @@ Dátum: 2027-01-02
 - **JAVASLAT:** a találatkor beálló rövid megállás nem késlelteti a bábu visszatöltődését.
 
 **Mit vett észre a QA, és hogyan javítottuk:**
-- Az átnézés folyamatban van.
+- Az átnézés egy apróságot talált, ezt a #151 kapta meg: ha egy ütés lenullázza a bábut, a sávja 5 helyett 1 másodperc múlva eltűnik, pedig a bábu közben feltöltődött. Célkövetésnél nem jön elő.
 
 **Ismert hiányok:**
 - A játékban még semmi sem látszik belőle, a hubba a #151 köti be.

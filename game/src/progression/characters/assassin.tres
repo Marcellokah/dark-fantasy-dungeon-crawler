@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/progression/named_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="twin_daggers"]
+script = ExtResource("2")
+id = &"twin_daggers"
+display_name = "Twin Daggers"
+
+[sub_resource type="Resource" id="hooked_chain"]
+script = ExtResource("2")
+id = &"hooked_chain"
+display_name = "Hooked Chain"
+
+[sub_resource type="Resource" id="curved_blade"]
+script = ExtResource("2")
+id = &"curved_blade"
+display_name = "Curved Blade"
+
+[sub_resource type="Resource" id="shadow_step"]
+script = ExtResource("2")
+id = &"shadow_step"
+display_name = "Shadow Step"
+
+[sub_resource type="Resource" id="venom_blade"]
+script = ExtResource("2")
+id = &"venom_blade"
+display_name = "Venom Blade"
+
+[sub_resource type="Resource" id="smoke_veil"]
+script = ExtResource("2")
+id = &"smoke_veil"
+display_name = "Smoke Veil"
+
+[sub_resource type="Resource" id="execute"]
+script = ExtResource("2")
+id = &"execute"
+display_name = "Execute"
+
+[resource]
+script = ExtResource("1")
+id = &"assassin"
+display_name = "Assassin"
+base_health = 80.0
+base_stamina = 120.0
+weapons = Array[ExtResource("2")]([SubResource("twin_daggers"), SubResource("hooked_chain"), SubResource("curved_blade")])
+skills = Array[ExtResource("2")]([SubResource("shadow_step"), SubResource("venom_blade"), SubResource("smoke_veil"), SubResource("execute")])

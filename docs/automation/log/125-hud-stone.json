@@ -3,7 +3,36 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "engine-api",
+      "what": "minor, a #126-ra marad: fél képpontos helyzetnél a saját kerekítés torzítja a sávot, mert a Godot maga is igazít",
+      "deferred_to": 126
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, a #126-ra marad: a kitöltés és a sárga rész kirajzolt helyét nem fogja meg teszt",
+      "deferred_to": 126
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "minor, a #126-ra marad: a fából kivett sáv nem követi az ablakot, a 0 hosszú sáv és a később átállított vastagság nem fest újra",
+      "deferred_to": 126
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "other",
+      "what": "minor, a #126-ra marad: a moha hossza és a felső él aránya a kód közepén van, nem @export",
+      "deferred_to": 126
+    }
+  ],
   "trial_breaks": {
     "total": 10,
     "missed": 1

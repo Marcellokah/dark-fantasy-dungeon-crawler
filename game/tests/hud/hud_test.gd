@@ -290,3 +290,12 @@ func test_the_fixed_bars_are_in_front_and_the_closer_enemy_too() -> void:
 	_pass(0.1)
 	assert_object(_enemy_bar(0).enemy).is_same(_nodes[close])
 	assert_int(_hud.get_node("Fixed").get_index()).is_greater(_hud.get_node("Enemies").get_index())
+
+
+func test_the_lock_shows_the_bar_of_the_target_only() -> void:
+	_add_enemy(AHEAD * 2.0)
+	var close: EnemyBrain = _add_enemy(AHEAD)
+	_camera.toggle_lock()
+	_pass(0.1)
+	for bar: HudOverheadBar in _hud.get_node("Enemies").get_children():
+		assert_bool(_is_seen(bar)).is_equal(bar.enemy == _nodes[close])

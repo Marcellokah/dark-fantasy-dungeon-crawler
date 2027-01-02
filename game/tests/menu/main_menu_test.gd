@@ -26,8 +26,9 @@ func before_test() -> void:
 func after_test() -> void:
 	get_tree().root.size = _old_size
 	_clean()
-	AudioServer.set_bus_mute(0, false)
-	AudioServer.set_bus_volume_db(0, 0.0)
+	for bus: int in AudioServer.bus_count:
+		AudioServer.set_bus_mute(bus, false)
+		AudioServer.set_bus_volume_db(bus, 0.0)
 
 
 func test_without_save_four_items_are_visible() -> void:
@@ -173,11 +174,44 @@ func test_volume_steps_are_kept_after_a_restart() -> void:
 	assert_int(GameSettings.new(SETTINGS).volume).is_equal(65)
 
 
-func test_fullscreen_switch_is_kept_after_a_restart() -> void:
+func test_music_and_effects_have_their_own_slider() -> void:
 	_open()
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	_key(KEY_DOWN)
+	_key(KEY_LEFT)
+	_key(KEY_LEFT)
+	assert_array(_volumes(_menu.settings)).is_equal([80, 90, 100])
+	assert_float(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")))).is_equal_approx(0.9, 0.001)
+	_key(KEY_DOWN)
+	_key(KEY_LEFT)
+	assert_array(_volumes(_menu.settings)).is_equal([80, 90, 95])
+	assert_float(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Effects")))).is_equal_approx(0.95, 0.001)
+	assert_array(_all_texts()).contains(["Volume: 80%", "Music: 90%", "Effects: 95%"])
+	assert_array(_volumes(GameSettings.new(SETTINGS))).is_equal([80, 90, 95])
+	# A new menu starts its sliders from the saved values.
+	_menu.free()
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_key(KEY_RIGHT)
+	assert_array(_volumes(_menu.settings)).is_equal([85, 90, 95])
+
+
+func test_every_menu_sound_belongs_to_the_effects() -> void:
+	_open()
+	var players: Array[Node] = _menu.find_children("*", "AudioStreamPlayer", true, false)
+	assert_int(players.size()).is_greater(0)
+	for player: Node in players:
+		assert_str((player as AudioStreamPlayer).bus).is_equal("Effects")
+
+
+func test_fullscreen_switch_is_kept_after_a_restart() -> void:
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	for i: int in 3:
+		_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	assert_bool(GameSettings.new(SETTINGS).fullscreen).is_false()
 	_key(KEY_ENTER)
@@ -350,7 +384,8 @@ func test_volume_works_at_once_and_leaves_the_window_alone() -> void:
 	_key(KEY_LEFT)
 	assert_float(db_to_linear(AudioServer.get_bus_volume_db(0))).is_equal_approx(0.75, 0.001)
 	assert_int(_window_changes).is_equal(0)
-	_key(KEY_DOWN)
+	for i: int in 3:
+		_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	assert_int(_window_changes).is_equal(1)
 
@@ -370,7 +405,7 @@ func test_exactly_one_flame_burns_before_the_selected_item() -> void:
 	await _assert_one_flame(_menu.screen.button(ITEM.NEW_GAME))
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
-	for choice: String in ["Options/VolumeLabel", "Options/Fullscreen", "Options/Back", "Options/VolumeLabel"]:
+	for choice: String in ["Options/VolumeLabel", "Options/MusicLabel", "Options/EffectsLabel", "Options/Fullscreen", "Options/Back", "Options/VolumeLabel"]:
 		await _assert_one_flame(_menu.screen.get_node("Margin/Column/" + choice))
 		_key(KEY_DOWN)
 
@@ -383,8 +418,9 @@ func test_every_text_is_the_agreed_english_one() -> void:
 		"Join Friend  (coming soon)", "Settings", "Quit", "Start a new game?\nYour current save will be lost.", "Cancel", "New Game", "Back"])
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
-	assert_array(_all_texts()).contains(["Volume: 80%", "Fullscreen: On"])
-	_key(KEY_DOWN)
+	assert_array(_all_texts()).contains(["Volume: 80%", "Music: 100%", "Effects: 100%", "Fullscreen: On"])
+	for i: int in 3:
+		_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	assert_array(_all_texts()).contains(["Fullscreen: Off"])
 
@@ -488,6 +524,10 @@ func _assert_one_flame(item: Control) -> void:
 	assert_float(flame_area.position.x).is_greater_equal(0.0)
 	assert_float(flame_area.end.x).is_less(item_area.position.x)
 	assert_float(flame_area.get_center().y).override_failure_message("flame is not at %s" % item.name).is_equal_approx(item_area.get_center().y, 1.0)
+
+
+func _volumes(settings: GameSettings) -> Array[int]:
+	return [settings.volume, settings.music, settings.effects]
 
 
 func _message() -> String:

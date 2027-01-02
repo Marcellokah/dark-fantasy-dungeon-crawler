@@ -17,7 +17,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 | Continue | Az egyetlen mentést folytatja. Mentés nélkül nem látszik. |
 | New Game | Új játékot kezd. Ha van mentés, előbb rákérdez a felülírásra. |
 | Join Friend | Szürke, „coming soon” jelzéssel, nem választható. |
-| Settings | Hangerő és teljes képernyő. |
+| Settings | Fő hangerő, zene, effektek és teljes képernyő. |
 | Quit | Kilép a játékból. |
 
 - Induláskor a Continue van kijelölve, mentés nélkül a New Game.
@@ -45,6 +45,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 
 ### Settings
 - Fő hangerő 0–100%, 5%-os lépésekben, és teljes képernyő be/ki.
+- A fő hangerő alatt külön Music és Effects csúszka, szintén 0–100% és 5%-os lépések, 100% alapértékkel. A menü hangjai az Effects alá tartoznak ([009](009-audio.md)).
 - A változás azonnal érvényes, és újraindítás után is megmarad. Alapérték 80% és teljes képernyő.
 
 ### Hang

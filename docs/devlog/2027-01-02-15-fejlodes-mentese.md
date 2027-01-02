@@ -19,6 +19,7 @@ Dátum: 2027-01-02
 - Minden változás külön fájlírás volt, egy bossnál kettő is. Most képkockánként egy.
 - Egy New Game előtt betöltött fejlődés visszaírta a régi állást az új játék fölé. Most hibát kap.
 - A fegyverlisták tesztje ugyanazt az adatot hasonlította önmagához. A valódi őr a `weapon_collection_test.gd`: egy elírt azonosítóra elbukik.
+- A 2. kör hibátlan volt, három apróság a #79-re maradt: két egyszerre élő fejlődés-objektum felülírhatja egymást, a fegyverlista tesztje még önmagával hasonlít, és írásvédett mentésfájl után az írás hibát ad.
 
 **Ismert hiányok:**
 - A fájlírás a fő szálon maradt. Egy bossjutalom (XP és bossanyag) mentése 100 mérésből mediánban 4–5 ms, legfeljebb 10–12 ms, a javítás előtt 9–24 ms és 25–69 ms volt (három-három futás, közben más is használta a gépet). Lassú lemezen ez akadás lehet. Háttérszálnál a sorrendet, az olvasást és a kilépést is össze kellene hangolni, ezért ez most kimaradt.

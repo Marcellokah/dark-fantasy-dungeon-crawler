@@ -100,7 +100,7 @@ test('without claude on the PATH the copy inside the desktop app is used', () =>
     const env = { PATH: join(dir, 'bin'), LOCALAPPDATA: dir };
     add('Claude-Data/claude_x/claude-code/2.1.9/aa/claude.exe', 200);
     const newest = add('Claude-Data/claude_x/claude-code/2.1.10/bb/claude.exe', 100);
-    add('Claude-Data/claude_x/claude-code/2.1.8/cc/claude.exe', 300);
+    add('Claude-Data/claude_x/claude-code/2.1.1/cc/claude.exe', 300); // first by name, oldest by time
     assert.equal(pluginFix(env), quoted(newest), 'the newest one');
     assert.equal(pluginFix({ ...env, CLAUDE_CODE_EXECPATH: join(dir, 'gone', 'claude.exe') }), quoted(newest), 'a deleted version is skipped');
     assert.equal(pluginFix({ ...env, CLAUDE_CODE_EXECPATH: add('node.exe') }), quoted(newest), 'another program is not Claude Code');

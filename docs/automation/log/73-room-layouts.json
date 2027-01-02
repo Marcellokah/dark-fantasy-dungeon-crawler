@@ -27,6 +27,12 @@
       "found_by": "qa",
       "cause": "spec-unclear",
       "what": "a sarokterem hátsó feléből egy keskeny sáv látszik a bejárattól"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az ajtó körüli 4 méter egyenes falat nem nézi az ellenőrző (minor, a #74 pótolja)"
     }
   ],
   "ci_only_failures": [],

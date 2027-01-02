@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Plant" format=3]
+
+[ext_resource type="Script" path="res://src/brewing/plant.gd" id="1"]
+[ext_resource type="Script" path="res://src/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="food"]
+script = ExtResource("2")
+stat = 6
+amount = -0.1
+
+[resource]
+script = ExtResource("1")
+id = &"moonberry"
+display_name = "Moonberry"
+food_name = "Moonberry Food"
+food_modifiers = Array[ExtResource("2")]([SubResource("food")])
+potion_name = "Moonberry Potion"
+readies_skills = true

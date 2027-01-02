@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Plant" format=3]
+
+[ext_resource type="Script" path="res://src/brewing/plant.gd" id="1"]
+[ext_resource type="Script" path="res://src/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="food"]
+script = ExtResource("2")
+stat = 3
+kind = 0
+amount = 15.0
+
+[sub_resource type="Resource" id="potion"]
+script = ExtResource("2")
+stat = 3
+kind = 0
+amount = 50.0
+
+[resource]
+script = ExtResource("1")
+id = &"bonebloom"
+display_name = "Bonebloom"
+food_name = "Bonebloom Food"
+food_modifiers = Array[ExtResource("2")]([SubResource("food")])
+potion_name = "Bonebloom Potion"
+potion_seconds = 20.0
+potion_modifiers = Array[ExtResource("2")]([SubResource("potion")])

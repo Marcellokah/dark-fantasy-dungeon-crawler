@@ -7,9 +7,14 @@ const TYPES = ['New', 'Changed', 'Fixed', 'Internal'];
 const TAGS = ['story', 'visual', 'balance'];
 const NAME = /^(\d{4}-\d{2}-\d{2})-(\d+)-.+\.md$/;
 const DEVLOG = 'docs/devlog';
-const NUMBER = String.raw`[+\-−]?\d+(?:[.,]\d+)?`;
-const OLD_TO_NEW = new RegExp(String.raw`(${NUMBER})[^→\d]*→\s*x?(${NUMBER})`);
-const showsChange = (text) => { const [, before, after] = OLD_TO_NEW.exec(text) ?? []; return before !== after; };
+/** True when some "old → new" pair has numbers on both sides and they differ. */
+function showsChange(text) {
+  const numbers = (part) => [...part.matchAll(/[−-]?\d+(?:[.,]\d+)?/g)].map(([n]) => Number(n.replace('−', '-').replace(',', '.')));
+  return text.split(/[,;]\s/).some((pair) => {
+    const [before, after] = pair.slice(pair.lastIndexOf(': ') + 1).split('→').map(numbers);
+    return before.length > 0 && after?.length > 0 && before.join() !== after.join();
+  });
+}
 
 /** The notes of a devlog. notes is null when it has no "## Patch notes" section. */
 export function parseNotes(text) {

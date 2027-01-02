@@ -3,11 +3,26 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a zónapárok egymástól való függetlenségét nem méri teszt (minor, a #70 pótolja)"
+    },
+    {
+      "round": 0,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a kezdő zóna és az első sorrend függetlenségét nem méri teszt (minor, a #70 pótolja)"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [],
-  "skills_used": ["godot-prompter:procedural-generation"]
+  "skills_used": [
+    "godot-prompter:procedural-generation"
+  ]
 }

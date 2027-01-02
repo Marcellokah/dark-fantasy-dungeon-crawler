@@ -31,6 +31,8 @@ func _furnace(hall: ZoneHall, side: int, z: float) -> void:
 	for i: int in 3:
 		hall.flame(Vector3(x - side * 0.15, 0.15, z - 0.35 + i * 0.35), Vector2(0.6, hall.rng.randf_range(0.7, 1.1)))
 	hall.flicker(hall.lamp(Vector3(front - side * 0.35, 0.9, z), light, energy, 12.0, true))
+	hall.embers(Vector3(front - side * 0.1, 0.6, z), Vector3(0.5, 0.8, 1.1), 170, 1.7, 0.05)
+	hall.smoke(Vector3(front - side * 0.1, 1.7, z), Vector3(0.3, 0.2, 1.2), 22, 1.3)
 	hall.solid(Vector3(1.4, 5, 2.75), Vector3(x, 2.5, z))
 
 
@@ -46,4 +48,8 @@ func _cauldron(hall: ZoneHall, at: Vector3) -> void:
 	hall.glow_box(Vector3(1.0, 0.04, 1.0), at + Vector3.UP * y, fat, 0.5)
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		hall.glow_box(Vector3(0.14, 0.3, 0.14), at + Vector3(corner.x * 0.35, 0.15, corner.y * 0.35), copper[2], 0.0)
+	# Fat steams over the cauldron.
+	var steam: ParticleCloud = ParticleCloud.puffs(fat.darkened(0.55), 0.3, 1.0, 14, 3.5, Vector3(0.8, 0.1, 0.8))
+	steam.position = at + Vector3.UP * (y + 0.1)
+	hall.add_child(steam.fly(Vector3.UP, 0.5, 12.0, Vector3.ZERO, 0.4))
 	hall.solid(Vector3(1.35, 2.6, 1.35), at)

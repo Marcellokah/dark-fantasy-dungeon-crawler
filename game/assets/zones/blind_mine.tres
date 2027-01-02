@@ -4,12 +4,21 @@
 [ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
 [ext_resource type="Script" path="res://src/zones/features/mine_feature.gd" id="mine"]
 [ext_resource type="Script" path="res://src/zones/features/crystal_feature.gd" id="crystal"]
+[ext_resource type="Script" path="res://src/zones/features/drift_feature.gd" id="drift"]
 
 [sub_resource type="Resource" id="feature_1"]
 script = ExtResource("mine")
 
 [sub_resource type="Resource" id="feature_2"]
 script = ExtResource("crystal")
+
+[sub_resource type="Resource" id="feature_3"]
+script = ExtResource("drift")
+color = Color(0.47843, 0.36078, 0.75294, 1)
+glow = 0.5
+amount = 260
+speed = 0.12
+size = 0.02
 
 [resource]
 script = ExtResource("1")
@@ -25,7 +34,7 @@ wall_rows = Vector2i(18, 30)
 wall_widths = Vector2i(20, 42)
 wear = 1.0
 tombs = false
-features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2")])
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2"), SubResource("feature_3")])
 growth = PackedColorArray(0.23529, 0.18039, 0.3451, 1, 0.16863, 0.12941, 0.25882, 1, 0.11373, 0.0902, 0.18039, 1)
 growth_cover = 0.14
 strands = PackedColorArray(0.22745, 0.18824, 0.14902, 1)
@@ -40,7 +49,12 @@ ambient_color = Color(0.22745, 0.20392, 0.31373, 1)
 ambient_energy = 0.14
 fog_color = Color(0.00784, 0.00392, 0.01569, 1)
 fog_density = 0.03
-haze_density = 0.010
 corner_shadow = 1.2
 shaft_color = Color(0.50196, 0.43922, 0.6902, 1)
 shaft_energy = 0.0
+haze_density = 0.012
+mist_color = Color(0.53333, 0.47059, 0.72157, 1)
+mist_density = 0.55
+mist_height = 0.6
+mist_glow = 0
+smoke_color = Color(0.17255, 0.15686, 0.20392, 1)

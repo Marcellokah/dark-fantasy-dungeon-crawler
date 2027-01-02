@@ -5,6 +5,7 @@ extends ZoneFeature
 @export var bars: Color = Color("7a4428")
 @export var falling_water: bool = true
 @export var water: Color = Color("3a5c4c")
+@export var foam: Color = Color("a8c8b4")
 ## Every n-th wall section gets a grate.
 @export_range(1, 4) var spacing: int = 2
 @export var height: float = 2.25
@@ -46,3 +47,14 @@ func _grate(hall: ZoneHall, side: int, z: float) -> void:
 		sheet.mesh = mesh
 		sheet.position = Vector3(x - side * 0.2, 0.67, z)
 		hall.add_child(sheet)
+		_spray(hall, Vector3(x - side * 0.35, WaterFeature.LEVEL, z))
+
+
+## Drops thrown up where the water lands, and the cloud over them.
+func _spray(hall: ZoneHall, at: Vector3) -> void:
+	var drops: ParticleCloud = ParticleCloud.sparks(foam, 1.0, Vector3(0.045, 0.07, 0.045), 260, 0.7, Vector3(0.2, 0.05, 1.9))
+	drops.position = at
+	hall.add_child(drops.fly(Vector3.UP, 2.8, 42.0, Vector3.DOWN * 9.8))
+	var cloud: ParticleCloud = ParticleCloud.puffs(water.lightened(0.3), 0.45, 1.4, 34, 3.0, Vector3(0.5, 0.1, 2.0))
+	cloud.position = at + Vector3.UP * 0.2
+	hall.add_child(cloud.fly(Vector3.UP, 0.5, 60.0, Vector3.ZERO, 0.4))

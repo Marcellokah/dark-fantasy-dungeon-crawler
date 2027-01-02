@@ -57,7 +57,7 @@ func test_every_chain_reaches_the_vault() -> void:
 func test_every_feature_of_every_zone_builds_something() -> void:
 	var expected: Dictionary[String, Array] = {
 		"sunken_canals": ["WaterFeature", "GrateFeature"], "hungry_kitchens": ["FurnaceFeature", "HookFeature"], "burnt_library": ["BookshelfFeature"],
-		"frozen_prison": ["MoonFeature", "IceFeature", "GrateFeature"], "blind_mine": ["MineFeature", "CrystalFeature"], "root_heart": ["RootFeature"],
+		"frozen_prison": ["MoonFeature", "IceFeature", "GrateFeature"], "blind_mine": ["MineFeature", "CrystalFeature"], "root_heart": ["RootFeature"], "black_sun": ["BlackSunFeature"],
 	}
 	for id: String in expected:
 		var look: ZoneLook = (load("res://assets/zones/%s.tres" % id) as ZoneLook).duplicate()
@@ -72,11 +72,92 @@ func test_every_feature_of_every_zone_builds_something() -> void:
 		assert_array(names).override_failure_message("%s has %s" % [id, names]).contains(expected[id])
 
 
-func test_white_hall_has_no_light_source_and_no_shadow() -> void:
-	var hall: ZoneHall = _open("white_hall")
-	assert_array(hall.find_children("*", "Light3D", true, false)).is_empty()
-	var world: WorldEnvironment = hall.find_children("*", "WorldEnvironment", true, false)[0]
-	assert_bool(world.environment.ssao_enabled).is_false()
+func test_only_the_black_sun_lights_its_hall() -> void:
+	var hall: ZoneHall = _open("black_sun")
+	var sun: MeshInstance3D = hall.get_node("BlackSun")
+	assert_float(sun.position.z).is_between(ZoneHall.FAR, ZoneHall.FAR + 1.0)
+	var lights: Array[Node] = hall.find_children("*", "Light3D", true, false)
+	assert_array(lights).is_not_empty()
+	for light: Light3D in lights:
+		assert_float(light.position.distance_to(sun.position)).is_less(3.0)
+	# The hall it replaced was so bright that it hurt the eyes.
+	for tones: PackedColorArray in [hall.look.wall, hall.look.floor_tones]:
+		for tone: Color in tones:
+			assert_float(tone.get_luminance()).is_less(0.45)
+	assert_float(hall.look.fog_color.get_luminance()).is_less(0.1)
+
+
+func test_every_zone_has_living_air() -> void:
+	for id: String in ["overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library", "frozen_prison", "bone_chapel", "blind_mine", "root_heart", "black_sun"]:
+		var hall: ZoneHall = _open(id)
+		var mist: Array[Node] = hall.find_children("*", "FogVolume", true, false)
+		assert_int(mist.size()).override_failure_message("no mist in %s" % id).is_equal(1)
+		assert_float(((mist[0] as FogVolume).material as ShaderMaterial).get_shader_parameter(&"density")).is_equal_approx(hall.look.mist_density, 0.001)
+		assert_float(hall.look.mist_density).is_greater(0.2)
+		# Something floats through the whole hall, not only beside the fires.
+		var wide: Array[ParticleCloud] = _clouds(hall).filter(func(cloud: ParticleCloud) -> bool: return cloud.visibility_aabb.size.z > ZoneHall.NEAR - ZoneHall.FAR)
+		assert_array(wide).override_failure_message("still air in %s" % id).is_not_empty()
+
+
+func test_a_zone_can_have_no_mist() -> void:
+	var look: ZoneLook = (load("res://assets/zones/gothic_crypt.tres") as ZoneLook).duplicate()
+	look.mist_density = 0.0
+	assert_array(_hall(look).find_children("*", "FogVolume", true, false)).is_empty()
+
+
+func test_every_fire_throws_sparks_and_smoke() -> void:
+	# Torches of the ruins, furnaces of the kitchen, burning shelves of the library.
+	var fires: Dictionary[String, int] = {"overgrown_ruins": 6, "hungry_kitchens": 6, "burnt_library": 4}
+	for id: String in fires:
+		var hall: ZoneHall = _open(id)
+		var burning: Array[Node] = hall.find_children("*", "OmniLight3D", false, false).filter(func(light: OmniLight3D) -> bool: return light.shadow_enabled)
+		assert_int(burning.size()).override_failure_message("%s: %d" % [id, burning.size()]).is_equal(fires[id])
+		for light: OmniLight3D in burning:
+			for shader: Shader in [ParticleCloud.SPARK, ParticleCloud.PUFF]:
+				assert_bool(_has_cloud_near(hall, light.position, shader)).override_failure_message("%s at %s" % [id, light.position]).is_true()
+
+
+func test_falling_water_splashes() -> void:
+	var hall: ZoneHall = _open("sunken_canals")
+	var outlets: int = 0
+	for sheet: MeshInstance3D in hall.find_children("*", "MeshInstance3D", false, false):
+		var material: ShaderMaterial = (sheet.mesh.surface_get_material(0) as ShaderMaterial) if sheet.mesh is BoxMesh else null
+		if material == null or material.shader != WaterFeature.SURFACE:
+			continue
+		outlets += 1
+		for shader: Shader in [ParticleCloud.SPARK, ParticleCloud.PUFF]:
+			assert_bool(_has_cloud_near(hall, sheet.position, shader)).is_true()
+	assert_int(outlets).is_equal(6)
+
+
+func test_particles_are_never_hidden_too_early() -> void:
+	var cloud: ParticleCloud = auto_free(ParticleCloud.sparks(Color.WHITE, 1.0, Vector3.ONE, 10, 2.0, Vector3(4, 2, 6)))
+	cloud.fly(Vector3.UP, 3.0, 10.0, Vector3.DOWN * 2.0)
+	# Half of the area, 3 m/s for 2 s, and 4 m from the pull.
+	assert_float(cloud.visibility_aabb.end.y).is_greater_equal(1.0 + 6.0 + 4.0)
+	assert_float(cloud.visibility_aabb.position.z).is_less_equal(-3.0 - 6.0 - 4.0)
+
+
+func test_mine_has_many_weak_crystals() -> void:
+	var lights: Array[Node] = _open("blind_mine").find_children("*", "OmniLight3D", false, false).filter(func(light: OmniLight3D) -> bool: return not light.shadow_enabled)
+	assert_int(lights.size()).is_greater_equal(30)
+	for light: OmniLight3D in lights:
+		assert_float(light.light_energy).is_between(0.8, 1.0)
+
+
+func test_zones_lit_by_fire_or_veins_have_no_falling_light() -> void:
+	for id: String in ["hungry_kitchens", "burnt_library", "root_heart"]:
+		assert_array(_open(id).find_children("*", "SpotLight3D", true, false)).override_failure_message(id).is_empty()
+
+
+func test_all_hearts_beat_at_the_same_pace() -> void:
+	var hall: ZoneHall = _open("root_heart")
+	var lights: Array[Node] = hall.find_children("*", "OmniLight3D", false, false).filter(func(light: OmniLight3D) -> bool: return light is PulseLight)
+	assert_int(lights.size()).is_equal(6)
+	for step: int in 12:
+		for light: PulseLight in lights:
+			light._process(0.1)
+			assert_float(light.light_energy).is_equal_approx((lights[0] as PulseLight).light_energy, 0.001)
 
 
 func test_only_the_lanterns_light_the_mine() -> void:
@@ -126,6 +207,17 @@ func test_veins_beat_together_with_the_light() -> void:
 		assert_float(leader.light_energy).is_equal_approx(leader.peak * lerpf(leader.rest, 1.0, strength), 0.001)
 		seen[snappedf(strength, 0.01)] = true
 	assert_int(seen.size()).is_greater(4)
+
+
+func _clouds(hall: ZoneHall) -> Array[ParticleCloud]:
+	var clouds: Array[ParticleCloud] = []
+	clouds.assign(hall.get_children().filter(func(node: Node) -> bool: return node is ParticleCloud))
+	return clouds
+
+
+func _has_cloud_near(hall: ZoneHall, at: Vector3, shader: Shader) -> bool:
+	return _clouds(hall).any(func(cloud: ParticleCloud) -> bool:
+		return cloud.position.distance_to(at) < 2.2 and (cloud.draw_pass_1.surface_get_material(0) as ShaderMaterial).shader == shader)
 
 
 func _open(id: String) -> ZoneHall:

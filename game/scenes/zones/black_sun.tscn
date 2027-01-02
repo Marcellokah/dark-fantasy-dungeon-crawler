@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/zones/zone_hall.gd" id="1"]
-[ext_resource type="Resource" path="res://assets/zones/white_hall.tres" id="2"]
+[ext_resource type="Resource" path="res://assets/zones/black_sun.tres" id="2"]
 [ext_resource type="Script" path="res://src/visual/pixel_screen.gd" id="3"]
 
-[node name="WhiteHall" type="Node3D"]
+[node name="BlackSun" type="Node3D"]
 script = ExtResource("1")
 look = ExtResource("2")
 
@@ -18,7 +18,7 @@ position = Vector3(-1.2, 0, 17)
 position = Vector3(1.2, 0, 17)
 
 [node name="PreviewCamera" type="Camera3D" parent="."]
-position = Vector3(1.6, 1.75, 16.5)
-rotation = Vector3(0.02, 0.42, 0)
+position = Vector3(2.6, 1.75, 13.4)
+rotation = Vector3(0.02, 0.12, 0)
 current = true
 fov = 68.0

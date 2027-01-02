@@ -24,10 +24,10 @@ height = 3.0
 script = ExtResource("drift")
 color = Color(0.86275, 0.91765, 0.95686, 1)
 glow = 0.9
-direction = Vector3(0.2, -1, 0)
-speed = 0.4
+amount = 1300
+direction = Vector3(0.35, -1, 0.1)
+speed = 0.6
 size = 0.03
-amount = 320
 
 [resource]
 script = ExtResource("1")
@@ -58,7 +58,12 @@ ambient_color = Color(0.37647, 0.44706, 0.54902, 1)
 ambient_energy = 0.7
 fog_color = Color(0.02353, 0.03922, 0.07059, 1)
 fog_density = 0.03
-haze_density = 0.020
 corner_shadow = 1.2
 shaft_color = Color(0.65882, 0.76863, 0.92549, 1)
 shaft_energy = 0.0
+haze_density = 0.02
+mist_color = Color(0.64314, 0.75294, 0.87843, 1)
+mist_density = 1.2
+mist_height = 0.6
+mist_glow = 0.09
+smoke_color = Color(0.35294, 0.4, 0.46275, 1)

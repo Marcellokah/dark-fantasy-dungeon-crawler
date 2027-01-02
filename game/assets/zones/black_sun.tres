@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="ZoneLook" format=3]
+
+[ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
+[ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
+[ext_resource type="Script" path="res://src/zones/features/black_sun_feature.gd" id="black_sun"]
+[ext_resource type="Script" path="res://src/zones/features/drift_feature.gd" id="drift"]
+
+[sub_resource type="Resource" id="feature_1"]
+script = ExtResource("black_sun")
+
+[sub_resource type="Resource" id="feature_2"]
+script = ExtResource("drift")
+color = Color(1, 0.86275, 0.62745, 1)
+glow = 1.5
+amount = 700
+direction = Vector3(0, 0.12, -1)
+speed = 1.1
+size = 0.026
+lifetime = 10.0
+
+[resource]
+script = ExtResource("1")
+title = "Fekete nap"
+wall = PackedColorArray(0.43137, 0.41176, 0.37255, 1, 0.3451, 0.32941, 0.29804, 1, 0.25882, 0.24706, 0.22353, 1, 0.18039, 0.17255, 0.15686, 1)
+floor_tones = PackedColorArray(0.22745, 0.21569, 0.19608, 1, 0.18824, 0.18039, 0.16471, 1, 0.15294, 0.1451, 0.13333, 1, 0.11765, 0.11373, 0.10588, 1)
+trim = PackedColorArray(0.84706, 0.76863, 0.54902, 1, 0.6902, 0.60392, 0.38431, 1, 0.48627, 0.41569, 0.25882, 1, 0.11765, 0.10196, 0.07059, 1)
+dirt = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+mortar = Color(0.07843, 0.07451, 0.06275, 1)
+carving = PackedStringArray("..####..", ".#....#.", "#..##..#", "#.####.#", "#.####.#", "#..##..#", ".#....#.", "..####..")
+wetness = 0.90
+wall_rows = Vector2i(16, 16)
+wall_widths = Vector2i(32, 32)
+wear = 0.0
+tombs = false
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2")])
+growth = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+growth_cover = 0.00
+strands = PackedColorArray(0, 0, 0, 1)
+leaves = PackedColorArray(0, 0, 0, 1)
+leaf_rate = 0.00
+hanging_rate = 0.00
+torch_color = Color(1, 0.88627, 0.68235, 1)
+torch_spacing = 0
+candle_groups = 0
+reflections = true
+ambient_color = Color(0.35294, 0.35294, 0.43137, 1)
+ambient_energy = 0.55
+fog_color = Color(0.03137, 0.02745, 0.02353, 1)
+fog_density = 0.03
+corner_shadow = 1.2
+shaft_color = Color(1, 0.9098, 0.76863, 1)
+shaft_energy = 0.0
+haze_density = 0.008
+mist_color = Color(0.78431, 0.70588, 0.54902, 1)
+mist_density = 0.8
+mist_height = 0.5
+mist_glow = 0.015
+smoke_color = Color(0.22745, 0.20392, 0.16471, 1)

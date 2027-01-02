@@ -53,6 +53,14 @@ const MAX_CHANDELIERS: int = 3
 @export var haze_density: float = 0.009
 ## Darkness in corners. 0 turns it off.
 @export var corner_shadow: float = 1.2
+## Mist lying on the floor. It is lit by the lamps around it.
+@export var mist_color: Color = Color("8c8c8c")
+@export_range(0.0, 2.0) var mist_density: float = 0.25
+## Height in metres where the mist has thinned to a third.
+@export_range(0.1, 4.0) var mist_height: float = 0.9
+## Own light of the mist, so it shows in dark corners too.
+@export_range(0.0, 1.0) var mist_glow: float = 0.04
+@export var smoke_color: Color = Color("2a2420")
 ## The pale light falling in at the far end. Energy 0 means no such light.
 @export var shaft_color: Color = Color.WHITE
 @export var shaft_energy: float = 14.0

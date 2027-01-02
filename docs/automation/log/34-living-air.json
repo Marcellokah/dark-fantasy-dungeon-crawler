@@ -1,0 +1,35 @@
+{
+  "issue": 34,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a fekete nap vakított, a meleg zónákat elmosta a köd"
+    },
+    {
+      "round": 0,
+      "found_by": "test",
+      "cause": "test-wrong",
+      "what": "egy teszt még a törölt fehér termet töltötte be"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "saját script kellett az FPS méréséhez, negyedszer is",
+    "saját script kellett a közeli képekhez"
+  ],
+  "human_corrections": [
+    "a tisztán fehér terem bántotta a szemet, új ötlet kellett",
+    "kevés volt a részecske és a köd",
+    "több kristály kellett a bányába"
+  ],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:particles-vfx"
+  ]
+}

@@ -49,6 +49,14 @@ func refill() -> void:
 	changed.emit()
 
 
+## Brings the dead back with this share of the maximum, at least 1. Does nothing to the living.
+func revive(share: float) -> void:
+	if current > 0:
+		return
+	current = maxi(1, floori(maximum() * share + ROUNDING_SLACK))
+	changed.emit()
+
+
 func _fit_to_maximum() -> void:
 	current = mini(current, maximum())
 	changed.emit()

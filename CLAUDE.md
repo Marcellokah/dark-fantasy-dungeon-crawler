@@ -25,7 +25,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Commit: `feat|fix|docs|test|chore: rövid leírás (#issue)`.
 
 ## Látvány
-- Festett, koszos felület: szabálytalan kövek, repedések, kopott faragás, kevés szín, durva képernyőpixelek. Zónánként más színek és fény. Oka: `docs/decisions/008-festett-pixelstilus.md`, a zónák: `docs/story/zones.md`.
+- Festett, koszos felület: szabálytalan kövek, repedések, kopott faragás, kevés szín, durva képernyőpixelek. Zónánként más színek és fény. Oka: `docs/decisions/009-festett-pixelstilus.md`, a zónák: `docs/story/zones.md`.
 - Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
 - Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
 - Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.

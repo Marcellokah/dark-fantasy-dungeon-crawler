@@ -1,30 +1,30 @@
 # Zónák
 
-A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek, a három mélységre osztás **JAVASLAT**. A közös stílus: [008](../decisions/008-festett-pixelstilus.md).
+A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek, a három mélységre osztás **JAVASLAT**. A közös stílus: [009](../decisions/009-festett-pixelstilus.md).
 
 Minden zónának saját színei, saját faragása, saját fényforrása és egy csak rá jellemző veszélye van. Új zóna akkor kerül be, ha ez a négy megvan.
 
 ## Felső mélység
-| # | Zóna | Látvány | Fény | Ami csak itt van |
-|---|---|---|---|---|
-| 1 | Benőtt romok | moha, okker faragás, indák | meleg fáklya | az indák elrejtik az ellenfelet |
-| 2 | Elsüllyedt csatornák | penészzöld, rozsdás rács, fekete víz | visszatükröződő fény | a víz lassít, és valami mozog benne |
-| 3 | Éhező konyhák | zsíros barna, rézüstök, húskampók | kemencék | tűz és forró zsír, de több növény terem |
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 1 | Benőtt romok | Overgrown Ruins | moha, okker faragás, indák | meleg fáklya | az indák elrejtik az ellenfelet |
+| 2 | Elsüllyedt csatornák | Sunken Canals | penészzöld, rozsdás rács, fekete víz | visszatükröződő fény | a víz lassít, és valami mozog benne |
+| 3 | Éhező konyhák | Hungry Kitchens | zsíros barna, rézüstök, húskampók | kemencék | tűz és forró zsír, de több növény terem |
 
 ## Középső mélység
-| # | Zóna | Látvány | Fény | Ami csak itt van |
-|---|---|---|---|---|
-| 4 | Gótikus kripta | korom, szürke, pókháló | kevés fáklya, nedves kő | a halottak felkelnek, ha zajt csapsz |
-| 5 | Elégett könyvtár | fekete fa, pergamen, hamueső | izzó lapok | a polcok égnek és leomlanak |
-| 6 | Fagyott börtön | kékesfehér, vas, zúzmara | hideg holdfény | fagyott rabok, a tűz kiengeszteli őket |
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 4 | Gótikus kripta | Gothic Crypt | korom, szürke, pókháló | kevés fáklya, nedves kő | a halottak felkelnek, ha zajt csapsz |
+| 5 | Elégett könyvtár | Burnt Library | fekete fa, pergamen, hamueső | izzó lapok | a polcok égnek és leomlanak |
+| 6 | Fagyott börtön | Frozen Prison | kékesfehér, vas, zúzmara | hideg holdfény | fagyott rabok, a tűz kiengeszteli őket |
 
 ## Alsó mélység
-| # | Zóna | Látvány | Fény | Ami csak itt van |
-|---|---|---|---|---|
-| 7 | Csontkápolna | csontfehér, alvadt vér | gyertyatenger | az elesett ellenfelek csontjából új épül |
-| 8 | Vak bánya | fekete kő, lila kristály | csak a játékosok lámpája | eloltott lámpánál az ellenfél nem lát, de a játékos sem |
-| 9 | Gyökérszív | hús és gyökér, sötétvörös | lüktető erek | maga a pálya él, a folyosók összehúzódnak |
-| 10 | Fekete nap (**JAVASLAT**) | hibátlan sötét kő, halvány arany faragás | egy fekete nap koronája | minden felé húz: a por, az árnyék és talán a játékos is |
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 7 | Csontkápolna | Bone Chapel | csontfehér, alvadt vér | gyertyatenger | az elesett ellenfelek csontjából új épül |
+| 8 | Vak bánya | Blind Mine | fekete kő, lila kristály | csak a játékosok lámpája | eloltott lámpánál az ellenfél nem lát, de a játékos sem |
+| 9 | Gyökérszív | Root Heart | hús és gyökér, sötétvörös | lüktető erek | maga a pálya él, a folyosók összehúzódnak |
+| 10 | Fekete nap (**JAVASLAT**) | Black Sun | hibátlan sötét kő, halvány arany faragás | egy fekete nap koronája | minden felé húz: a por, az árnyék és talán a játékos is |
 
 ## Ami még nincs eldöntve
 - **JAVASLAT:** egyetlen város, amely lefelé épült. Minden nemzedék rátemette magát az előzőre, hogy elzárja, ami alatta volt. Lejjebb egyre régebbi bűnök vannak.

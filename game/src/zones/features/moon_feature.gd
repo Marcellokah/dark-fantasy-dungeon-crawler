@@ -4,6 +4,8 @@ extends ZoneFeature
 
 @export var color: Color = Color("a8c4ec")
 @export var energy: float = 16.0
+## Low enough to see an enemy through the beam.
+@export var haze: float = 2.2
 @export_range(1, ZoneHall.BAYS) var beams: int = 4
 
 
@@ -17,7 +19,7 @@ func build(hall: ZoneHall) -> void:
 		var beam: SpotLight3D = SpotLight3D.new()
 		beam.light_color = color
 		beam.light_energy = energy
-		beam.light_volumetric_fog_energy = 5.0
+		beam.light_volumetric_fog_energy = haze
 		beam.spot_range = 16.0
 		beam.spot_angle = 13.0
 		beam.shadow_enabled = true

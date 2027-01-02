@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HubRules" format=3]
+
+[ext_resource type="Script" path="res://src/hub/hub_rules.gd" id="1"]
+[ext_resource type="Resource" path="res://src/progression/character_roster.tres" id="2"]
+[ext_resource type="Resource" path="res://src/progression/characters/paladin.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+roster = ExtResource("2")
+first_hero = ExtResource("3")
+zones = Array[StringName]([&"overgrown_ruins", &"sunken_canals", &"hungry_kitchens", &"gothic_crypt", &"burnt_library", &"frozen_prison", &"bone_chapel", &"blind_mine", &"root_heart", &"black_sun"])

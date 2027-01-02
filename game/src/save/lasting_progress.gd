@@ -1,8 +1,9 @@
 class_name LastingProgress
 extends RefCounted
-## Everything that outlives a run: the progress of every character and the shared weapon collection.
+## Everything that outlives a run: the progress of every character, the shared weapon collection, and what the
+## Hub remembers.
 ## SaveGame.load_progress() returns one that saves itself at every gain and purchase. Keep that object for as
-## long as its parts are in use: a character or weapon collection alone does not save.
+## long as its parts are in use: a character, weapon collection or Hub memory alone does not save.
 
 ## The change is still here, but not in the file. The next change, or save_now(), tries again.
 signal save_failed(error: Error)
@@ -10,6 +11,7 @@ signal save_failed(error: Error)
 const ROSTER: CharacterRoster = preload("res://src/progression/character_roster.tres")
 const PROGRESSION_RULES: ProgressionRules = preload("res://src/progression/progression_rules.tres")
 const WEAPON_RULES: WeaponRules = preload("res://src/weapons/weapon_rules.tres")
+const HUB_RULES: HubRules = preload("res://src/hub/hub_rules.tres")
 
 ## The scene the save starts with.
 var level_path: String
@@ -17,6 +19,10 @@ var level_path: String
 var weapons: WeaponCollection:
 	get:
 		return _weapons
+## The latest hero, the latest weapon of each hero, and the trophies of the fallen bosses.
+var hub: HubMemory:
+	get:
+		return _hub
 ## The result of the latest save.
 var last_error: Error:
 	get:
@@ -32,6 +38,7 @@ static var _waiting: Array[LastingProgress] = []
 
 var _characters: Dictionary[StringName, CharacterProgress] = {}
 var _weapons: WeaponCollection = WeaponCollection.new(WEAPON_RULES)
+var _hub: HubMemory = HubMemory.new(HUB_RULES, _weapons)
 var _last_error: Error = OK
 var _save: SaveGame
 var _loaded_in: int = 0
@@ -57,6 +64,7 @@ func keep_in(save: SaveGame, at_frame_end: bool = false) -> void:
 	for progress: CharacterProgress in _characters.values():
 		progress.changed.connect(on_change)
 	_weapons.changed.connect(on_change)
+	_hub.changed.connect(on_change)
 
 
 ## Writes what waits for the end of the frame. SaveGame calls it before reading, so no change is ever missed.
@@ -79,19 +87,24 @@ func to_dict() -> Dictionary[String, Variant]:
 	var characters: Dictionary[String, Dictionary] = {}
 	for id: StringName in _characters:
 		characters[String(id)] = _characters[id].to_dict()
-	return {"characters": characters, "weapons": _weapons.to_dict()}
+	return {"characters": characters, "weapons": _weapons.to_dict(), "hub": _hub.to_dict()}
 
 
 ## Rebuilds saved progress, or returns null when any part is damaged. A character missing from the data starts
 ## empty, so adding one later keeps old saves. One that can no longer pay for its skills gets every point back.
+## A save from before the Hub has no memory of it, and starts with an empty one.
 static func from_dict(data: Dictionary, start_level: String) -> LastingProgress:
 	var characters: Variant = data.get("characters")
 	var saved_weapons: Variant = data.get("weapons")
-	if not characters is Dictionary or not saved_weapons is Dictionary:
+	var saved_hub: Variant = data.get("hub", {})
+	if not characters is Dictionary or not saved_weapons is Dictionary or not saved_hub is Dictionary:
 		return null
 	var result: LastingProgress = LastingProgress.new(start_level)
 	result._weapons = WeaponCollection.from_dict(saved_weapons, WEAPON_RULES)
 	if result._weapons == null:
+		return null
+	result._hub = HubMemory.from_dict(saved_hub, HUB_RULES, result._weapons)
+	if result._hub == null:
 		return null
 	for id: String in characters:
 		if ROSTER.find(id) == null or not characters[id] is Dictionary:

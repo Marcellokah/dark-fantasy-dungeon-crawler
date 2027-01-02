@@ -1,0 +1,20 @@
+{
+  "issue": 145,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 16,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "teljes teszt két szálon: 269 s",
+    "16 próbarontás két Godot-folyamattal: 142 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

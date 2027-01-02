@@ -2,12 +2,23 @@
   "issue": 50,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 2,
+  "failures": [
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "az egymásra épülő PR-ek kivételén átcsúszott a main által visszavont hiba"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": ["két QA-kör csak a main frissülése miatt: összesen 4,6 perc"],
+  "slow_steps": [
+    "két QA-kör csak a main frissülése miatt: összesen 4,6 perc"
+  ],
   "repeated_manual_steps": [],
-  "human_corrections": ["túl sok időt vesz igénybe a QA"],
+  "human_corrections": [
+    "túl sok időt vesz igénybe a QA"
+  ],
   "rules_broken": [],
   "skills_used": []
 }

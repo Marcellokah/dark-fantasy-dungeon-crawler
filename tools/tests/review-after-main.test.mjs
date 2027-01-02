@@ -107,14 +107,32 @@ test('a merge that drops a new file of main needs a review', (t) => {
   assert.deepEqual(r.late(reviewed), ['new.txt']);
 });
 
-test('a PR built on another one needs no new review when that one lands', (t) => {
+test('a PR built on another one needs a review when that one lands', (t) => {
   const r = repo(t);
   r.commit({ 'shared.txt': 'first PR\n', 'árnyék fal.txt': 'first\n' });
   const reviewed = r.commit({ 'shared.txt': 'second PR\n', 'árnyék fal.txt': 'second\n' });
   r.onMain({ 'shared.txt': 'first PR\n', 'árnyék fal.txt': 'first\n' }); // squash merge
   r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
-  assert.deepEqual(r.late(reviewed), []);
-  r.onMain({ 'shared.txt': 'first PR, fixed on main\n' });
+  assert.deepEqual(r.late(reviewed).sort(), ['shared.txt', 'árnyék fal.txt']);
+});
+
+test('bringing back what main took back needs a review', (t) => {
+  const r = repo(t);
+  r.onMain({ 'shared.txt': 'good\n' });
+  r.merge();
+  r.onMain({ 'shared.txt': 'bad\n' });
+  r.merge();
+  const reviewed = r.commit({ 'shared.txt': 'bad, extended\n' });
+  r.onMain({ 'shared.txt': 'good\n' });
+  r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
+  assert.deepEqual(r.late(reviewed), ['shared.txt']);
+});
+
+test('a fix the PR tried and dropped, then landed on main, needs a review', (t) => {
+  const r = repo(t);
+  r.commit({ 'shared.txt': 'fix\n' });
+  const reviewed = r.commit({ 'shared.txt': 'old, edited\n' });
+  r.onMain({ 'shared.txt': 'fix\n' });
   r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
   assert.deepEqual(r.late(reviewed), ['shared.txt']);
 });

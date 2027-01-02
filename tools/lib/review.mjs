@@ -30,8 +30,8 @@ const names = (text) => text.split('\0').map((l) => l.trim()).filter(Boolean);
  * Files that need a new review at head. A file that only came in from main does not:
  * it is exactly main's version, and the PR had not touched it before the review.
  * A file that main changed and the PR still holds differently always does, even when it looks
- * the same as at the review: the merge may have thrown away what main fixed. Unless main's version
- * was once the PR's own, as with a PR built on another one: the PR moved on from it knowingly.
+ * the same as at the review: the merge may have thrown away what main fixed. This also asks for
+ * a review when a PR was built on another one: an exception for that let real changes slip through.
  * git(args) returns the output of a git command.
  */
 export function unreviewed(git, { reviewed, head, main }) {
@@ -45,11 +45,7 @@ export function unreviewed(git, { reviewed, head, main }) {
   ]);
   const notMain = new Set(diff(now, head));
   const late = diff(reviewed, head).filter((p) => own.has(p) || notMain.has(p));
-  // Mode and content of a file, as in "100644 <blob>".
-  const inMain = (p) => git(['ls-tree', now, '--', `:(literal)${p}`]).replace(/^(\d+) \w+ (\w+)\t[^]*$/, '$1 $2');
-  const hadBefore = (p) => [...git(['log', '-m', '--format=', '--raw', '--no-abbrev', '--no-renames', `${before}..${reviewed}`, '--', `:(literal)${p}`])
-    .matchAll(/^:\d+ (\d+) \w+ (\w+) /gm)].map((m) => `${m[1]} ${m[2]}`);
-  const overruled = diff(before, now).filter((p) => notMain.has(p) && !hadBefore(p).includes(inMain(p)));
+  const overruled = diff(before, now).filter((p) => notMain.has(p));
   return lateChanges([...new Set([...late, ...overruled])]);
 }
 

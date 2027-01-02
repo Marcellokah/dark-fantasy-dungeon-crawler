@@ -1,6 +1,6 @@
-# Sets the "human-gate" commit status: green when the change is low risk, or the
-# other developer approved the latest commit. Red when the PR title does not end with an
-# existing issue. Runs the rules from main, never code from the PR.
+# Sets the "human-gate" commit status: green when the automatic review of the latest commit
+# passed (tools/review.mjs posts it), or the other developer approved. A human is needed only
+# when the fix rounds ran out. Red when the PR title does not end with an existing issue. Runs the rules from main, never code from the PR.
 # Starts after ci instead of on pull_request_target, which GitHub blocks in public repositories.
 name: human-gate
 on:

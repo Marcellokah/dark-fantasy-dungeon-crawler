@@ -2,7 +2,7 @@
 // CI only: evaluates a PR through the GitHub API and posts the "human-gate" status.
 import { appendFileSync } from 'node:fs';
 import { issueProblem } from './lib/issue.mjs';
-import { classify, gateDecision, isApproved } from './lib/risk.mjs';
+import { gateDecision } from './lib/review.mjs';
 
 const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR, GITHUB_SERVER_URL, GITHUB_RUN_ID, GITHUB_STEP_SUMMARY } = process.env;
 async function api(path, { missingOk = false, ...init } = {}) {
@@ -22,18 +22,13 @@ async function all(path) {
   }
 }
 
-const [pr, rawFiles, reviews] = await Promise.all([api(`pulls/${PR}`), all(`pulls/${PR}/files`), all(`pulls/${PR}/reviews`)]);
-const files = rawFiles.map((f) => ({ path: f.filename, previous: f.previous_filename, status: f.status, patch: f.patch }));
-const risk = classify(files, pr.labels.map((l) => l.name));
-// The API lists at most 3000 files; never decide on a partial list.
-if (files.length !== pr.changed_files) { risk.level = 'human'; risk.reasons.push('incomplete file list'); }
-const approved = isApproved(reviews, pr.user.login, pr.head.sha);
+const [pr, reviews] = await Promise.all([api(`pulls/${PR}`), all(`pulls/${PR}/reviews`)]);
 const noIssue = await issueProblem(pr.title, (number) => api(`issues/${number}`, { missingOk: true }));
-const { state, description } = gateDecision({ risk, approved, noIssue });
+const { state, description } = gateDecision({ reviews, labels: pr.labels.map((l) => l.name), noIssue, author: pr.user.login, headSha: pr.head.sha });
 await api(`statuses/${pr.head.sha}`, {
   method: 'POST',
   body: JSON.stringify({ state, context: 'human-gate', description: description.slice(0, 140), target_url: `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` }),
 });
-const text = `## human-gate: ${state}\n${description}\n\n${risk.reasons.map((r) => `- ${r}`).join('\n')}\n`;
+const text = `## human-gate: ${state}\n${description}\n`;
 console.log(text);
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, text);

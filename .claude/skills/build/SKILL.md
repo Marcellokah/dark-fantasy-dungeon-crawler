@@ -27,14 +27,16 @@ Ha bármelyik VERDICT FAIL:
 3. `node tools/risk.mjs --tests-only --base <ROUND>`. Ha elbukik, vond vissza a tesztek módosítását.
 4. Commit, ez az új `ROUND`. Vissza a 3. lépésre: mindig teljes QA, nem csak a javított rész.
 
-Megállsz, ha a 3. kör után is FAIL, ha ugyanaz a hiba másodszor is visszatér, vagy ha a fixer szerint a teszt vagy a specifikáció hibás. Ilyenkor a napló `result` értéke `stuck`, és leírod: mi a hiba, mit próbáltál, milyen döntés kell.
+Megállsz, ha a 3. kör után is FAIL, ha ugyanaz a hiba másodszor is visszatér, vagy ha a fixer szerint a teszt vagy a specifikáció hibás. Ilyenkor a napló `result` értéke `stuck`, és leírod: mi a hiba, mit próbáltál, milyen döntés kell. A PR ekkor is elkészül, a review `FAIL` eredménnyel kerül bele.
 
 ## 5. PR
-- `node tools/check-docs.mjs --base main` és `node tools/risk.mjs`.
+- `node tools/check-docs.mjs --base main`.
 - Zárd le a naplót: lassú lépések, ismételt kézi lépések, emberi javítások, megszegett szabályok, használt skillek. Őszintén, mert ebből dolgozik az `/optimize`.
-- Push, majd PR a sablonnal. A cím vége `(#<n>)`, a leírás eleje `Closes #<n>`. Ha játszva kell megítélni, `needs-human` címke.
+- Push, majd PR a sablonnal. A cím vége `(#<n>)`, a leírás eleje `Closes #<n>`. Amit játszva kell megítélni, az az „Emberi próba” részbe kerül, a merge-et nem állítja meg.
 - CI: `gh pr checks <n> --watch`. CI-hiba is javítási kör, és a `ci_only_failures` listába is bekerül.
-- `node tools/automerge.mjs <n>`. Ez csak bekapcsolja az automatikus merge-et, a kapu dönt.
+- Review rögzítése: `node tools/review.mjs <PR> --qa PASS --reviewer PASS --rounds <körök> --report <fájl> --reviewed <átnézett commit>`. A fájlban a két agent valódi válasza legyen, röviden. Elakadásnál `FAIL`, 3 kör előtt `--stuck` is: a script ekkor tesz `needs-human` címkét. Az átnézett commit után csak a devlog és a napló változhat, másnál új QA-kör kell.
+- Meglévő teszt indokolt módosításánál `--tests-reason "…"`.
+- `node tools/automerge.mjs <PR>`. Ez csak bekapcsolja az automatikus merge-et, a kapu dönt.
 
 ## 6. Jelentés
-Röviden: mi készült el, hány javítókör volt, mi maradt ellenőrizetlen, ki hagyja jóvá és mit próbáljon ki.
+Röviden: mi készült el, hány javítókör volt, mi maradt ellenőrizetlen, mit érdemes kipróbálni, és kell-e emberi döntés.

@@ -18,6 +18,9 @@ export function verdict({ tool_name: tool, tool_input: input = {} }, { branch, h
   const has = (re) => re.test(cmd);
   if (has(/\bgh\s+pr\s+merge\b/)) return 'Közvetlen merge tilos. Használd: node tools/automerge.mjs <PR>.';
   if (has(/\bgh\s+pr\s+review\b.*(--approve|\s-a\b)/)) return 'PR-t csak ember hagyhat jóvá.';
+  const raw = input.command ?? '';
+  if (has(/\bgh\s+api\b/) && /\bevent\W{1,4}APPROVE\b/.test(raw)) return 'PR-t csak ember hagyhat jóvá.';
+  if (/needs-human/.test(raw) && (has(/\s--remove-label\b/) || (has(/\bgh\s+api\b/) && has(/\bDELETE\b/)))) return 'A needs-human címkét csak ember veheti le.';
   if (has(/\bgit\b[^|;&]*\s(--no-verify)\b/)) return 'A hookok kihagyása (--no-verify) tilos.';
   if (has(/\bgit\b[^|;&]*\bpush\b[^|;&]*(\s--force(?!-with-lease)|\s-f\b|\s\+\S)/)) return 'Force push tilos.';
   if (has(/\bgit\b[^|;&]*\bpush\b[^|;&]*(\s|:)(main|master)\b/)) return 'Közvetlen push a main ágra tilos, nyiss PR-t.';

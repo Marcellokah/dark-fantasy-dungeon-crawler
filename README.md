@@ -30,9 +30,8 @@ flowchart TD
   F --> E
   E -->|3 kör után is hibás| G["Megáll, és megkérdez"]
   E -->|rendben| H["PR és CI"]
-  H --> I{"Kockázat"}
-  I -->|alacsony| J["Automatikus merge"]
-  I -->|emberi| K["A másik fejlesztő jóváhagyja"]
+  H --> J["Automatikus merge"]
+  G --> K["Fejlesztő dönt"]
   K --> J
 ```
 
@@ -50,18 +49,16 @@ Meglévő tesztet nem gyengíthet. Ezt script ellenőrzi (`tools/risk.mjs --test
 A javítás leáll és kérdez, ha 3 kör nem volt elég, ha ugyanaz a hiba visszatér, vagy ha maga a specifikáció hibásnak tűnik.
 
 ## Ki engedi be a main ágba?
-A döntést script hozza a módosított fájlok alapján (`tools/lib/risk.mjs`), nem Claude. Ami nincs az automatikus listán, ahhoz ember kell.
+Kézi jóváhagyás nem kell. Minden PR-t a `qa` és a `reviewer` agent néz át, és ha mindkettő átengedi, a PR magától bekerül.
 
-| Automatikus | A másik fejlesztő jóváhagyása kell |
+| Helyzet | Mi történik |
 |---|---|
-| játéklogika (`game/src/*.gd`) | jelenet, látvány, hang |
-| új teszt | játékadat, meglévő hangolható érték |
-| devlog és feladatnapló | történet és specifikáció |
-| | automatizálás, CI, projektbeállítás |
-| | törölt kód, módosított teszt, 400 sornál nagyobb változás |
-| | `needs-human` címke |
+| mindkét agent PASS | automatikus merge |
+| valamelyik FAIL | automatikus javítás és új review, legfeljebb 3 kör |
+| a 3. kör után is FAIL, vagy a javítás elakadt | `needs-human` címke: a másik fejlesztő jóváhagyja, vagy bármelyikőtök leveszi a címkét, és új review készül |
+| a másik fejlesztő változtatást kér | a PR megáll, amíg fel nem oldja |
 
-A saját PR-t senki sem hagyhatja jóvá, és új commit után a korábbi jóváhagyás érvényét veszti.
+Az eredményt a `tools/review.mjs` írja a PR-be, az átnézett commithoz kötve. Új commit után új review kell. A review a fejlesztő gépén fut, a GitHub az eredményét ellenőrzi, a futását nem. Meglévő teszt módosítását külön indokolni kell.
 
 Minden PR-nek három kötelező ellenőrzése van:
 
@@ -69,7 +66,7 @@ Minden PR-nek három kötelező ellenőrzése van:
 |---|---|
 | `game-tests` | importálás, minden script és jelenet betöltése, GdUnit4 tesztek |
 | `repo-checks` | az automatizálás öntesztjei és a dokumentáció |
-| `human-gate` | a fenti kockázati szabály, és hogy a PR címe létező issue-ra hivatkozik, például `(#12)` |
+| `human-gate` | van-e sikeres automatikus review a legújabb commitra, és hogy a PR címe létező issue-ra hivatkozik, például `(#12)` |
 
 A CI-ban nem fut AI, ezért nincs szükség megosztott Claude-kulcsra.
 
@@ -90,11 +87,11 @@ A történet jelenetei azonosítót kapnak (`CH01-S03`), a specifikációk erre 
 1. Minden `/build` naplózza a javítóköröket, a hibák okát, a lassú és ismétlődő lépéseket, valamint a ti javításaitokat.
 2. 10 új napló után Claude a munkamenet elején szól, hogy érdemes lefuttatni az `/optimize` parancsot.
 3. Az `/optimize` legalább két naplóban látott mintára javasol megoldást: scriptet, hookot, tesztet vagy törlést.
-4. Minden elfogadott javaslat külön PR, amelyet a másik fejlesztő hagy jóvá.
+4. Minden elfogadott javaslat külön PR, ugyanazzal az automatikus review-val.
 5. Az `/optimize` és a `/plan` azt is megnézi, hogy kell-e új [külső skill](docs/automation/third-party.md). Telepíteni csak jóváhagyással lehet.
 6. A következő elemzés visszaméri, hogy használt-e. Ha nem, a visszavonását javasolja.
 
-A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyási szabályokat.
+A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a review szabályait.
 
 ## Ketten egy repóban
 - Minden munka issue-val kezdődik, a kicsi is. Nélküle a PR nem mehet be.

@@ -1,0 +1,19 @@
+{
+  "issue": 61,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "a teszt első változata minden csúcspontra külön ellenőrzést futtatott, 45 ezer hibasort írt, és túllépte a 200 másodpercet"
+  ],
+  "repeated_manual_steps": [
+    "a repülés képeit, a zónák ujjlenyomatát és a kép színét megint külön szkripttel kellett mérni"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek ebben a sessionben nem voltak elérhetők, ezért egyik sem futott le"
+  ],
+  "skills_used": []
+}

@@ -2,7 +2,9 @@ class_name MenuSurfaces
 extends RefCounted
 ## Paints every surface of the menu once, and hands out builders that share these textures.
 
-enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS }
+enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS, MOUNTAIN }
+
+const FAR_SIZE: int = 256
 
 var _textures: Dictionary[Surface, ImageTexture] = {}
 
@@ -13,13 +15,15 @@ func _init(look: MenuLook) -> void:
 	# No drips on the ground: they would darken the given colors.
 	_textures[Surface.GROUND] = painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
 	_textures[Surface.ROCK] = painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)
-	_textures[Surface.FAR_STONE] = painter.masonry(look.far_stone, Vector2i(9, 15), Vector2i(12, 28), 46, 26)
 	_textures[Surface.WOOD] = painter.blotches(look.wood)
 	_textures[Surface.STEEL] = painter.blotches(look.steel)
 	_textures[Surface.CLOTH] = painter.blotches(look.cloth)
 	_textures[Surface.LEATHER] = painter.blotches(look.leather)
 	_textures[Surface.GOLD] = painter.blotches(look.gold)
 	_textures[Surface.GRASS] = painter.blotches(look.growth)
+	# Seen from 100 m and more: only large stones are left of the picture there.
+	_textures[Surface.FAR_STONE] = painter.masonry(look.far_stone, Vector2i(18, 34), Vector2i(26, 60), 70, 60, FAR_SIZE)
+	_textures[Surface.MOUNTAIN] = painter.masonry(look.wall, Vector2i(20, 58), Vector2i(50, 130), 90, 70, FAR_SIZE)
 
 
 func picture(surface: Surface) -> Image:

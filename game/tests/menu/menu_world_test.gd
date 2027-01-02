@@ -3,6 +3,12 @@ extends GdUnitTestSuite
 
 const MENU: String = "res://scenes/menu/main_menu.tscn"
 
+var _triangles: Dictionary[MeshInstance3D, TriangleMesh] = {}
+
+
+func after_test() -> void:
+	_triangles.clear()
+
 
 @warning_ignore("unused_parameter")
 func test_picture_is_coarse_and_text_stays_sharp(size: Vector2i, block: float, test_parameters: Array = [
@@ -94,8 +100,78 @@ func test_cliff_tree_and_gear_are_painted() -> void:
 		if material != null and material.albedo_texture != null:
 			assert_int(material.texture_filter).is_equal(BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS)
 			painted[material.albedo_texture] = true
-	# Ground, rock, wood, grass, leather and cloth.
-	assert_int(painted.size()).is_equal(6)
+	# Ground, rock, wood, grass, leather, cloth, mountain and far stone.
+	assert_int(painted.size()).is_equal(8)
+
+
+func test_only_the_windows_are_left_unpainted_in_the_distance() -> void:
+	var backdrop: MenuBackdrop = _open(self).get_node("World/Backdrop")
+	var older: int = 0
+	var brightest: float = 0.0
+	for node: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
+		var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if material != null and material.shader == BlockMeshBuilder.SURFACE:
+			older += 1
+			for color: Color in (node as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray:
+				brightest = maxf(brightest, color.get_luminance())
+	assert_int(older).is_equal(1)
+	assert_float(brightest).is_less(0.1)
+
+
+func test_gate_is_open_six_meters_wide_and_ten_high() -> void:
+	var backdrop: MenuBackdrop = _open(self).get_node("World/Backdrop")
+	var gate: Vector3 = MenuBackdrop.CATHEDRAL
+	var blocked: PackedVector3Array = []
+	# From just before the door frames to well behind the front wall.
+	for x: float in range(-12, 13):
+		for y: float in range(0, 41):
+			var from: Vector3 = gate + Vector3(x * 0.25, y * 0.25, 5.0)
+			if not _first_hit(backdrop, from, from + Vector3(0, 0, -15)).is_empty():
+				blocked.append(from)
+	# Nothing solid stands between the rays either: the same space crossed sideways.
+	for z: float in range(-10, 6):
+		for y: float in range(0, 11):
+			var from: Vector3 = gate + Vector3(-3, y, z)
+			if not _first_hit(backdrop, from, from + Vector3(6, 0, 0)).is_empty():
+				blocked.append(from)
+	assert_array(blocked).is_empty()
+
+
+func test_only_darkness_is_seen_through_the_gate() -> void:
+	var backdrop: MenuBackdrop = _open(self).get_node("World/Backdrop")
+	var gate: Vector3 = MenuBackdrop.CATHEDRAL
+	# Places on the way of the launch flight.
+	for eye: Vector3 in [Vector3(18, 4, -70), Vector3(27, -4, -122), gate + Vector3(0, 5, 20)]:
+		for x: float in [-2.9, 0.0, 2.9]:
+			for y: float in [0.5, 5.0, 9.9]:
+				var through: Vector3 = gate + Vector3(x, y, 0)
+				var hit: Dictionary = _first_hit(backdrop, through, through + (through - eye).normalized() * 80.0)
+				assert_dict(hit).is_not_empty()
+				if not hit.is_empty():
+					assert_object(hit["mesh"]).override_failure_message("light behind the gate from %s at %s" % [eye, through]).is_same(backdrop.gate_darkness)
+	var material: StandardMaterial3D = backdrop.gate_darkness.material_override
+	assert_that(material.albedo_color).is_equal(Color.BLACK)
+	assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
+	assert_bool(material.disable_fog).is_true()
+
+
+## The nearest solid surface between two points: {"mesh", "distance"}, or empty.
+func _first_hit(backdrop: Node, from: Vector3, to: Vector3) -> Dictionary:
+	var nearest: Dictionary = {}
+	for node: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
+		var instance: MeshInstance3D = node
+		# Sheets of fog are air.
+		if not instance.mesh is ArrayMesh or not instance.get_aabb().intersects_segment(from, to):
+			continue
+		if not _triangles.has(instance):
+			_triangles[instance] = instance.mesh.generate_triangle_mesh()
+		var hit: Dictionary = _triangles[instance].intersect_segment(from, to)
+		if hit.is_empty():
+			continue
+		var away: float = from.distance_to(hit["position"])
+		if nearest.is_empty() or away < nearest["distance"]:
+			nearest = {"mesh": instance, "distance": away}
+	return nearest
 
 
 func _open(parent: Node) -> Node:

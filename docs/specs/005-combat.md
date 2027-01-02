@@ -93,6 +93,9 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 - A kardja 2,4 méterig ér. A kettős csapás két külön csapásnak számít.
 
 - 2,2 méteren belülről támad, két támadás között 0,6–1,4 másodpercet vár. Ugyanaz a támadás legfeljebb kétszer jön egymás után, ezért a tényleges arányok kicsit eltérnek a táblázattól.
+- Két támadás között áll, és lassan, másodpercenként legfeljebb 180 fokkal a játékos felé fordul. Közeledés közben is így fordul. Ha a játékos eltávolodik, várakozás közben is követi.
+- Ha 60 foknál jobban elfordulva áll, előbb helyben megfordul, és csak utána indul (`JAVASLAT`).
+- Kibillentés és védtelenség után is vár, a tántorgás végétől számítva (`JAVASLAT`).
 - Támadás közben egy helyben áll. Előkészület közben másodpercenként legfeljebb 120 fokkal a játékos felé fordul. Amikor a kard elindul, már nem fordul, így ki lehet lépni előle.
 - Mindhárom támadásnak jól felismerhető, eltérő mozdulata van. Mindhárom kivédhető, hárítható és kikerülhető.
 - **Kibillentés:** ha 3 másodpercen belül legalább 40 sebzést kap, 0,8 másodpercre megtántorodik, és a támadása megszakad. A tántorgás végétől 3 másodpercig nem billenthető ki újra, és az addig kapott sebzés később sem számít bele. Védtelen állapotban sem számít, így a döfés nem billenti ki. A hárítás mindig működik.

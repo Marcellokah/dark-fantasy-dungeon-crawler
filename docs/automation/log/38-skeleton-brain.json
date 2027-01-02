@@ -1,0 +1,90 @@
+{
+  "issue": 38,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a védtelenség alatti sebzés tesztje nem tudott elbukni"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a védtelen jelző bent maradt kibillentéskor és halál után"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nem volt teszt a tántorgás utáni várakozásra"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a képkockaszám-teszt csak darabszámot nézett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 12 méteres határra, a követés közbeni várakozásra és a magasságra nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a helyben megfordulás szabálya hiányzott a specifikációból"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "0 súlyú támadásoknál a választás null lehetett"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 60 fokos elindulási határt nem méri teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nincs teszt arra, hogy a megakadás a kibillentés számlálóját is megállítja"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a halott csontváz időzítője tántorgásban maradhat"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "lépés közben véget érő művelet után a sebesség a teljes lépésre szól"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "jelzés közbeni halál vagy megállítás után a lépés még végigfut"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "QA-kör mutációs próbákkal: néhány perc"
+  ],
+  "repeated_manual_steps": [
+    "a fixer nem írhat specifikációt, a szabály szövegét külön kellett pótolni"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

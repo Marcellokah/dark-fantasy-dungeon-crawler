@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="EnemyRules" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_rules.gd" id="1"]
+[ext_resource type="Script" path="res://src/enemies/enemy_attack.gd" id="2"]
+[ext_resource type="Script" path="res://src/combat/combat_action.gd" id="3"]
+
+[sub_resource type="Resource" id="quick_slash"]
+script = ExtResource("3")
+id = &"quick_slash"
+windup = 0.5
+active = 0.12
+recovery = 0.7
+
+[sub_resource type="Resource" id="double_first"]
+script = ExtResource("3")
+id = &"double_first"
+windup = 0.45
+active = 0.12
+recovery = 0
+
+[sub_resource type="Resource" id="double_second"]
+script = ExtResource("3")
+id = &"double_second"
+windup = 0.4
+active = 0.12
+recovery = 0.9
+
+[sub_resource type="Resource" id="delayed_heavy"]
+script = ExtResource("3")
+id = &"delayed_heavy"
+windup = 1.1
+active = 0.15
+recovery = 1.2
+
+[sub_resource type="Resource" id="quick"]
+script = ExtResource("2")
+id = &"quick"
+weight = 45
+strikes = Array[ExtResource("3")]([SubResource("quick_slash")])
+
+[sub_resource type="Resource" id="double"]
+script = ExtResource("2")
+id = &"double"
+weight = 30
+strikes = Array[ExtResource("3")]([SubResource("double_first"), SubResource("double_second")])
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("2")
+id = &"heavy"
+weight = 25
+strikes = Array[ExtResource("3")]([SubResource("delayed_heavy")])
+
+[resource]
+script = ExtResource("1")
+attacks = Array[ExtResource("2")]([SubResource("quick"), SubResource("double"), SubResource("heavy")])

@@ -1,0 +1,21 @@
+{
+  "issue": 13,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 24,
+    "missed": 2
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "25 próbarontás egy másolatban, mert más agentek is használták a gépet: 194 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:inventory-system"
+  ]
+}

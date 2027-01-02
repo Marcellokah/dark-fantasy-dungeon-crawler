@@ -34,8 +34,8 @@ func furnish(group_sizes: Array[int], has_elite: bool, lone_first: bool) -> Room
 		var placement: RoomPlacement = _place_groups(free, group_sizes, has_elite, lone_first)
 		if placement != null and _place_landmark(placement):
 			_place_cover(placement)
-			_place_plants(placement)
 			placement.item = _closest_floor(_layout.size / 2)
+			_place_plants(placement)
 			return placement
 	return null
 
@@ -50,8 +50,8 @@ func furnish_at(spots: Array[Vector2i], group_sizes: Array[int], has_elite: bool
 	if has_elite:
 		placement.centers.append(RoomLayout.middle(spots[spots.size() - 1]))
 	_place_landmark(placement)
-	_place_plants(placement)
 	placement.item = _closest_floor(_layout.size / 2)
+	_place_plants(placement)
 	return placement
 
 
@@ -147,12 +147,20 @@ func _place_cover(placement: RoomPlacement) -> void:
 		if not spots.is_empty():
 			var spot: Rect2i = spots[_random.randi_range(0, spots.size() - 1)]
 			# Cover must not hide the landmark.
-			if not Geometry2D.segment_intersects_segment(_entrance, Rect2(_layout.blocks[0]).get_center(),
-					Vector2(spot.position), Vector2(spot.end)) is Vector2:
+			if not _is_in_sight_line(Rect2(spot)):
 				_layout.block(spot)
 
 
-## Places for a block that leave a passage on all sides, and the free circles free.
+## Whether the block is between the entrance and the landmark.
+func _is_in_sight_line(block: Rect2) -> bool:
+	var landmark: Vector2 = Rect2(_layout.blocks[0]).get_center()
+	var right_top: Vector2 = Vector2(block.end.x, block.position.y)
+	var left_bottom: Vector2 = Vector2(block.position.x, block.end.y)
+	return Geometry2D.segment_intersects_segment(_entrance, landmark, block.position, block.end) is Vector2 \
+		or Geometry2D.segment_intersects_segment(_entrance, landmark, right_top, left_bottom) is Vector2
+
+
+## Level places for a block that leave a passage on all sides, and the free circles free.
 func _block_spots(placement: RoomPlacement, size: Vector2i) -> Array[Rect2i]:
 	var spots: Array[Rect2i] = []
 	var width: int = maxi(size.x, size.y) + 2 * _passage
@@ -164,7 +172,7 @@ func _block_spots(placement: RoomPlacement, size: Vector2i) -> Array[Rect2i]:
 			var around: Rect2i = spot.grow(_passage)
 			if _layout.blocks.any(func(other: Rect2i) -> bool: return other.intersects(around)):
 				continue
-			var free: bool = true
+			var free: bool = _is_level(spot)
 			for middle: Vector2 in placement.centers:
 				if middle.distance_to(middle.clamp(Vector2(spot.position), Vector2(spot.end))) < _rules.clear_radius:
 					free = false
@@ -172,6 +180,14 @@ func _block_spots(placement: RoomPlacement, size: Vector2i) -> Array[Rect2i]:
 			if free:
 				spots.append(spot)
 	return spots
+
+
+func _is_level(area: Rect2i) -> bool:
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			if _layout.level(Vector2i(x, y)) != _layout.level(area.position):
+				return false
+	return true
 
 
 func _place_plants(placement: RoomPlacement) -> void:
@@ -184,14 +200,15 @@ func _place_plants(placement: RoomPlacement) -> void:
 			continue
 		var close: Callable = func(other: Vector2i) -> bool:
 			return other.distance_to(chosen) < _rules.plant_distance
-		if not placement.plants.any(close) and not _layout.doorways().any(
+		if not close.call(placement.item) and not placement.plants.any(close) and not _layout.doorways().any(
 				func(door: RoomLayout.Doorway) -> bool: return close.call(door.cell)):
 			placement.plants.append(chosen)
 
 
+## Objects on the floor do not count: plants grow only along the walls.
 func _is_at_wall(cell: Vector2i) -> bool:
 	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		if not _layout.has_floor(cell + step):
+		if not _layout.has_floor(cell + step) and not _layout.has_block(cell + step):
 			return true
 	return false
 

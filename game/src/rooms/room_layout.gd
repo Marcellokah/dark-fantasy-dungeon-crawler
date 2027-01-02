@@ -87,6 +87,10 @@ func block(area: Rect2i) -> void:
 			_floor[y * size.x + x] = 0
 
 
+func has_block(cell: Vector2i) -> bool:
+	return blocks.any(func(area: Rect2i) -> bool: return area.has_point(cell))
+
+
 ## Whether nothing but sky is between two points, in metres. Ledges do not block the view.
 ## through: an object that does not count.
 func sees(from: Vector2, to: Vector2, through: Rect2i = Rect2i()) -> bool:

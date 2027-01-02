@@ -26,4 +26,4 @@ extends Resource
 ## How often the groups are placed again in the same floor plan.
 @export_range(1, 100) var placements: int = 3
 ## How many floor plans are tried before the simple room is used.
-@export_range(1, 100) var layouts: int = 40
+@export_range(1, 100) var layouts: int = 20

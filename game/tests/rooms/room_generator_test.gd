@@ -9,8 +9,9 @@ const ROOMS: int = 10000
 const FIGHTS_PER_RUN: int = 15
 
 
-## The generator checks every room that is not the fallback, so here only the fallbacks are checked again.
 func test_ten_thousand_rooms() -> void:
+	# The specification allows 20 failed attempts before the fallback.
+	assert_int(RULES.layouts).is_equal(20)
 	@warning_ignore("integer_division")
 	var runs: int = ROOMS / FIGHTS_PER_RUN + 1
 	var mutex: Mutex = Mutex.new()
@@ -23,7 +24,7 @@ func test_ten_thousand_rooms() -> void:
 		var generator: RoomGenerator = _generator(run)
 		for spot: Vector2i in _fights(run):
 			var room: GeneratedRoom = _generate(generator, run, spot, run_seed)
-			var problems: Array[String] = generator.problems(room) if room.is_fallback else ([] as Array[String])
+			var problems: Array[String] = generator.problems(room)
 			mutex.lock()
 			made.append(Vector2i(spot.x, room.layout.shape))
 			if room.is_fallback:
@@ -118,6 +119,9 @@ func test_the_check_names_the_broken_rule() -> void:
 		room.layout.blocks.clear()
 	)).contains_exactly(["there is no landmark"])
 	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
+		room.placement.plants = [Vector2i(0, 20), room.placement.item]
+	)).contains_exactly(["a plant grows where the item appears"])
+	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
 		room.placement.item = Vector2i(-1, 3)
 	)).contains_exactly(["the spot at (-1, 3) is in a wall"])
 	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
@@ -145,7 +149,7 @@ func _measure(room: GeneratedRoom, kind: RunRules.Room, number: int) -> void:
 	var placement: RoomPlacement = room.placement
 	assert_int(layout.size.x).is_between(14, 28)
 	assert_int(layout.size.y).is_between(24, 40)
-	assert_array(LayoutCheck.problems(layout, LAYOUT_RULES)).is_empty()
+	assert_bool(_reaches_everything(layout)).is_true()
 	var entrance: Vector2 = Vector2(layout.entrance.cell) + Vector2(0.5, 0.5)
 	var groups: Array[PackedVector2Array] = placement.groups.duplicate()
 	var sizes: Array[int] = []
@@ -175,8 +179,62 @@ func _measure(room: GeneratedRoom, kind: RunRules.Room, number: int) -> void:
 	assert_float(Vector2(landmark.get_center()).distance_to(entrance)).is_greater_equal(8.0)
 	assert_int(placement.plants.size()).is_equal(6)
 	assert_bool(layout.has_floor(placement.item)).is_true()
+	for block: Rect2i in layout.blocks:
+		for x: int in range(block.position.x, block.end.x):
+			for y: int in range(block.position.y, block.end.y):
+				assert_int(layout.level(Vector2i(x, y))).is_equal(layout.level(block.position))
 	for plant: Vector2i in placement.plants:
 		assert_bool(layout.has_floor(plant)).is_true()
+		assert_float(plant.distance_to(placement.item)).is_greater_equal(3.0)
+		assert_bool(_touches_a_wall(layout, plant)).is_true()
+
+
+## Pushes a square of four metres through the room, step by step, and looks at what it has covered.
+func _reaches_everything(layout: RoomLayout) -> bool:
+	var covered: Dictionary[Vector2i, bool] = {}
+	var seen: Dictionary[Vector2i, bool] = {}
+	var waiting: Array[Vector2i] = []
+	for x: int in range(-3, 1):
+		for y: int in range(-3, 1):
+			waiting.append(layout.entrance.cell + Vector2i(x, y))
+	while not waiting.is_empty():
+		var at: Vector2i = waiting.pop_back()
+		if seen.has(at):
+			continue
+		seen[at] = true
+		if not _square_fits(layout, at):
+			continue
+		for x: int in 4:
+			for y: int in 4:
+				covered[at + Vector2i(x, y)] = true
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			waiting.append(at + step)
+	for y: int in layout.size.y:
+		for x: int in layout.size.x:
+			if layout.has_floor(Vector2i(x, y)) and not covered.has(Vector2i(x, y)):
+				return false
+	return layout.doorways().all(func(door: RoomLayout.Doorway) -> bool: return covered.has(door.cell))
+
+
+func _square_fits(layout: RoomLayout, at: Vector2i) -> bool:
+	for x: int in 4:
+		for y: int in 4:
+			var cell: Vector2i = at + Vector2i(x, y)
+			if not layout.has_floor(cell):
+				return false
+			if x > 0 and absi(layout.level(cell) - layout.level(cell + Vector2i.LEFT)) > 1:
+				return false
+			if y > 0 and absi(layout.level(cell) - layout.level(cell + Vector2i.UP)) > 1:
+				return false
+	return true
+
+
+func _touches_a_wall(layout: RoomLayout, cell: Vector2i) -> bool:
+	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var next: Vector2i = cell + step
+		if not layout.has_floor(next) and not layout.blocks.any(func(area: Rect2i) -> bool: return area.has_point(next)):
+			return true
+	return false
 
 
 ## No wall, object or ledge within four metres.

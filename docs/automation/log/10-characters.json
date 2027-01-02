@@ -16,5 +16,8 @@
   "skills_used": [
     "godot-prompter:resource-pattern"
   ],
-  "trial_breaks": { "total": 38, "missed": 1 }
+  "trial_breaks": {
+    "total": 38,
+    "missed": 1
+  }
 }

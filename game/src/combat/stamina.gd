@@ -10,8 +10,10 @@ const EMPTY_SLACK: float = 0.0001
 
 var current: float
 var rules: CombatRules
-## Set by the controller. The shield only slows refilling here, blocking has its own rules.
-var shield_raised: bool = false
+## The state of the button, set by the controller. See is_shield_up().
+var shield_held: bool = false
+## Set by the ActionRunner while the character cannot act.
+var staggered: bool = false
 var moving: bool = false
 ## The state of the button. After running out, only a new press starts a sprint.
 var sprint_held: bool = false:
@@ -49,13 +51,23 @@ func spend(cost: float) -> void:
 
 
 func is_sprinting() -> bool:
-	return sprint_held and _sprint_ready and moving and not shield_raised and not _in_action
+	return sprint_held and _sprint_ready and moving and not shield_held and _is_free()
+
+
+## The shield is down during actions and staggering, and without stamina.
+func is_shield_up() -> bool:
+	return shield_held and current > 0.0 and _is_free()
 
 
 ## Called while an action runs: no refilling and no sprint, and the pause starts at its end.
 func hold() -> void:
 	_in_action = true
 	_wait = rules.refill_delay
+
+
+## The action ended early.
+func release() -> void:
+	_in_action = false
 
 
 func advance(delta: float) -> void:
@@ -71,8 +83,12 @@ func advance(delta: float) -> void:
 	_wait -= waited
 	left -= waited
 	if left > 0.0 and current < maximum():
-		var share: float = rules.shield_refill_share if shield_raised else 1.0
+		var share: float = rules.shield_refill_share if shield_held and _is_free() else 1.0
 		_set_current(current + left * share * _sheet.value(StatModifier.Stat.STAMINA_REGEN))
+
+
+func _is_free() -> bool:
+	return not _in_action and not staggered
 
 
 func _set_current(value: float) -> void:

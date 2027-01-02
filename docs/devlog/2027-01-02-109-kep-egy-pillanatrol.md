@@ -5,7 +5,11 @@ Dátum: 2027-01-02
 
 **Miért így:** öt feladathoz (0, #34, #40, #61, #63) készült egyszeri script vagy jelenet ugyanerre. Rögzített képkockaidővel a menü repülés közbeni képe két futásban bájtra azonos lett. Ha a jelenet maga felülírja a beállított értéket, a script `NOTE` sorral szól, mert a kép ekkor mást mutat, mint amit kértünk.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a review után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör elbukott.
+- Az elforgatást és a világbeli helyet a kerekítés miatt visszautasította. Most közelítően hasonlít.
+- Az értelmezhetetlen értéket üresnek vette, és így is képet készített. Most hiba.
+- A beállítás a jelenet indulása után érkezett, ezért amit a jelenet csak egyszer olvas ki, arra nem hatott. Most előtte és utána is beállítja.
+- Nem volt teszt arra, hogy a saját nézőpont átveszi a jelenet hangulatát.
 
 **Ismert hiányok:** a teljes menüben a repülés állását az indítás vezérli, ezért ott a `World/Camera:flight` nem állítható. Helyette a `menu_world.tscn` jelenetet kell képezni. A képkészítéshez kijelző kell, ezért a CI csak a beállítások kezelését ellenőrzi.
 

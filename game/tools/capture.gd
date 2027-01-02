@@ -23,12 +23,10 @@ func _capture() -> void:
 		_fail("Cannot load scene %s" % args["scene"])
 		return
 	var scene: Node = packed.instantiate()
-	root.add_child(scene)
-	for setting: String in settings:
-		var problem: String = apply_setting(scene, setting)
-		if problem != "":
-			_fail(problem)
-			return
+	var problem: String = start(scene, root, settings)
+	if problem != "":
+		_fail(problem)
+		return
 	var camera: Camera3D = null
 	if args.has("camera"):
 		camera = view_from(root.get_camera_3d(), to_point(args["camera"]), to_point(args["look-at"]))
@@ -52,15 +50,32 @@ func _fail(text: String) -> void:
 	quit(1)
 
 
+## Adds the scene with its settings. They are set twice: before the start for what the scene reads only once,
+## and after it for nodes the scene makes itself. Returns what is wrong, or nothing.
+static func start(scene: Node, parent: Node, settings: PackedStringArray) -> String:
+	for setting: String in settings:
+		# A place in the world exists only inside the tree.
+		if not _parts(setting)[1].begins_with("global_"):
+			apply_setting(scene, setting)
+	parent.add_child(scene)
+	for setting: String in settings:
+		var problem: String = apply_setting(scene, setting)
+		if problem != "":
+			return problem
+	return ""
+
+
 ## Sets "<node>:<property>=<value>". Returns what is wrong, or nothing.
 static func apply_setting(scene: Node, text: String) -> String:
 	var parts: PackedStringArray = _parts(text)
 	var node: Node = scene.get_node_or_null(parts[0])
 	if node == null:
 		return "No node %s in the scene" % parts[0]
-	if not parts[1].get_slice(":", 0) in node:
+	if not _has(node, parts[1]):
 		return "%s has no property %s" % [parts[0], parts[1]]
 	var value: Variant = _value(node, parts)
+	if value == null and parts[2] != "null":
+		return "Cannot read the value of %s" % text
 	node.set_indexed(parts[1], value)
 	if not _same(node.get_indexed(parts[1]), value):
 		return "%s did not accept %s, it is %s" % [parts[0], text.get_slice("=", 0), node.get_indexed(parts[1])]
@@ -98,15 +113,36 @@ static func _parts(text: String) -> PackedStringArray:
 	return [node, rest[0], rest[1]]
 
 
+## Every step of "position:y" has to exist.
+static func _has(node: Node, path: String) -> bool:
+	var at: Variant = node
+	var so_far: String = ""
+	for step: String in path.split(":"):
+		so_far += (":" if so_far != "" else "") + step
+		var next: Variant = node.get_indexed(so_far)
+		if not (step in at if at is Object else next != null):
+			return false
+		at = next
+	return true
+
+
 static func _value(node: Node, parts: PackedStringArray) -> Variant:
 	var now: Variant = node.get_indexed(parts[1])
 	return parts[2] if now is String or now is StringName else str_to_var(parts[2])
 
 
 static func _same(a: Variant, b: Variant) -> bool:
+	# An empty resource has the type of an object, a plain null does not.
+	if a == null or b == null:
+		return a == null and b == null
 	var numbers: bool = (a is int or a is float) and (b is int or b is float)
 	if numbers:
 		# Parts of a vector are stored with less precision.
 		return is_equal_approx(a, b)
+	if (a is Vector2 and b is Vector2) or (a is Vector3 and b is Vector3) or (a is Vector4 and b is Vector4):
+		# Turning degrees or world places into what is stored rounds them.
+		return (a - b).length() <= 0.0001 * maxf(1.0, b.length())
+	if (a is Color and b is Color) or (a is Quaternion and b is Quaternion) or (a is Basis and b is Basis) or (a is Transform3D and b is Transform3D):
+		return a.is_equal_approx(b)
 	var texts: bool = (a is String or a is StringName) and (b is String or b is StringName)
 	return (texts or typeof(a) == typeof(b)) and a == b

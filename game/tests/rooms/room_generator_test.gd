@@ -64,6 +64,21 @@ func test_the_fallback_keeps_the_rules() -> void:
 			_measure(room, run.rooms(spot.x)[spot.y], spot.y)
 
 
+func test_a_room_that_breaks_a_rule_is_thrown_away() -> void:
+	# Stricter than the sizes the builder draws, so some floor plans are too wide.
+	var strict: LayoutRules = LAYOUT_RULES.duplicate()
+	strict.largest_room = Vector2i(26, 40)
+	var failures: int = 0
+	for run_seed: int in 30:
+		var run: RunPlan = RunPlan.new(RUN_RULES, run_seed)
+		var generator: RoomGenerator = RoomGenerator.new(run, ENCOUNTER_RULES, strict, RULES)
+		var room: GeneratedRoom = generator.generate(0, 1, 0, false, 1, _pool())
+		failures += room.failures
+		assert_int(room.layout.size.x).is_less_equal(26)
+		assert_bool(room.is_fallback).is_false()
+	assert_int(failures).is_greater(10)
+
+
 func test_the_same_door_has_the_same_room() -> void:
 	var different: int = 0
 	for run_seed: int in 20:

@@ -24,6 +24,9 @@ static func problems(layout: RoomLayout, placement: RoomPlacement, rules: Placem
 		found.append("there is no landmark")
 	elif not layout.sees(entrance, Rect2(layout.blocks[0]).get_center(), layout.blocks[0]):
 		found.append("the landmark cannot be seen from the entrance")
+	for area: Rect2i in layout.blocks:
+		if not layout.is_level(area):
+			found.append("the object at %s stands on a slope" % area.position)
 	if placement.item in placement.plants:
 		found.append("a plant grows where the item appears")
 	for cell: Vector2i in placement.plants + [placement.item]:

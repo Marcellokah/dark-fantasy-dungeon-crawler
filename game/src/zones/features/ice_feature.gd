@@ -22,13 +22,23 @@ func build(hall: ZoneHall) -> void:
 				_prisoner(hall, Vector3(side * 6.0, 0, ZoneHall.bay_z(bay)), -side)
 
 
-func _icicle(hall: ZoneHall, top: Vector3, length: float) -> void:
+func has_piece() -> bool:
+	return true
+
+
+func build_piece(niche: ZoneBuilder, _index: int) -> void:
+	_prisoner(niche, Vector3(-6.0, 0, 0), 1)
+	for i: int in 9:
+		_icicle(niche, Vector3(-(ZoneHall.HALF_WIDTH - 0.13), 4.0, niche.rng.randf_range(-2.3, 2.3)), niche.rng.randf_range(0.2, 0.9))
+
+
+func _icicle(hall: ZoneBuilder, top: Vector3, length: float) -> void:
 	for step: int in 3:
 		var width: float = 0.13 - step * 0.04
 		hall.glow_box(Vector3(width, length / 3.0, width), top + Vector3.DOWN * length * (step + 0.5) / 3.0, ice.darkened(step * 0.08), 0.08)
 
 
-func _prisoner(hall: ZoneHall, at: Vector3, facing: int) -> void:
+func _prisoner(hall: ZoneBuilder, at: Vector3, facing: int) -> void:
 	# Hands on the ice, head low.
 	var parts: Dictionary[Vector3, Vector3] = {
 		Vector3(0, 0.4, 0.14): Vector3(0.18, 0.8, 0.18), Vector3(0, 0.4, -0.14): Vector3(0.18, 0.8, 0.18),

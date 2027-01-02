@@ -1,6 +1,6 @@
 # 008: Szobák generálása
 Állapot: jóváhagyva
-Jelenetek: game/scenes/rooms/room.tscn, game/scenes/rooms/room_door.tscn, game/scenes/rooms/blood_altar.tscn, game/scenes/rooms/cursed_chest.tscn, game/scenes/rooms/gauntlet.tscn, game/scenes/rooms/dying_wanderer.tscn, game/scenes/run/run.tscn, game/scenes/menu/main_menu.tscn
+Jelenetek: game/scenes/rooms/room.tscn, game/scenes/rooms/room_door.tscn, game/scenes/rooms/blood_altar.tscn, game/scenes/rooms/cursed_chest.tscn, game/scenes/rooms/gauntlet.tscn, game/scenes/rooms/dying_wanderer.tscn, game/scenes/run/run.tscn, game/scenes/hub/chain_lift.tscn
 
 A projektgazda döntései **(döntés)** jelölést kaptak. Minden más, köztük minden szám, **JAVASLAT**: a specifikációval együtt jóvá lett hagyva, de kiinduló érték, és hangolható.
 
@@ -199,7 +199,7 @@ Ha ezek készen vannak, az új zóna adatfájl, nem új kód.
 | #76 | a harc menete, visszatérés és csapda szabályai | 13, 14, 16 | #71, #72 | – |
 | #77 | a terem felépítése 3D-ben a zóna látványával | 12 | #74 | `room.tscn` |
 | #78 | faragott ajtó, jelek és a két játékos szabálya | 17 | #70, #72 | `room_door.tscn` |
-| #79 | végigjátszható futam szobáról szobára | 23, 24 | #75, #76, #77, #78, #41, #42, #43, több ellenfél elleni harc | `run.tscn`, `main_menu.tscn` |
+| #79 | végigjátszható futam szobáról szobára | 23, 24 | #75, #76, #77, #78, #41, #42, #43, #151, több ellenfél elleni harc | `run.tscn`, `chain_lift.tscn` |
 | #80 | a véroltár és az átkok szabályai | 19, 20 | #14, #16 | – |
 | #81 | a véroltár és az elátkozott láda terme | – | #80, #78, #77, #75, #41 | `blood_altar.tscn`, `cursed_chest.tscn` |
 | #82 | a csapdaszoba | – | #78, #77, #75, #41 | `gauntlet.tscn` |
@@ -213,6 +213,6 @@ Sorrend, egy soron belül párhuzamosan:
 4. #76, #77, #78, valamint #75, ha a #12 és a #16 kész
 5. #80, ha a #14 és a #16 kész
 6. #81, #82, #83, ha a #41 kész
-7. #79: az első végigjátszható futam, ha a harc (#41, #42, #43) kész, és megvan a több ellenfél elleni harc specifikációja
+7. #79: az első végigjátszható futam, ha a harc (#41, #42, #43) és a hub (#151) kész, és megvan a több ellenfél elleni harc specifikációja
 
 A #84 a vándor történetére vár, a többi nem függ tőle.

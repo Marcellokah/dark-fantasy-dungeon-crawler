@@ -23,6 +23,10 @@ var blocks: Array[Rect2i] = []
 
 var _floor: PackedByteArray = []
 var _levels: PackedInt32Array = []
+## Whether any floor is not at height 0.
+var _is_stepped: bool = false
+## The sides each cell climbs to, one bit for each. Empty until somebody asks after a change.
+var _slopes: PackedByteArray = []
 
 
 ## An opening in the wall.
@@ -66,9 +70,49 @@ func level(cell: Vector2i) -> int:
 	return _levels[_index(cell)]
 
 
-## Whether one can walk both ways between two neighbouring cells.
+## Whether one can walk both ways between two neighbouring cells. Their floors have to meet along the
+## whole side: from the side of a ramp one would bump into its edge.
 func is_joined(a: Vector2i, b: Vector2i) -> bool:
-	return has_floor(a) and has_floor(b) and absi(level(a) - level(b)) <= 1
+	if not has_floor(a) or not has_floor(b):
+		return false
+	if not _is_stepped:
+		return true
+	_find_slopes()
+	var from: int = _slopes[_index(a)]
+	var to: int = _slopes[_index(b)]
+	if from + to == 0:
+		return level(a) == level(b)
+	var side: Vector2i = b - a
+	var along: Vector2i = Vector2i(side.y, side.x)
+	for corner: Vector2i in [along, -along] as Array[Vector2i]:
+		if level(a) + int(from & (_bit(side) | _bit(corner)) != 0) != level(b) + int(to & (_bit(-side) | _bit(corner)) != 0):
+			return false
+	return true
+
+
+## Whether the floor of a cell climbs by one level towards this side. Ramps do not climb to their sides,
+## and nothing climbs onto the side of a ramp.
+func climbs(cell: Vector2i, side: Vector2i) -> bool:
+	if not _is_stepped or not has_floor(cell):
+		return false
+	_find_slopes()
+	return _slopes[_index(cell)] & _bit(side) != 0
+
+
+## Height of the floor at a point, in metres.
+func height(point: Vector2) -> float:
+	var cell: Vector2i = Vector2i(point.floor())
+	var inside: Vector2 = point - Vector2(cell)
+	var climbed: float = 0.0
+	if climbs(cell, Vector2i.RIGHT):
+		climbed = maxf(climbed, inside.x)
+	if climbs(cell, Vector2i.LEFT):
+		climbed = maxf(climbed, 1.0 - inside.x)
+	if climbs(cell, Vector2i.DOWN):
+		climbed = maxf(climbed, inside.y)
+	if climbs(cell, Vector2i.UP):
+		climbed = maxf(climbed, 1.0 - inside.y)
+	return (level(cell) + climbed) * LEVEL
 
 
 func carve(area: Rect2i, at_level: int = 0) -> void:
@@ -81,6 +125,7 @@ func wall_up(area: Rect2i) -> void:
 
 ## Puts an object on the floor.
 func block(area: Rect2i) -> void:
+	_slopes.clear()
 	blocks.append(area)
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):
@@ -126,6 +171,7 @@ func is_clear(around: Vector2, radius: float) -> bool:
 func largest_squares() -> PackedInt32Array:
 	var fits: PackedInt32Array = []
 	fits.resize(size.x * size.y)
+	var opened: PackedByteArray = _joined_cells()
 	for y: int in size.y:
 		for x: int in size.x:
 			var index: int = y * size.x + x
@@ -139,14 +185,50 @@ func largest_squares() -> PackedInt32Array:
 			var corner: int = above - 1
 			if _floor[left] + _floor[above] + _floor[corner] < 3:
 				continue
-			if absi(_levels[index] - _levels[left]) <= 1 and absi(_levels[index] - _levels[above]) <= 1 \
-					and absi(_levels[corner] - _levels[left]) <= 1 and absi(_levels[corner] - _levels[above]) <= 1:
+			if opened[index] == 3 and opened[left] & 2 != 0 and opened[above] & 1 != 0:
 				fits[index] = 1 + mini(mini(fits[left], fits[above]), fits[corner])
 	return fits
 
 
+## For each cell: 1 if it is joined with the one on its left, plus 2 if with the one above.
+func _joined_cells() -> PackedByteArray:
+	var joined: PackedByteArray = []
+	joined.resize(size.x * size.y)
+	if not _is_stepped:
+		joined.fill(3)
+		return joined
+	_find_slopes()
+	for y: int in size.y:
+		for x: int in size.x:
+			var index: int = y * size.x + x
+			if _floor[index] == 0:
+				continue
+			var cell: Vector2i = Vector2i(x, y)
+			for way: int in 2:
+				if (x if way == 0 else y) == 0:
+					continue
+				var other: int = index - (1 if way == 0 else size.x)
+				# Without slopes the height decides. This is most of the room.
+				var is_open: bool = _levels[index] == _levels[other]
+				if _slopes[index] + _slopes[other] > 0:
+					is_open = is_joined(cell, cell + (Vector2i.LEFT if way == 0 else Vector2i.UP))
+				if is_open:
+					joined[index] += 1 + way
+	return joined
+
+
+## Whether all cells of an area are at the same height.
+func is_level(area: Rect2i) -> bool:
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			if level(Vector2i(x, y)) != level(area.position):
+				return false
+	return true
+
+
 ## Swaps left and right.
 func mirror() -> void:
+	_slopes.clear()
 	for y: int in size.y:
 		for x: int in size.x / 2:
 			var left: int = y * size.x + x
@@ -162,7 +244,40 @@ func mirror() -> void:
 		door.direction.x = -door.direction.x
 
 
+func _find_slopes() -> void:
+	if not _slopes.is_empty():
+		return
+	_slopes.resize(size.x * size.y)
+	for y: int in size.y:
+		for x: int in size.x:
+			var cell: Vector2i = Vector2i(x, y)
+			if not has_floor(cell):
+				continue
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN] as Array[Vector2i]:
+				if not has_floor(cell + side) or level(cell + side) - level(cell) != 1:
+					continue
+				var along: Vector2i = Vector2i(side.y, side.x)
+				if not (_is_ramp(cell, along) or _is_ramp(cell + side, along)):
+					_slopes[_index(cell)] |= _bit(side)
+
+
+static func _bit(side: Vector2i) -> int:
+	if side.x != 0:
+		return 1 if side.x < 0 else 2
+	return 4 if side.y < 0 else 8
+
+
+## Whether the floor goes steadily up or down through this cell.
+func _is_ramp(cell: Vector2i, along: Vector2i) -> bool:
+	if not has_floor(cell + along) or not has_floor(cell - along):
+		return false
+	var ahead: int = level(cell + along) - level(cell)
+	return absi(ahead) == 1 and level(cell) - level(cell - along) == ahead
+
+
 func _fill(area: Rect2i, is_floor: int, at_level: int) -> void:
+	_is_stepped = _is_stepped or at_level != 0
+	_slopes.clear()
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):
 			_floor[y * size.x + x] = is_floor

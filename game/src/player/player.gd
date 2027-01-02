@@ -80,7 +80,7 @@ func is_dead() -> bool:
 
 func _physics_process(delta: float) -> void:
 	# The rotation of the node is the truth, so the player can be placed like any other node.
-	defender.facing = _flat(-global_basis.z).normalized()
+	defender.facing = flat(-global_basis.z).normalized()
 	_find_targets()
 	_read_input()
 	var way: Vector3 = motion.advance(delta)
@@ -103,7 +103,7 @@ func _find_targets() -> void:
 			motion.obstacles.append(offset)
 	var locked: Node3D = _camera.locked_target() if is_instance_valid(_camera) else null
 	# The dead do not turn.
-	motion.target = _flat(locked.global_position - global_position) if locked != null and not _dead else Vector3.ZERO
+	motion.target = flat(locked.global_position - global_position) if locked != null and not _dead else Vector3.ZERO
 
 
 func _read_input() -> void:
@@ -142,5 +142,6 @@ func _on_health_changed() -> void:
 		died.emit()
 
 
-static func _flat(direction: Vector3) -> Vector3:
+## The direction without its height.
+static func flat(direction: Vector3) -> Vector3:
 	return Vector3(direction.x, 0.0, direction.z)

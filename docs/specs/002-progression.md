@@ -207,7 +207,8 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 - Hálózat.
 - A társ felélesztésének részletei: idő, életbüntetés, megszakítás. A harc specifikációjába kerülnek. Kiinduló javaslat a [20-as PR megjegyzésében](https://github.com/Marcellokah/dark-fantasy-dungeon-crawler/pull/20#issuecomment-8305588968).
 - Futam közbeni kilépés és folytatás.
-- A Hub kinézete és története, valamint a nevek kánonná tétele. Ehhez `/story` kell.
+- A Hub helyszíne és működése ([011](011-hub.md)).
+- A Hub története, valamint a nevek kánonná tétele. Ehhez `/story` kell.
 - Kereskedő, küldetés, tárgykészítés a főzésen kívül.
 
 ## Feladatok
@@ -223,13 +224,14 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 | #16 | Futam: jutalmak, vérmoha, parázs és halál | 1, 17, 18, 20, 21, 23, 27, 28, 29 | #13, #14, #15 | – |
 | #17 | Inventory-képernyő | 8, 13, 22, 25 | #13 | `inventory_screen.tscn` |
 | #18 | Pihenőszoba képernyője | 14, 15, 17, 22 | #16 | `rest_screen.tscn` |
-| #19 | Hub képernyője: karakter, fegyver és skillek | 4, 6, 22 | #15 | `hub_screen.tscn` |
+| #19 | Hub: a kovácsműhely képernyője ([011](011-hub.md)) | 6, 22 | #145 | `forge_screen.tscn` |
+| #150 | Hub: az oltár képernyője ([011](011-hub.md)) | 4, 22 | #145 | `altar_screen.tscn` |
 
 Sorrend, egy soron belül párhuzamosan:
 1. #9
 2. #10, #11, #12, #14
 3. #13, #15
-4. #16, #17, #19
-5. #18
+4. #16, #17, #145
+5. #18, #19, #150
 
 Előbb a harc alapjai kellenek, ezért még nincs feladata: a skillek és rúnák működése, a 3. és 5. fegyverszint újdonsága, az ivás harc közben, a földre dobott tárgyak, valamint a séta és a sebződés nyitott inventory mellett.

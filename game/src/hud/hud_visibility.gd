@@ -5,7 +5,7 @@ extends RefCounted
 ## Only reads the game. The HUD calls advance() once per frame, and advances the bars itself.
 
 var target_locked: bool = false
-## With an open menu nothing fades out, and only a fight or a hit brings the HUD up.
+## With an open menu nothing fades out. Only a fight, a hit or low health brings up what was hidden.
 var menu_open: bool = false
 
 var _rules: HudRules
@@ -47,15 +47,14 @@ func rest_opacity() -> float:
 
 ## Something happened that the HUD shows: another potion, a drink, a skill, a new effect or embers.
 func notify() -> void:
-	if not menu_open:
-		_wake_all()
+	_wake_all(menu_open)
 
 
 func advance(delta: float) -> void:
 	var fighting: bool = target_locked or _pursuit.is_chased()
 	if fighting:
 		_wake_all()
-	if _has_stamina_moved() and not menu_open:
+	if _has_stamina_moved() and _may_wake(_stamina_fader, menu_open):
 		_stamina_fader.wake(_rules.calm_time)
 	var low: bool = _is_health_low()
 	if low:
@@ -73,9 +72,14 @@ func _step(fader: HudFader, delta: float, frozen: bool) -> void:
 		fader.advance(delta)
 
 
-func _wake_all() -> void:
+func _wake_all(only_visible: bool = false) -> void:
 	for fader: HudFader in [_health_fader, _stamina_fader, _rest_fader]:
-		fader.wake(_rules.calm_time)
+		if _may_wake(fader, only_visible):
+			fader.wake(_rules.calm_time)
+
+
+func _may_wake(fader: HudFader, only_visible: bool) -> bool:
+	return not only_visible or fader.opacity > 0.0
 
 
 func _is_health_low() -> bool:

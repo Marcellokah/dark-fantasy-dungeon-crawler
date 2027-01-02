@@ -61,11 +61,11 @@ func _wear(image: Image, edge: Edge) -> void:
 		# Drawn in any case, so one rate does not move the others.
 		var cracked: bool = random.randf() < _look.crack_rate
 		var chipped: bool = random.randf() < _look.chip_rate
-		var mossy: bool = random.randf() < _look.moss_rate * (1.0 if edge != Edge.TOP else 0.4)
+		var mossy: bool = random.randf() < _look.moss_rate * (1.0 if edge != Edge.TOP else _look.top_moss_share)
 		var crack_at: int = start + random.randi_range(0, STRETCH - 1)
 		var chip_at: int = start + random.randi_range(0, STRETCH - 2)
 		var moss_at: int = start + random.randi_range(0, 3)
-		var moss_length: int = random.randi_range(2, 5)
+		var moss_length: int = random.randi_range(_look.moss_length.x, _look.moss_length.y)
 		var last: int = length - CORNER - 1
 		if mossy:
 			for i: int in range(moss_at, mini(moss_at + moss_length, last + 1)):

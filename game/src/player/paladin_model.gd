@@ -1,27 +1,11 @@
 class_name PaladinModel
-extends BlockFigure
-## The paladin with sword and shield. The running action drives the movements directly, so they
-## always match its timing, even after tuning or while a hit freezes it.
+extends ActionFigure
+## The paladin with sword and shield.
 
 ## The colors of steel, cloth, leather and gold.
 @export var look: MenuLook
-@export_group("Movement")
-## How fast a pose changes while no action runs.
-@export_range(1.0, 60.0, 0.5) var settle_speed: float = 16.0
-@export_range(1.0, 60.0, 0.5) var hurt_speed: float = 26.0
-@export_range(1.0, 60.0, 0.5) var fall_speed: float = 7.0
-## The share of the recovery in which the end of a strike is held.
-@export_range(0.0, 0.9, 0.05) var follow_through: float = 0.35
-## Two steps are this long.
-@export_range(0.5, 5.0, 0.1, "suffix:m") var stride: float = 2.3
-@export_range(0.0, 90.0, 1.0, "suffix:°") var leg_swing: float = 38.0
-@export_range(0.0, 1.0, 0.01, "suffix:m") var bounce: float = 0.05
-@export_range(0.5, 20.0, 0.1, "suffix:s") var breath_seconds: float = 3.6
 
 var _player: Player = null
-var _from: Dictionary[StringName, Vector3] = {}
-var _steps: float = 0.0
-var _clock: float = 0.0
 
 
 func _ready() -> void:
@@ -40,8 +24,7 @@ func _ready() -> void:
 
 func show_player(player: Player) -> void:
 	_player = player
-	_from = shown_pose()
-	_player.runner.started.connect(func(_action: CombatAction) -> void: _from = shown_pose())
+	follow(player.runner)
 
 
 func _process(delta: float) -> void:
@@ -50,32 +33,19 @@ func _process(delta: float) -> void:
 
 
 func update(delta: float) -> void:
-	_clock += delta
 	var runner: ActionRunner = _player.runner
 	if _player.is_dead():
 		settle(PaladinPoses.DEAD, fall_speed, delta)
 	elif runner.is_staggered():
 		settle(PaladinPoses.HURT, hurt_speed, delta)
 	elif runner.current == null:
-		settle(_stance(delta), settle_speed, delta)
+		settle(stance(_resting_pose(), _player.velocity, _player.movement_rules.run_speed, delta,
+				not _player.stamina.is_shield_up()), settle_speed, delta)
 	elif runner.current.travels_throughout:
 		show_pose(_rolling(runner.elapsed / runner.current.duration()))
 	else:
-		show_pose(_acting(runner))
-
-
-func _acting(runner: ActionRunner) -> Dictionary[StringName, Vector3]:
-	var action: CombatAction = runner.current
-	var windup: Dictionary[StringName, Vector3] = PaladinPoses.windup(action.id)
-	var strike: Dictionary[StringName, Vector3] = PaladinPoses.strike(action.id)
-	var time: float = runner.elapsed
-	if time < action.windup:
-		return blend(_from, windup, smoothstep(0.0, 0.8, time / action.windup))
-	time -= action.windup
-	if time < action.active:
-		return blend(windup, strike, time / action.active)
-	time -= action.active
-	return blend(strike, _resting_pose(), smoothstep(follow_through, 1.0, time / action.recovery))
+		var id: StringName = runner.current.id
+		show_pose(acting(runner, PaladinPoses.windup(id), PaladinPoses.strike(id), _resting_pose()))
 
 
 ## One turn over the ground in the direction of the roll, curled up in between.
@@ -107,30 +77,6 @@ func _sword_along(axis: Vector3, turned: Basis, pose: Dictionary[StringName, Vec
 
 func _resting_pose() -> Dictionary[StringName, Vector3]:
 	return PaladinPoses.BLOCK if _player.stamina.shield_held and _player.stamina.current > 0.0 else PaladinPoses.STAND
-
-
-func _stance(delta: float) -> Dictionary[StringName, Vector3]:
-	var pose: Dictionary[StringName, Vector3] = _resting_pose().duplicate()
-	var local: Vector3 = _player.velocity.rotated(Vector3.UP, -_player.global_rotation.y)
-	local.y = 0.0
-	var pace: float = clampf(local.length() / _player.movement_rules.run_speed, 0.0, 1.4)
-	if pace < 0.05:
-		pose[&"torso"] += Vector3(1.5 * sin(TAU * _clock / breath_seconds), 0.0, 0.0)
-		return pose
-	_steps = fmod(_steps + TAU * local.length() * delta / stride, TAU)
-	var way: Vector3 = local.normalized()
-	var swing: float = sin(_steps) * leg_swing * pace
-	var sides: Dictionary[StringName, float] = {&"right": 1.0, &"left": -1.0}
-	for side: StringName in sides:
-		var forward: float = swing * sides[side]
-		pose[StringName("leg_" + side)] = Vector3(-forward * way.z + 8.0, 0.0, forward * way.x * 0.6)
-		pose[StringName("shin_" + side)] = Vector3(-18.0 - 40.0 * pace * maxf(0.0, cos(_steps) * sides[side]), 0.0, 0.0)
-	pose[SHIFT] += Vector3.UP * bounce * pace * (absf(cos(_steps)) - 0.5)
-	pose[&"torso"] += Vector3(9.0 * pace * way.z, swing * 0.25, 0.0)
-	if not _player.stamina.is_shield_up():
-		pose[&"arm_right"] += Vector3(-swing * 0.5, 0.0, 0.0)
-		pose[&"arm_left"] += Vector3(swing * 0.5, 0.0, 0.0)
-	return pose
 
 
 static func _degrees(turned: Basis) -> Vector3:

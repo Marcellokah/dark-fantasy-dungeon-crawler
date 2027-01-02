@@ -145,6 +145,13 @@ func test_it_comes_back_with_the_menu_when_the_level_cannot_open() -> void:
 	assert_float(_heard()).is_equal_approx(1.0, 0.0001)
 
 
+func test_it_stops_with_the_menu() -> void:
+	_open()
+	_wait(3.0)
+	remove_child(_menu)
+	assert_bool(_player.playing).is_false()
+
+
 ## Part of the full volume, 1 is all of it.
 func _heard() -> float:
 	return _player.volume_linear / db_to_linear(_music.volume_db)
@@ -184,6 +191,9 @@ func _open() -> void:
 	_menu.set_process(false)
 	_music = _menu.get_node("Music")
 	_player = _music.find_children("*", "AudioStreamPlayer", true, false)[0]
+	# The first picture comes late, because its time holds the loading.
+	assert_bool(_player.playing).is_false()
+	_menu._process(0.15)
 
 
 func _clean() -> void:

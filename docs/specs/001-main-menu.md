@@ -82,7 +82,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 - Online csatlakozás, meghívás és a társ valódi megjelenése.
 - Játékállás mentése, több mentési hely.
 - Karakterkészítés, végleges játékoskarakter és felszerelés.
-- Az első pálya, zene, grafikai beállítások, gombkiosztás, fordítás.
+- Az első pálya, grafikai beállítások, gombkiosztás, fordítás.
 
 ## Feladatok
 #6, kész.

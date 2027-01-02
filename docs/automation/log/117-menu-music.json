@@ -2,13 +2,40 @@
   "issue": 117,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
-  "trial_breaks": { "total": 11, "missed": 0 },
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "engine-api",
+      "what": "a zene a menü betöltése alatt elindult, ezért az eleje lemaradt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "engine-api",
+      "what": "kilépéskor szóló zene miatt a képernyőkép-eszköz néha hamis hibát jelzett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "severity": "minor",
+      "cause": "docs",
+      "what": "a 001-es specifikáció Nem része listájában benne maradt a zene"
+    }
+  ],
+  "trial_breaks": {
+    "total": 12,
+    "missed": 0
+  },
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [],
-  "skills_used": ["godot-prompter:audio-system"]
+  "skills_used": [
+    "godot-prompter:audio-system"
+  ]
 }

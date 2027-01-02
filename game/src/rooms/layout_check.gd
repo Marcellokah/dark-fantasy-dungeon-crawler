@@ -12,6 +12,8 @@ static func problems(layout: RoomLayout, rules: LayoutRules) -> Array[String]:
 	for door: RoomLayout.Doorway in layout.doorways():
 		if not layout.has_floor(door.cell) or layout.has_floor(door.cell + door.direction):
 			found.append("the door at %s is not on a wall" % door.cell)
+		elif not _has_width(layout, door, rules.passage):
+			found.append("the wall around the door at %s is too short" % door.cell)
 	var reached: PackedByteArray = reachable(layout, rules.passage)
 	for y: int in size.y:
 		for x: int in size.x:
@@ -21,10 +23,22 @@ static func problems(layout: RoomLayout, rules: LayoutRules) -> Array[String]:
 	return found
 
 
+## Whether the straight wall around a door is as wide as a passage. The door is never right in its corner.
+static func _has_width(layout: RoomLayout, door: RoomLayout.Doorway, width: int) -> bool:
+	var along: Vector2i = Vector2i(absi(door.direction.y), absi(door.direction.x))
+	var sides: Array[int] = [0, 0]
+	for side: int in 2:
+		var cell: Vector2i = door.cell + along * (side * 2 - 1)
+		while sides[side] < width and layout.has_floor(cell) and not layout.has_floor(cell + door.direction):
+			sides[side] += 1
+			cell += along * (side * 2 - 1)
+	return sides[0] > 0 and sides[1] > 0 and sides[0] + 1 + sides[1] >= width
+
+
 ## Marks with 1 each cell a square of this width can cover when it is pushed in from the entrance.
 static func reachable(layout: RoomLayout, width: int) -> PackedByteArray:
 	var size: Vector2i = layout.size
-	var fits: PackedInt32Array = _largest_squares(layout)
+	var fits: PackedInt32Array = layout.largest_squares()
 	var covered: PackedByteArray = []
 	covered.resize(size.x * size.y)
 	var seen: PackedByteArray = covered.duplicate()
@@ -37,9 +51,6 @@ static func reachable(layout: RoomLayout, width: int) -> PackedByteArray:
 				seen[y * size.x + x] = 1
 	while not waiting.is_empty():
 		var last: Vector2i = waiting.pop_back()
-		for y: int in range(last.y - width + 1, last.y + 1):
-			for x: int in range(last.x - width + 1, last.x + 1):
-				covered[y * size.x + x] = 1
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next: Vector2i = last + step
 			if next.x < 0 or next.y < 0 or next.x >= size.x or next.y >= size.y:
@@ -48,25 +59,15 @@ static func reachable(layout: RoomLayout, width: int) -> PackedByteArray:
 			if seen[index] == 0 and fits[index] >= width:
 				seen[index] = 1
 				waiting.append(next)
+	# A cell is covered if a square ends at most width - 1 cells to the right and below.
+	var below: PackedInt32Array = []
+	below.resize(size.x)
+	below.fill(width)
+	for y: int in range(size.y - 1, -1, -1):
+		var right: int = width
+		for x: int in range(size.x - 1, -1, -1):
+			below[x] = 0 if seen[y * size.x + x] == 1 else below[x] + 1
+			right = 0 if below[x] < width else right + 1
+			if right < width:
+				covered[y * size.x + x] = 1
 	return covered
-
-
-## For each cell the width of the largest walkable square that ends there.
-static func _largest_squares(layout: RoomLayout) -> PackedInt32Array:
-	var size: Vector2i = layout.size
-	var fits: PackedInt32Array = []
-	fits.resize(size.x * size.y)
-	for y: int in size.y:
-		for x: int in size.x:
-			var cell: Vector2i = Vector2i(x, y)
-			if not layout.has_floor(cell):
-				continue
-			var index: int = y * size.x + x
-			fits[index] = 1
-			var left: Vector2i = cell + Vector2i.LEFT
-			var above: Vector2i = cell + Vector2i.UP
-			var corner: Vector2i = left + Vector2i.UP
-			if layout.is_joined(cell, left) and layout.is_joined(cell, above) \
-					and layout.is_joined(corner, left) and layout.is_joined(corner, above):
-				fits[index] = 1 + mini(mini(fits[index - 1], fits[index - size.x]), fits[index - size.x - 1])
-	return fits

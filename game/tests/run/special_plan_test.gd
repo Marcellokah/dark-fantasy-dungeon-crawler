@@ -97,7 +97,7 @@ func test_every_allowed_place_happens() -> void:
 		"NNNRNERB 1", "NNNRNERB 2", "NNNRNERB 4"])
 
 
-## No room gets most of the ambushes or niches, so players cannot learn them.
+## No room gets nearly all of the ambushes, and the niches are spread evenly.
 func test_ambushes_and_niches_are_spread() -> void:
 	var ambushes: Dictionary[String, Array] = {}
 	var niches: Dictionary[int, int] = {}

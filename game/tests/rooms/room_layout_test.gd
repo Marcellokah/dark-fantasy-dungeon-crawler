@@ -201,6 +201,20 @@ func test_rooms_of_the_same_shape_differ() -> void:
 	assert_int(equal * 10).is_less(pairs)
 
 
+func test_a_door_needs_a_straight_wall() -> void:
+	for x: int in [0, 1, 26, 27]:
+		var layout: RoomLayout = LayoutBuilder.plain(HALL, Vector2i(28, 40))
+		layout.entrance = RoomLayout.Doorway.new(Vector2i(x, 0), Vector2i.UP)
+		var in_corner: Array[String] = ["the wall around the door at (%d, 0) is too short" % x]
+		assert_array(LayoutCheck.problems(layout, RULES)).is_equal(in_corner if x in [0, 27] else ([] as Array[String]))
+	var narrow: RoomLayout = LayoutBuilder.plain(HALL, Vector2i(28, 40))
+	narrow.wall_up(Rect2i(15, 39, 13, 1))
+	narrow.wall_up(Rect2i(0, 39, 12, 1))
+	narrow.exits[0] = RoomLayout.Doorway.new(Vector2i(13, 39), Vector2i.DOWN)
+	narrow.exits[1] = narrow.exits[0]
+	assert_array(LayoutCheck.problems(narrow, RULES)).contains(["the wall around the door at (13, 39) is too short"])
+
+
 func test_the_check_names_the_broken_rule() -> void:
 	var small: RoomLayout = _plain(Vector2i(13, 30))
 	assert_array(LayoutCheck.problems(small, RULES)).contains_exactly(["size (13, 30) is not allowed"])

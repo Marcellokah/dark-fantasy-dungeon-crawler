@@ -32,6 +32,13 @@ static func build(shape: RoomLayout.Shape, rules: LayoutRules, random: RandomNum
 	return layout
 
 
+## An empty rectangle.
+static func plain(shape: RoomLayout.Shape, size: Vector2i) -> RoomLayout:
+	var layout: RoomLayout = RoomLayout.new(shape, size)
+	_open_room(layout)
+	return layout
+
+
 ## Two rows of pillars. The gaps between the rows are wide enough to fight in.
 static func _hall(layout: RoomLayout, rules: LayoutRules) -> void:
 	_open_room(layout)
@@ -92,11 +99,13 @@ static func _cross(layout: RoomLayout, rules: LayoutRules, random: RandomNumberG
 	layout.side_exit = RoomLayout.Doorway.new(Vector2i(middle.x, size.y - 1), _AHEAD)
 
 
-## A raised walk along the walls. Two slopes lead down to the floor, one from each long side.
+## A raised walk along the walls, with a wide platform at the far end. Two slopes lead down to the floor, one from each long side.
 static func _gallery(layout: RoomLayout, rules: LayoutRules, random: RandomNumberGenerator) -> void:
 	_open_room(layout, rules.gallery_height)
 	var walk: int = rules.passage
 	var inner: Rect2i = Rect2i(Vector2i.ZERO, layout.size).grow(-walk)
+	# Groups of enemies fit onto the platform as well as onto the floor.
+	inner.size.y -= rules.gallery_platform - walk
 	layout.carve(inner)
 	for x_side: int in 2:
 		# A passage stays free on both sides of the slope.

@@ -4,6 +4,9 @@ extends Resource
 ## Every action has a windup, an active part and a recovery. For a roll the active part is the time
 ## without damage, for a parry it is the time in which it parries.
 
+## What the active part does against strikes.
+enum Guard { NONE, EVADE, PARRY }
+
 @export var id: StringName = &""
 @export_range(0.0, 5.0, 0.01, "suffix:s") var windup: float = 0.0
 @export_range(0.0, 5.0, 0.01, "suffix:s") var active: float = 0.0
@@ -14,6 +17,7 @@ extends Resource
 @export_range(0.0, 1.0) var cancel_share: float = 1.0
 ## Whether this action may take over during the recovery of another one.
 @export var cancels_recovery: bool = false
+@export var guard: Guard = Guard.NONE
 
 
 func duration() -> float:

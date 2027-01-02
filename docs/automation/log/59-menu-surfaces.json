@@ -3,7 +3,20 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nincs teszt a szikla és a távoli kő színeinek forrására, a #60-ra marad"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a turned_box megjegyzése a ferdén nyújtott elemet is ígéri, a #60-ra marad"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [

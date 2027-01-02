@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { ROOT } from './common.mjs';
+import { trusted } from './review.mjs';
 
 const installed = 'C:/Program Files/GitHub CLI/gh.exe';
 const bin = process.env.GH_BIN || (process.platform === 'win32' && existsSync(installed) ? installed : 'gh');
@@ -12,7 +13,7 @@ export function gh(args, { input, allowFail = false } = {}) {
   return { ok: r.status === 0, out: r.stdout ?? '', err: r.stderr ?? '' };
 }
 
-/** Reading and commenting on issues. A pull request is not an issue; a network error throws. */
+/** Reading and commenting on issues. Comments of strangers are left out. A pull request is not an issue; a network error throws. */
 export const issueAccess = {
   issue(number) {
     const r = gh(['api', `repos/{owner}/{repo}/issues/${number}`], { allowFail: true });
@@ -23,7 +24,7 @@ export const issueAccess = {
     const found = JSON.parse(r.out);
     if (found.pull_request) return null;
     const comments = JSON.parse(gh(['api', '--paginate', '--slurp', `repos/{owner}/{repo}/issues/${number}/comments?per_page=100`]).out).flat();
-    return { state: found.state.toUpperCase(), comments: comments.map((c) => c.body ?? '') };
+    return { state: found.state.toUpperCase(), comments: comments.filter(trusted).map((c) => c.body ?? '') };
   },
   comment(number, body) {
     gh(['api', '-X', 'POST', `repos/{owner}/{repo}/issues/${number}/comments`, '--input', '-'], { input: JSON.stringify({ body }) });

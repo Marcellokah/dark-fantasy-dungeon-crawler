@@ -20,4 +20,5 @@ Feladatonként egy fájl: `<issue>-<name>.json`. A `/build` írja, az `/optimize
 
 - `issue`: az issue száma. A régi naplókban `0` jelzi, hogy nem volt. `result`: `done` vagy `stuck`.
 - `cause`: `logic`, `engine-api`, `spec-unclear`, `test-wrong`, `scene-setup`, `visual`, `performance`, `environment`, `docs`, `other`.
+- `deferred_to`: a `failures` egy bejegyzésében annak az issue-nak a száma, amelyikre a hiba marad. Az `automerge` oda is beírja.
 - `trial_breaks`: a fejlesztő saját próbarontásai (`tools/mutate.mjs`). `total`: hány volt, `missed`: hányat nem vettek észre a tesztek elsőre. Ha nem volt, helyette egy legalább 15 karakteres indoklás. `game/src` változásánál kötelező.

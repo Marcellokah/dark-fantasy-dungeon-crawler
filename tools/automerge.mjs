@@ -19,7 +19,11 @@ if (missing.length) {
   process.exit(1);
 }
 // The logs are read from this folder, so it has to hold exactly what the PR holds.
-const { headRefOid } = JSON.parse(gh(['pr', 'view', pr, '--json', 'headRefOid']).out);
+const { headRefOid, state } = JSON.parse(gh(['pr', 'view', pr, '--json', 'headRefOid,state']).out);
+if (state !== 'OPEN') {
+  console.log(`RESULT: NOT ENABLED - PR ${pr} is ${state}`);
+  process.exit(1);
+}
 if (git(['rev-parse', 'HEAD']).trim() !== headRefOid || git(['status', '--porcelain']).trim()) {
   console.log('RESULT: NOT ENABLED - run this on the branch of the PR, with everything committed and pushed');
   process.exit(1);

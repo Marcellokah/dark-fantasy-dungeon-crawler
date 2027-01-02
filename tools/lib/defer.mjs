@@ -1,5 +1,7 @@
 // Pure part of tools/defer.mjs: which bugs go to which issue, and what is still missing there.
 
+import { validateLog } from './automation.mjs';
+
 export const markerOf = (issue) => `<!-- deferred from #${issue} -->`;
 
 /** Target issue -> lines to write there. */
@@ -23,13 +25,20 @@ export function deferComment(issue, lines, comments) {
 
 /** Writes the deferred bugs of the logs to their issues. Every target is checked before the first comment. */
 export function deferAll(logs, { issue, comment }) {
+  const wrong = logs.flatMap((log) => validateLog(Object(log)).map((p) => `log of #${log?.issue}: ${p}`));
+  if (wrong.length) return { problems: wrong, posted: [] };
   const jobs = logs.flatMap((log) => [...deferredByIssue(log)].map(([to, lines]) => ({ from: log.issue, to, lines })));
   const problems = [];
+  const targets = new Map();
   for (const job of jobs) {
-    const target = issue(job.to);
-    if (!target) problems.push(`#${job.to} is not an issue (deferred from #${job.from})`);
-    else if (target.state !== 'OPEN') problems.push(`#${job.to} is closed (deferred from #${job.from})`);
-    else job.body = deferComment(job.from, job.lines, target.comments);
+    if (!targets.has(job.to)) targets.set(job.to, issue(job.to));
+    const target = targets.get(job.to);
+    if (!target) { problems.push(`#${job.to} is not an issue (deferred from #${job.from})`); continue; }
+    job.body = deferComment(job.from, job.lines, target.comments);
+    // A finished target that already has every line needs nothing.
+    if (job.body && target.state !== 'OPEN') problems.push(`#${job.to} is closed (deferred from #${job.from})`);
+    // What is planned counts as written for the next log.
+    else if (job.body) target.comments = [...target.comments, job.body];
   }
   if (problems.length) return { problems, posted: [] };
   const todo = jobs.filter((job) => job.body);

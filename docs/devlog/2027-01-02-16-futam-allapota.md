@@ -27,7 +27,9 @@ Amit a specifikáció nem mond ki, az mind **JAVASLAT**:
 - Az állóképesség töltődése mind a négy karakternél másodpercenként 40, mint eddig a paladiné.
 
 **Mit vett észre a QA, és hogyan javítottuk:**
-- Az átnézés folyamatban van.
+- Az átnézés nagyobb hibát nem talált. Négy apróság a következő feladatokra maradt.
+- A #79 kapja: vérmohás étel mellett a halálos ütésnél a HUD sávján nem látszik a sárga veszteség, és két játékosnál a halott társ az új szobában élőként indulna.
+- A #75 kapja: a normál szoba egy (két játékosnál kettő) tárgya még nincs a jutalmak között, és a két játékosnak járó növények számát egy teszt sem őrzi.
 
 **Próbarontások:** 30 szándékos hibából egy sem maradt észrevétlen. Az egyiknél (egy elesett játékos is véget vet a futamnak) a saját tesztem végtelen ciklusba került, ezért a tesztek bejárása korlátos lett, és utána ezt is elkapták.
 

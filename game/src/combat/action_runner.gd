@@ -56,6 +56,19 @@ func phase() -> Phase:
 	return Phase.RECOVERY
 
 
+## Seconds until the next phase of the running action.
+func phase_time_left() -> float:
+	if current == null:
+		return 0.0
+	var end: float = current.duration()
+	match phase():
+		Phase.WINDUP:
+			end = current.windup
+		Phase.ACTIVE:
+			end = current.windup + current.active
+	return maxf(0.0, end - elapsed)
+
+
 ## Starts the action if possible, otherwise remembers it when it is only slightly early.
 ## Returns true only if it started now.
 func request(action: CombatAction) -> bool:
@@ -85,15 +98,16 @@ func stagger(seconds: float) -> void:
 		_stamina.staggered = is_staggered()
 
 
-func advance(delta: float) -> void:
+## Returns the part of the step that was left after the last action or stagger ended.
+func advance(delta: float) -> float:
 	if paused:
-		return
+		return 0.0
 	var left: float = delta
 	while current != null or is_staggered():
 		if current == null:
 			left = _advance_stagger(left)
 			if is_staggered():
-				return
+				return 0.0
 			continue
 		var change_at: float = current.duration() if _next == null else current.opens_at(_next)
 		var wait: float = change_at - elapsed
@@ -101,7 +115,7 @@ func advance(delta: float) -> void:
 			_stamina.hold()
 		if wait > left + TIME_SLACK:
 			elapsed += left
-			return
+			return 0.0
 		elapsed = change_at
 		left = maxf(0.0, left - wait)
 		var next: CombatAction = _next
@@ -112,6 +126,7 @@ func advance(delta: float) -> void:
 			_finish()
 	if _stamina != null:
 		_stamina.advance(left)
+	return left
 
 
 ## Returns the time left after the stagger.

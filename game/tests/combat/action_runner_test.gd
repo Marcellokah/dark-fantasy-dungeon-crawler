@@ -350,3 +350,24 @@ func test_stamina_refills_during_a_stagger() -> void:
 	_runner.stagger(1.0)
 	_runner.advance(1.0)
 	_assert_stamina(66.0)
+
+
+func test_advance_returns_the_unused_time() -> void:
+	assert_float(_runner.advance(0.1)).is_equal_approx(0.1, 0.0001)
+	_runner.request(LIGHT)
+	assert_float(_runner.advance(0.5)).is_equal(0.0)
+	assert_float(_runner.advance(0.3)).is_equal_approx(0.05, 0.0001)
+	_runner.stagger(0.2)
+	assert_float(_runner.advance(0.1)).is_equal(0.0)
+	assert_float(_runner.advance(0.3)).is_equal_approx(0.2, 0.0001)
+
+
+func test_phase_time_left() -> void:
+	assert_float(_runner.phase_time_left()).is_equal(0.0)
+	_runner.request(LIGHT)
+	_run(0.1)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.2, 0.0001)
+	_run(0.25)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.05, 0.0001)
+	_run(0.1)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.3, 0.0001)

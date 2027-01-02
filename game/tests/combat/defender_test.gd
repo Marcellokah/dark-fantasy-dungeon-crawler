@@ -276,3 +276,18 @@ func test_the_shield_is_up_right_after_an_interruption() -> void:
 	_runner.request(LIGHT)
 	_runner.interrupt()
 	assert_bool(_stamina.is_shield_up()).is_true()
+
+
+func test_being_hurt_forgets_the_remembered_press() -> void:
+	_runner.request(LIGHT)
+	_run(0.6)
+	_runner.request(LIGHT)
+	_defender.receive(14.0, FRONT)
+	_run(0.45)
+	assert_bool(_runner.is_busy()).is_false()
+
+
+func test_just_above_sixty_degrees_is_not_the_front(
+		side: float, test_parameters: Array = [[60.1], [-60.1]]) -> void:
+	_stamina.shield_held = true
+	assert_int(_defender.receive(1.0, _from(side))).is_equal(Defender.Result.HURT)

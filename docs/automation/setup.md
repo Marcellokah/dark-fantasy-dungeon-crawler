@@ -30,7 +30,7 @@
 
 ## Egyszer, a GitHubon
 1. Repo létrehozása és a main feltöltése.
-2. A másik fejlesztő meghívása írási joggal. Az ő jóváhagyása csak így számít.
+2. A másik fejlesztő meghívása írási joggal. Az ő review-ja csak így számít.
 3. Védelem és címkék. Az első parancs csak megmutatja, mi fog történni:
    ```powershell
    node tools/setup-github.mjs
@@ -38,7 +38,6 @@
    ```powershell
    node tools/setup-github.mjs --apply
    ```
-4. A `.github/CODEOWNERS` miatt a GitHub magától kér áttekintést a legtöbb emberi jóváhagyást igénylő fájlhoz. Névváltozáskor itt kell átírni.
 
 Privát repónál az ágvédelemhez fizetős GitHub csomag kellhet. Nélküle minden ellenőrzés lefut, de a GitHub nem kényszeríti ki őket. Ilyenkor a `tools/automerge.mjs` nem kapcsol be semmit, és kézzel kell merge-elni.
 

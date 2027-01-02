@@ -11,6 +11,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Kreatív döntést (történet, hangulat, játékszabály, egyensúly) ne hozz meg csendben: kérdezz, vagy jelöld `JAVASLAT`-nak.
 - Minden PR-hez issue tartozik, kis feladatnál is. Munka előtt hozd létre, és a PR címe `(#issue)`-val végződjön. `#0` nincs.
 - A main ágra csak PR-rel kerül változás. Merge: `node tools/automerge.mjs <PR>`. A PR-t sosem te hagyod jóvá.
+- Minden PR-t a `qa` és a `reviewer` agent néz át, kézi jóváhagyás nem kell. Az eredményt a `tools/review.mjs` rögzíti, új commit után újra. Ember csak 3 sikertelen javítókör után dönt (`needs-human`).
 - Tesztet ne törölj, ne hagyj ki és ne gyengíts azért, hogy zöld legyen. Hibajavításhoz előbb a hibát megfogó teszt készül.
 - Csak azt mondd késznek, amit lefuttattál. Ha valami nem ellenőrizhető, írd le.
 - Egy jelenetfájlt (`.tscn`) egyszerre csak egy ág módosít. Kezdés előtt nézd meg a nyitott PR-eket.
@@ -34,7 +35,8 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 ## Parancsok
 - `node tools/test.mjs` teljes teszt. Szűkítve: `--suite res://tests/<fájl>`
 - `node tools/screenshot.mjs --scene res://scenes/<x>.tscn` kép a `.qa/` mappába
-- `node tools/risk.mjs` automatikus vagy emberi merge
+- `node tools/review.mjs <PR> --qa … --reviewer … --rounds … --report … --reviewed …` review rögzítése
+- `node tools/risk.mjs --tests-only` gyengült-e teszt
 - `node tools/check-docs.mjs --base main` dokumentáció
 - `node tools/doctor.mjs` hiányzó eszközök
 

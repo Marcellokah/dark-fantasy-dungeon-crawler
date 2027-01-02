@@ -19,12 +19,12 @@ test('a fresh folder is imported first', async (t) => {
   assert.deepEqual(calls, [['--headless', '--path', dir, '--import']]);
 });
 
-test('an unfinished import is repeated, a finished one is not', async (t) => {
+test('a killed import is repeated, a finished one is not', async (t) => {
   const { dir, calls, start, cache } = game(t);
   mkdirSync(cache);
+  writeFileSync(join(cache, 'global_script_class_cache.cfg'), ''); // Godot writes it long before the end.
   await ensureImported(start(0), dir);
   assert.equal(calls.length, 1);
-  writeFileSync(join(cache, 'global_script_class_cache.cfg'), '');
   await ensureImported(start(0), dir);
   assert.equal(calls.length, 1);
 });

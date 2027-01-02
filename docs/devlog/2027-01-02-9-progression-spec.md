@@ -4,6 +4,7 @@ Dátum: 2027-01-02
 **Mi készült el:** a [002-es specifikáció](../specs/002-progression.md) a progresszióról, a felszerelésről és a buffokról, valamint 11 feladat (#9–#19). Kód még nincs.
 
 **Miért így:**
+- A játékban minden szöveg angol, a dokumentáció magyar: [007-es döntés](../decisions/007-angol-jatekszoveg.md).
 - Halálkor a futam építése elvész, a tartós fejlődés viszont alig ad erőt. A győzelmet az ügyesség hozza.
 - A heavy a paladin kétkezes kalapácsa lett, hogy öt karakter helyett négyet kelljen elkészíteni.
 - Gyógyulni csak ritka növényből főzött itallal lehet, kezdő gyógyital nincs, mert különben túl könnyű lenne a játék.

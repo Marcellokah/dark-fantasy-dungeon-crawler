@@ -127,6 +127,29 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 - **JAVASLAT:** két játékosnál kétszer annyi növény, tárgy és parázs esik, hogy a gyógyítás mindkettőnek elég legyen.
 - **JAVASLAT:** az XP és a bossanyag mindkettőnek teljes értékben jár, mert ezek tartósak.
 
+### Angol nevek
+A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md)). A specifikáció magyarul írja le a szabályokat, a játékban ezek a nevek jelennek meg. A nevek mind **JAVASLAT**.
+
+| Karakter | Fegyverek (1–3.) | Skillek (1–4.) |
+|---|---|---|
+| Assassin | Twin Daggers, Hooked Chain, Curved Blade | Shadow Step, Venom Blade, Smoke Veil, Execute |
+| Paladin | Sword and Shield, Mace, Greathammer | Shield Charge, Hallowed Ground, Oath, Judgement |
+| Mage | Staff, Spellbook, Bladed Staff | Flame Burst, Frost Ring, Blink, Meteor |
+| Ranger | Longbow, Crossbow, Spear | Backstep Shot, Snare Trap, Hunter's Mark, Arrow Rain |
+
+| Magyarul | A játékban | Magyarul | A játékban |
+|---|---|---|---|
+| vérmoha | Bloodmoss | sisak | Helmet |
+| hamugyökér | Ashroot | mellvért | Chestplate |
+| csontvirág | Bonebloom | nadrág | Leggings |
+| ködfű | Mistgrass | cipő | Boots |
+| holdbogyó | Moonberry | fegyver | Weapon |
+| gyógyital | Healing Potion | rúna | Rune |
+| étel / ital | Food / Potion | közönséges | Common |
+| parázs | Embers | szokatlan | Uncommon |
+| bossanyag | Boss Essence | ritka | Rare |
+| pihenőszoba | Rest Room | legendás | Legendary |
+
 ## Elfogadási feltételek
 1. Ha a játékosnál 2 páncél, 1 rúna, 3 növény és 120 parázs van, és meghal, akkor a Hubban mindegyikből 0 van. Az addig szerzett XP és bossanyag változatlan.
 2. Ha egy 1. szintű karakter 450 XP-t szerez, akkor 3. szintű, 2 skillpontja van, és 0 XP-nél tart a következő szint felé.
@@ -149,6 +172,7 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 19. Ha 10 000 véletlen tárgy készül rögzített véletlenmaggal, akkor a ritkaságok aránya 60, 25, 12 és 3%, legfeljebb ±1,5 százalékpont eltéréssel.
 20. Ha 15 harci szoba növényei generálódnak egy játékosnak, akkor pontosan 6 vérmoha van, területenként 2 különböző szobában, és 18 más növény. Két játékosnál 12 és 36, a vérmoha ugyanúgy területenként 2 szobában.
 21. Ha új futam indul, akkor az övön 0 ital, az erszényben 0 növény van.
+22. Ha egy karakter, fegyver, skill, tárgy, növény vagy valuta neve megjelenik, akkor az „Angol nevek” táblázat angol neve látszik. Magyar szöveg egyik képernyőn sincs.
 
 ## Emberi próba
 - Nehéz döntés-e, hogy mit főzz, vagy mindig ugyanazt választod?
@@ -173,16 +197,16 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 | Issue | Feladat | Feltételek | Ettől függ | Jelenet |
 |---|---|---|---|---|
 | #9 | Értékek, módosítók és sebzésképlet | 11, 12 | nincs | – |
-| #10 | Karakterek adatai, XP, szint és skillpontok | 2, 3, 4, 5 | #9 | – |
+| #10 | Karakterek adatai, XP, szint és skillpontok | 2, 3, 4, 5, 22 | #9 | – |
 | #11 | Bossanyag, fegyverek feloldása és szintje | 6, 7 | #9 | – |
-| #12 | Tárgyak, ritkaság és véletlen generálás | 19 | #9 | – |
+| #12 | Tárgyak, ritkaság és véletlen generálás | 19, 22 | #9 | – |
 | #13 | Inventory-rács és felszerelés logikája | 8, 9, 10 | #12 | – |
-| #14 | Növények, főzés, ételek és italok | 14, 15, 16 | #9 | – |
+| #14 | Növények, főzés, ételek és italok | 14, 15, 16, 22 | #9 | – |
 | #15 | Tartós fejlődés mentése | 1 | #10, #11 | – |
 | #16 | Futam: jutalmak, vérmoha, parázs és halál | 1, 17, 18, 20, 21 | #13, #14, #15 | – |
-| #17 | Inventory-képernyő | 8, 13 | #13 | `inventory_screen.tscn` |
-| #18 | Pihenőszoba képernyője | 14, 15, 17 | #16 | `rest_screen.tscn` |
-| #19 | Hub képernyője: karakter, fegyver és skillek | 4, 6 | #15 | `hub_screen.tscn` |
+| #17 | Inventory-képernyő | 8, 13, 22 | #13 | `inventory_screen.tscn` |
+| #18 | Pihenőszoba képernyője | 14, 15, 17, 22 | #16 | `rest_screen.tscn` |
+| #19 | Hub képernyője: karakter, fegyver és skillek | 4, 6, 22 | #15 | `hub_screen.tscn` |
 
 Sorrend, egy soron belül párhuzamosan:
 1. #9

@@ -21,6 +21,8 @@ Dátum: 2027-01-02
 - A csapások sebzése, hatótávja és íve a #37-tel kerül be.
 - Legalább egy támadásnak 0-nál nagyobb súly kell, különben az ellenfél hibára fut.
 - Ha egyszer észrevette a játékost, nem felejti el.
+- A #37 pótolja, a működés most jó: teszt a 60 fokos elindulási határra, és arra, hogy a megakadás a kibillentés számlálóját is megállítja.
+- #42: a halott csontváz időzítője tántorgásban maradhat, ezért a mozdulat előbb az `is_dead()` értékét nézze. Ha egy művelet lépés közben ér véget, a sebesség a teljes lépésre szól (30 FPS-nél legfeljebb 8 cm).
 
 ## Patch notes
 - Internal: The Skeleton Swordsman can notice, approach and choose its attacks; it does not appear in the game yet.

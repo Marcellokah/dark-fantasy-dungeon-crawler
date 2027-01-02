@@ -45,6 +45,36 @@
       "found_by": "reviewer",
       "cause": "logic",
       "what": "0 súlyú támadásoknál a választás null lehetett"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 60 fokos elindulási határt nem méri teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nincs teszt arra, hogy a megakadás a kibillentés számlálóját is megállítja"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a halott csontváz időzítője tántorgásban maradhat"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "lépés közben véget érő művelet után a sebesség a teljes lépésre szól"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "jelzés közbeni halál vagy megállítás után a lépés még végigfut"
     }
   ],
   "ci_only_failures": [],

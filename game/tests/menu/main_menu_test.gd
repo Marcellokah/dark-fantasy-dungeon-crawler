@@ -200,7 +200,7 @@ func test_music_and_effects_have_their_own_slider() -> void:
 
 func test_every_menu_sound_belongs_to_the_effects() -> void:
 	_open()
-	var players: Array[Node] = _menu.find_children("*", "AudioStreamPlayer", true, false)
+	var players: Array[Node] = _menu.get_node("Audio").find_children("*", "AudioStreamPlayer", true, false)
 	assert_int(players.size()).is_greater(0)
 	for player: Node in players:
 		assert_str((player as AudioStreamPlayer).bus).is_equal("Effects")

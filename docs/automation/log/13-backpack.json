@@ -3,7 +3,36 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: rune_slots = 0 esetén worn(best_slot(rune)) a NO_SLOT (-1) miatt az utolsó viselt tárgyat adja",
+      "deferred_to": 17
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "minor: move() a tárgy saját, változatlan mezőjére is changed jelzést küld",
+      "deferred_to": 17
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "minor: pick_up(null) hibát dob, a többi művelet szabályosan elutasít",
+      "deferred_to": 17
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "minor: a stat_sheet.gd add() megjegyzése helyenként egy forrást ír elő, az Inventory egyetlen equipment forrást használ",
+      "deferred_to": 17
+    }
+  ],
   "trial_breaks": {
     "total": 24,
     "missed": 2

@@ -1,0 +1,58 @@
+{
+  "issue": 103,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 2,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "environment",
+      "what": "a globSync miatt a doctor Node 20 alatt nem indult el"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a keresés közben törölt verzió kivételt dobott az indító hookban"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "tipográfiai aposztrófos útvonalnál hibás volt a parancs"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "az idézőjeles PATH-bejegyzést nem ismerte fel"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a hiányzó LOCALAPPDATA kezelését nem védte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "a futó példány és a legújabb verzió sorrendje nem volt leírva"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a legújabb verzió választását a teszt nem védte, mert az névsorban is az első volt"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [
+    "a kiírt telepítő parancs nem futott, mert nincs claude parancs a gépen"
+  ],
+  "rules_broken": [],
+  "skills_used": []
+}

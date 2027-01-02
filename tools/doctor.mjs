@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { findGodot, git, GODOT_VERSION } from './lib/common.mjs';
-import { PLUGIN_FIX, pluginInstalled } from './lib/plugin.mjs';
+import { pluginFix, pluginInstalled } from './lib/plugin.mjs';
 
 const run = (cmd, args) => { const r = spawnSync(cmd, args, { encoding: 'utf8' }); return r.status === 0 ? (r.stdout || r.stderr).trim().split('\n')[0] : null; };
 const gh = run('gh', ['--version']) ? 'gh' : ['C:/Program Files/GitHub CLI/gh.exe'].find((p) => existsSync(p));
@@ -16,7 +16,7 @@ const checks = [
   ['GitHub CLI', !!gh, 'winget install GitHub.cli'],
   ['GitHub login', !!gh && spawnSync(gh, ['auth', 'status']).status === 0, 'gh auth login'],
   ['origin remote', !!git(['remote', 'get-url', 'origin'], { allowFail: true }), 'docs/automation/setup.md'],
-  ['Godot skills (plugin)', pluginInstalled(), PLUGIN_FIX],
+  ['Godot skills (plugin)', pluginInstalled(), pluginFix()],
 ];
 for (const [name, ok, fix] of checks) console.log(`${ok ? 'OK  ' : 'MISS'} ${name}${ok ? '' : `  ->  ${fix}`}`);
 process.exit(checks.every((c) => c[1]) ? 0 : 1);

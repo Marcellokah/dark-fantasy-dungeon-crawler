@@ -2,8 +2,33 @@
   "issue": 107,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "docs",
+      "what": "a naplók leírása és mintája nem ismerte a trial_breaks mezőt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a hibaüzenet nem mondta meg az indoklás legkisebb hosszát"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a statisztika kiírását, a tört missed értéket és a hibás naplót nem védte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "az elemzés a későbbre hagyott hibák számából hetet kihagyott"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

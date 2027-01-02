@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="HubLook" format=3]
+
+[ext_resource type="Script" path="res://src/hub/hub_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+wood = PackedColorArray(0.3529, 0.2745, 0.1961, 1, 0.2667, 0.2078, 0.1216, 1, 0.1725, 0.1333, 0.0863, 1)
+straw = PackedColorArray(0.5412, 0.4667, 0.2824, 1, 0.4235, 0.3569, 0.2118, 1, 0.2902, 0.2431, 0.1490, 1)
+iron = PackedColorArray(0.5451, 0.5529, 0.5490, 1, 0.4000, 0.4078, 0.4039, 1, 0.2627, 0.2667, 0.2627, 1)
+depth_color = Color(0.4980, 0.5882, 0.6588, 1)
+depth_energy = 5.0
+title = "Cathedral"
+wall = PackedColorArray(0.4039, 0.3843, 0.3529, 1, 0.3098, 0.2941, 0.2667, 1, 0.2196, 0.2078, 0.1843, 1, 0.1412, 0.1333, 0.1255, 1)
+floor_tones = PackedColorArray(0.3412, 0.3216, 0.2902, 1, 0.2667, 0.2510, 0.2235, 1, 0.1922, 0.1804, 0.1608, 1, 0.1294, 0.1216, 0.1098, 1)
+trim = PackedColorArray(0.5608, 0.5255, 0.4549, 1, 0.4157, 0.3882, 0.3333, 1, 0.2784, 0.2588, 0.2196, 1, 0.1255, 0.1176, 0.1020, 1)
+dirt = PackedColorArray(0.1804, 0.1569, 0.1333, 1, 0.1412, 0.1216, 0.1059, 1, 0.1020, 0.0902, 0.0784, 1)
+mortar = Color(0.0627, 0.0549, 0.0510, 1)
+carving = PackedStringArray("...##...", "...##...", ".######.", ".######.", "...##...", "...##...", "...##...", "..####..")
+wetness = 0.15
+texture_seed = 73
+tombs = false
+growth = PackedColorArray(0.1686, 0.1569, 0.1451, 1, 0.1294, 0.1176, 0.1098, 1, 0.0902, 0.0824, 0.0784, 1)
+growth_cover = 0.2
+strands = PackedColorArray(0.3647, 0.3451, 0.3059, 1)
+leaves = PackedColorArray(0.3647, 0.3451, 0.3059, 1)
+hanging_rate = 0.0
+torch_color = Color(1.0000, 0.7686, 0.5490, 1)
+torch_spacing = 0
+candle_groups = 0
+ambient_color = Color(0.4863, 0.4902, 0.4941, 1)
+ambient_energy = 0.55
+fog_color = Color(0.0431, 0.0392, 0.0392, 1)
+fog_density = 0.018
+haze_density = 0.012
+mist_color = Color(0.4902, 0.5294, 0.5647, 1)
+mist_density = 0.5
+mist_height = 0.35
+shaft_energy = 0.0

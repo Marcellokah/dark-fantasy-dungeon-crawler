@@ -256,3 +256,36 @@ func test_fight_or_hit_shows_the_hud_under_an_open_menu() -> void:
 	_assert_shown(1.0, 1.0, 1.0)
 	_run(10.0)
 	_assert_shown(1.0, 1.0, 1.0)
+
+
+func test_an_event_under_an_open_menu_restarts_the_time_of_a_visible_hud() -> void:
+	_hud.notify()
+	_run(3.9)
+	_hud.menu_open = true
+	_run(1.0)
+	_hud.notify()
+	_run(0.5)
+	_hud.menu_open = false
+	_run(1.0)
+	_assert_shown(1.0, 1.0, 1.0)
+
+
+func test_stamina_under_an_open_menu_restarts_only_its_own_visible_bar() -> void:
+	_hud.notify()
+	_run(3.9)
+	_hud.menu_open = true
+	_stamina.spend(1.0)
+	_run(0.5)
+	_hud.menu_open = false
+	_run(1.0)
+	_assert_shown(0.0, 1.0, 0.0)
+
+
+func test_low_health_shows_its_bar_under_an_open_menu() -> void:
+	_health.hit(83.0)
+	_run(5.0)
+	_assert_shown(0.0, 0.0, 0.0)
+	_hud.menu_open = true
+	_sheet.add(&"armour", [StatModifier.flat(MAX_HEALTH, 20.0)])
+	_run(0.1)
+	_assert_shown(1.0, 0.0, 0.0)

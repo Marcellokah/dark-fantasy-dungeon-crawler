@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/menu/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/menu/menu_world.tscn" id="2"]
+[ext_resource type="Script" path="res://src/menu/menu_audio.gd" id="3"]
+[ext_resource type="Script" path="res://src/menu/menu_screen.gd" id="4"]
+
+[sub_resource type="Gradient" id="shade"]
+colors = PackedColorArray(0.01, 0.01, 0.03, 0.72, 0.01, 0.01, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade")
+
+[node name="MainMenu" type="Node"]
+script = ExtResource("1")
+
+[node name="World" parent="." instance=ExtResource("2")]
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Screen" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Shade" type="TextureRect" parent="Interface/Screen"]
+layout_mode = 1
+anchors_preset = 9
+anchor_right = 0.42
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="Interface/Screen"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Interface/Screen/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Interface/Screen/Margin/Column"]
+layout_mode = 2
+text = "Dungeon Crawler"
+
+[node name="Space" type="Control" parent="Interface/Screen/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="List" type="VBoxContainer" parent="Interface/Screen/Margin/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Confirm" type="VBoxContainer" parent="Interface/Screen/Margin/Column"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Question" type="Label" parent="Interface/Screen/Margin/Column/Confirm"]
+layout_mode = 2
+text = "Új játékot kezdesz?
+A régi mentésed elveszik."
+
+[node name="Cancel" type="Button" parent="Interface/Screen/Margin/Column/Confirm"]
+layout_mode = 2
+text = "Mégse"
+alignment = 0
+
+[node name="Overwrite" type="Button" parent="Interface/Screen/Margin/Column/Confirm"]
+layout_mode = 2
+text = "Új játék"
+alignment = 0
+
+[node name="Options" type="VBoxContainer" parent="Interface/Screen/Margin/Column"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VolumeLabel" type="Label" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+
+[node name="Volume" type="HSlider" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+step = 5.0
+
+[node name="Fullscreen" type="Button" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+alignment = 0
+
+[node name="Back" type="Button" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+text = "Vissza"
+alignment = 0
+
+[node name="Message" type="Label" parent="Interface/Screen/Margin/Column"]
+layout_mode = 2
+
+[node name="Fade" type="ColorRect" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

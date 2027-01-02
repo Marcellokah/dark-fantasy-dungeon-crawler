@@ -2,6 +2,7 @@
 game/reports/
 .qa/
 build/
+!.claude/skills/build/
 *.tmp
 .claude/settings.local.json
 CLAUDE.local.md

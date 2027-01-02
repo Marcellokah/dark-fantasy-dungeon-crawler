@@ -1,0 +1,108 @@
+{
+  "issue": 0,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a katedrális kicsi volt és beleolvadt a hegyekbe, az ablakai lakóházra hasonlítottak"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "kontrollerrel nem lehetett választani és visszalépni"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "uid:// alakú első pályával nem indult a New Game"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a Vissza dupla kattintása kilépett a játékból"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "hibás pályánál a kép fekete maradt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "betelt lemeznél csonka mentés írhatta felül a jót"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a kontroller ravasza nem ugrotta át a repülést"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "egyszerre két menüpont is kiemelt lehetett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a kattintásos teszt sosem bukhatott el, mert a tesztablak 64x64 képpontos"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a beállítások azonnali alkalmazását nem védte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a hangerő állítása visszaállította az ablak méretét"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a Vissza hármas kattintása még kilépett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "eltűnt mentésnél a Continue üzenet nélkül nem csinált semmit"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "1280x720-ban a hangerősáv üres része nem látszott"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "FPS-mérés: 30 s, és egyedül kell futnia"
+  ],
+  "repeated_manual_steps": [
+    "saját script kellett a repülés képeihez és az FPS méréséhez"
+  ],
+  "human_corrections": [
+    "a PR csak a felhasználó próbája után nyílhat meg"
+  ],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:godot-ui",
+    "godot-prompter:3d-essentials",
+    "godot-prompter:save-load"
+  ]
+}

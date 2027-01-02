@@ -1,0 +1,449 @@
+extends GdUnitTestSuite
+## Drives the real menu scene with real input events.
+
+const LEVEL: String = "res://scenes/main.tscn"
+const SAVE: String = "user://test_main_menu.json"
+const SETTINGS: String = "user://test_main_menu.cfg"
+const ITEM: Dictionary = MenuModel.Item
+
+var _menu: MainMenu
+var _opened: Array[String] = []
+var _quits: int = 0
+var _window_changes: int = 0
+var _old_size: Vector2i
+
+
+func before_test() -> void:
+	_opened.clear()
+	_quits = 0
+	_window_changes = 0
+	# Clicks only reach the buttons in a window of real size.
+	_old_size = get_tree().root.size
+	get_tree().root.size = Vector2i(1280, 720)
+	_clean()
+
+
+func after_test() -> void:
+	get_tree().root.size = _old_size
+	_clean()
+	AudioServer.set_bus_mute(0, false)
+	AudioServer.set_bus_volume_db(0, 0.0)
+
+
+func test_without_save_four_items_are_visible() -> void:
+	_open()
+	assert_array(_visible_names()).is_equal(["New Game", "Join Friend  (hamarosan)", "Settings", "Quit"])
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.NEW_GAME)
+
+
+func test_with_save_continue_is_selected() -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	assert_int(_visible_names().size()).is_equal(5)
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.CONTINUE)
+
+
+func test_corrupt_save_disables_continue_and_stays_untouched() -> void:
+	_write("broken {")
+	_open()
+	assert_bool(_menu.screen.button(ITEM.CONTINUE).disabled).is_true()
+	assert_str(_visible_names()[0]).contains("sérült mentés")
+	await _click(_menu.screen.button(ITEM.CONTINUE))
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+	assert_str(FileAccess.get_file_as_string(SAVE)).is_equal("broken {")
+
+
+@warning_ignore("unused_parameter")
+func test_down_key_or_gamepad_visits_every_choice(gamepad: bool, test_parameters: Array = [[false], [true]]) -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	var visited: Array[int] = []
+	for i: int in 4:
+		if gamepad:
+			_pad(JOY_BUTTON_DPAD_DOWN)
+		else:
+			_key(KEY_DOWN)
+		visited.append(_menu.screen.selected_item())
+	assert_array(visited).is_equal([ITEM.NEW_GAME, ITEM.SETTINGS, ITEM.QUIT, ITEM.CONTINUE])
+
+
+func test_clicking_join_friend_does_nothing() -> void:
+	_open()
+	_key(KEY_DOWN)
+	await _click(_menu.screen.button(ITEM.JOIN_FRIEND))
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.SETTINGS)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+
+
+func test_new_game_without_save_creates_one_and_flies_five_seconds() -> void:
+	_open()
+	_key(KEY_ENTER)
+	assert_str(SaveGame.new(SAVE).level()).is_equal(LEVEL)
+	assert_float(_fly()).is_equal_approx(5.0, 0.1)
+	_step(0.6)
+	assert_array(_opened).is_equal([LEVEL])
+
+
+func test_cancelled_overwrite_keeps_the_save() -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	var before: PackedByteArray = FileAccess.get_file_as_bytes(SAVE)
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_bool(_menu.screen.is_confirming()).is_true()
+	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Mégse")
+	_key(KEY_ENTER)
+	assert_bool(_menu.screen.is_confirming()).is_false()
+	assert_array(FileAccess.get_file_as_bytes(SAVE)).is_equal(before)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+
+
+func test_escape_cancels_the_question() -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_key(KEY_ESCAPE)
+	assert_bool(_menu.screen.is_confirming()).is_false()
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.NEW_GAME)
+
+
+func test_confirmed_overwrite_replaces_the_save() -> void:
+	_write('{"version": 1, "level": "%s", "old": true}' % LEVEL)
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.FLYING)
+	assert_str(FileAccess.get_file_as_string(SAVE)).not_contains("old")
+	assert_int(SaveGame.new(SAVE).status()).is_equal(SaveGame.Status.VALID)
+
+
+func test_continue_opens_the_saved_level_after_two_seconds() -> void:
+	var saved_level: String = "res://scenes/menu/menu_world.tscn"
+	SaveGame.new(SAVE).create(saved_level)
+	_open()
+	_key(KEY_ENTER)
+	assert_float(_fly()).is_equal_approx(2.0, 0.1)
+	_step(0.6)
+	assert_array(_opened).is_equal([saved_level])
+
+
+@warning_ignore("unused_parameter")
+func test_any_button_skips_the_flight_and_opens_the_level_once(event: InputEvent, test_parameters: Array = [
+	[_make_key(KEY_X)], [_make_click(Vector2.ZERO)], [_make_pad(JOY_BUTTON_Y)],
+]) -> void:
+	_open()
+	_key(KEY_ENTER)
+	_step(1.0)
+	_send(event)
+	_step(0.05)
+	assert_float(_menu.launch.darkness()).is_greater(0.0)
+	_step(1.0)
+	_step(1.0)
+	assert_array(_opened).is_equal([LEVEL])
+
+
+func test_ten_fast_presses_start_once() -> void:
+	_open()
+	for i: int in 10:
+		_key(KEY_ENTER)
+	for i: int in 10:
+		_step(1.0)
+	assert_array(_opened).is_equal([LEVEL])
+
+
+func test_party_shows_players_and_empty_seats() -> void:
+	_open()
+	assert_int(_menu.party.character_count()).is_equal(1)
+	assert_int(_menu.party.empty_seat_count()).is_equal(1)
+	_menu.party.set_players(["local", "friend"])
+	assert_int(_menu.party.character_count()).is_equal(2)
+	assert_int(_menu.party.empty_seat_count()).is_equal(0)
+
+
+func test_volume_steps_are_kept_after_a_restart() -> void:
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	for i: int in 3:
+		_key(KEY_LEFT)
+	assert_int(_menu.settings.volume).is_equal(65)
+	assert_int(GameSettings.new(SETTINGS).volume).is_equal(65)
+
+
+func test_fullscreen_switch_is_kept_after_a_restart() -> void:
+	_open()
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_bool(GameSettings.new(SETTINGS).fullscreen).is_false()
+	_key(KEY_ENTER)
+	assert_bool(GameSettings.new(SETTINGS).fullscreen).is_true()
+
+
+func test_quit() -> void:
+	_open()
+	_key(KEY_UP)
+	_key(KEY_ENTER)
+	assert_int(_quits).is_equal(1)
+
+
+func test_failed_save_does_not_launch() -> void:
+	_open("user://missing_folder/save.json")
+	_key(KEY_ENTER)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.NEW_GAME)
+
+
+@warning_ignore("unused_parameter")
+func test_every_page_fits_and_leaves_the_characters_free(size: Vector2i, test_parameters: Array = [
+	[Vector2i(1280, 720)], [Vector2i(1920, 1080)], [Vector2i(2560, 1080)],
+]) -> void:
+	_write("broken {")
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	viewport.size = size
+	add_child(viewport)
+	_open(SAVE, viewport)
+	_menu.party.set_players(["local", "friend"])
+	var camera: Camera3D = viewport.get_camera_3d()
+	var left: float = INF
+	for seat: Node in _menu.party.get_children():
+		for part: Node in seat.find_children("*", "MeshInstance3D", true, false):
+			var box: AABB = (part as MeshInstance3D).global_transform * (part as MeshInstance3D).get_aabb()
+			for corner: int in 8:
+				left = minf(left, camera.unproject_position(box.get_endpoint(corner)).x)
+	for page: String in ["List", "Confirm", "Options"]:
+		for other: String in ["List", "Confirm", "Options"]:
+			(_menu.screen.get_node("Margin/Column/" + other) as Control).visible = other == page
+		await get_tree().process_frame
+		await get_tree().process_frame
+		for control: Node in _menu.screen.get_node("Margin/Column").find_children("*", "Control", true, false):
+			if not (control as Control).is_visible_in_tree() or control is Container:
+				continue
+			var area: Rect2 = (control as Control).get_global_rect()
+			assert_bool(Rect2(Vector2.ZERO, size).encloses(area)).override_failure_message("%s leaves the screen: %s" % [control.name, area]).is_true()
+			if control is Button:
+				var wide: float = (control as Button).get_combined_minimum_size().x
+				assert_float(area.position.x + wide).override_failure_message("%s covers a character" % control.name).is_less(left)
+
+
+func test_click_chooses_an_item() -> void:
+	_open()
+	await _click(_menu.screen.button(ITEM.SETTINGS))
+	assert_bool((_menu.screen.get_node("Margin/Column/Options") as Control).visible).is_true()
+
+
+func test_double_click_on_back_does_not_reach_quit() -> void:
+	_open()
+	await _click(_menu.screen.button(ITEM.SETTINGS))
+	var back: Button = _menu.screen.get_node("Margin/Column/Options/Back")
+	await get_tree().process_frame
+	var at: Vector2 = back.get_global_rect().get_center()
+	_send(_make_click(at))
+	await get_tree().process_frame
+	var second: InputEventMouseButton = _make_click(_menu.screen.button(ITEM.QUIT).get_global_rect().get_center())
+	second.double_click = true
+	_send(second)
+	assert_int(_quits).is_equal(0)
+	assert_bool((_menu.screen.get_node("Margin/Column/List") as Control).visible).is_true()
+
+
+func test_third_fast_click_on_back_does_not_reach_quit() -> void:
+	_open()
+	await _click(_menu.screen.button(ITEM.SETTINGS))
+	await _click(_menu.screen.get_node("Margin/Column/Options/Back"))
+	await get_tree().process_frame
+	var quit: Button = _menu.screen.button(ITEM.QUIT)
+	for double: bool in [true, false]:
+		var event: InputEventMouseButton = _make_click(quit.get_global_rect().get_center())
+		event.double_click = double
+		_send(event)
+	assert_int(_quits).is_equal(0)
+	# A calm click later still works.
+	await get_tree().create_timer(0.7).timeout
+	await _click(quit)
+	assert_int(_quits).is_equal(1)
+
+
+func test_gamepad_a_chooses_and_b_goes_back() -> void:
+	_open()
+	_pad(JOY_BUTTON_DPAD_DOWN)
+	_pad(JOY_BUTTON_A)
+	var options: Control = _menu.screen.get_node("Margin/Column/Options")
+	assert_bool(options.visible).is_true()
+	_pad(JOY_BUTTON_B)
+	assert_bool(options.visible).is_false()
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.SETTINGS)
+
+
+@warning_ignore("unused_parameter")
+func test_only_triggers_count_as_buttons_during_the_flight(axis: JoyAxis, value: float, skips: bool, test_parameters: Array = [
+	[JOY_AXIS_TRIGGER_RIGHT, 1.0, true], [JOY_AXIS_TRIGGER_LEFT, 1.0, true], [JOY_AXIS_TRIGGER_LEFT, 0.1, false], [JOY_AXIS_LEFT_X, 1.0, false],
+]) -> void:
+	_open()
+	_key(KEY_ENTER)
+	_step(0.1)
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	get_viewport().push_input(event)
+	assert_bool(_menu.launch.state == LaunchSequence.State.FADING).is_equal(skips)
+
+
+func test_first_level_may_be_a_uid() -> void:
+	var id: int = ResourceUID.create_id()
+	ResourceUID.add_id(id, LEVEL)
+	_open()
+	_menu.first_level = ResourceUID.id_to_text(id)
+	_key(KEY_ENTER)
+	_step(5.1)
+	_step(1.0)
+	ResourceUID.remove_id(id)
+	assert_array(_opened).is_equal([LEVEL])
+	assert_str(SaveGame.new(SAVE).level()).is_equal(LEVEL)
+
+
+func test_menu_comes_back_when_the_level_cannot_open() -> void:
+	_open()
+	_menu.open_level = func(_level: String) -> bool: return false
+	_key(KEY_ENTER)
+	_step(5.1)
+	_step(1.0)
+	_step(0.0)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+	assert_float((_menu.get_node("Interface/Fade") as ColorRect).color.a).is_equal(0.0)
+	assert_str(_message()).is_not_empty()
+	# The save exists now, so Continue is offered and works again.
+	assert_int(_menu.screen.selected_item()).is_equal(ITEM.CONTINUE)
+	_key(KEY_ENTER)
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.FLYING)
+
+
+func test_continue_explains_a_save_that_disappeared() -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	DirAccess.remove_absolute(SAVE)
+	_key(KEY_ENTER)
+	assert_str(_message()).is_not_empty()
+	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
+
+
+func test_only_the_selected_item_is_highlighted() -> void:
+	_open()
+	var hovered: Button = _menu.screen.button(ITEM.NEW_GAME)
+	_key(KEY_DOWN)
+	var selected: Button = _menu.screen.button(ITEM.SETTINGS)
+	for color: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+		assert_that(selected.get_theme_color(color)).is_equal(MenuScreen.SELECTED)
+	assert_that(hovered.get_theme_color(&"font_color")).is_equal(MenuScreen.TEXT)
+	assert_that(hovered.get_theme_color(&"font_hover_color")).is_equal(MenuScreen.TEXT)
+
+
+func test_volume_works_at_once_and_leaves_the_window_alone() -> void:
+	_open()
+	assert_float(db_to_linear(AudioServer.get_bus_volume_db(0))).is_equal_approx(0.8, 0.001)
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	_key(KEY_LEFT)
+	assert_float(db_to_linear(AudioServer.get_bus_volume_db(0))).is_equal_approx(0.75, 0.001)
+	assert_int(_window_changes).is_equal(0)
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_int(_window_changes).is_equal(1)
+
+
+func _message() -> String:
+	return (_menu.screen.get_node("Margin/Column/Message") as Label).text
+
+
+func _open(save_path: String = SAVE, parent: Node = self) -> void:
+	_menu = auto_free((load("res://scenes/menu/main_menu.tscn") as PackedScene).instantiate())
+	_menu.save_path = save_path
+	_menu.settings_path = SETTINGS
+	_menu.open_level = func(level: String) -> void: _opened.append(level)
+	_menu.quit_game = func() -> void: _quits += 1
+	if &"apply_window" in _menu:
+		_menu.set(&"apply_window", func() -> void: _window_changes += 1)
+	parent.add_child(_menu)
+	# Time only moves when a test says so.
+	_menu.set_process(false)
+
+
+func _step(seconds: float) -> void:
+	_menu._process(seconds)
+
+
+func _fly() -> float:
+	var flown: float = 0.0
+	while _menu.launch.state == LaunchSequence.State.FLYING and flown < 20.0:
+		_step(1.0 / 60.0)
+		flown += 1.0 / 60.0
+	return flown
+
+
+func _visible_names() -> Array[String]:
+	var names: Array[String] = []
+	for button: Node in _menu.screen.get_node("Margin/Column/List").get_children():
+		if (button as Button).is_visible_in_tree():
+			names.append((button as Button).text)
+	return names
+
+
+func _send(event: InputEvent) -> void:
+	get_viewport().push_input(event)
+	var release: InputEvent = event.duplicate()
+	release.set(&"pressed", false)
+	get_viewport().push_input(release)
+
+
+func _key(code: Key) -> void:
+	_send(_make_key(code))
+
+
+func _pad(index: JoyButton) -> void:
+	_send(_make_pad(index))
+
+
+func _click(button: Button) -> void:
+	await get_tree().process_frame
+	_send(_make_click(button.get_global_rect().get_center()))
+
+
+func _make_key(code: Key) -> InputEventKey:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	return event
+
+
+func _make_pad(index: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = index
+	event.pressed = true
+	return event
+
+
+func _make_click(at: Vector2) -> InputEventMouseButton:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.position = at
+	event.global_position = at
+	event.pressed = true
+	return event
+
+
+func _write(content: String) -> void:
+	var file: FileAccess = FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(content)
+	file.close()
+
+
+func _clean() -> void:
+	for path: String in [SAVE, SAVE + ".tmp", SETTINGS]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)

@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, kockás 3D világ pixelart textúrákkal (Hytale-szerű), dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
+Souls-szerű, kockás 3D világ festett, koszos pixelart textúrákkal, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
 Ketten fejlesztik. Az ötlet és a játékélmény megítélése az övék, a megvalósítás Claude-é.
 
 ## Munkamenet

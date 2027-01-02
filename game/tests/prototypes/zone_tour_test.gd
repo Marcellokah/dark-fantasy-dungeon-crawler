@@ -13,7 +13,7 @@ func test_stepping_visits_ten_zones_and_returns() -> void:
 	assert_int(seen.size()).is_equal(10)
 	assert_str(tour.zone_title()).is_equal(first)
 	_press(tour, KEY_0)
-	assert_str(tour.zone_title()).is_equal("Fehér csarnok")
+	assert_str(tour.zone_title()).is_equal("Fekete nap")
 	_press(tour, KEY_4)
 	assert_str(tour.zone_title()).is_equal("Gótikus kripta")
 	assert_int(tour.find_children("*", "WorldEnvironment", true, false).size()).is_equal(1)

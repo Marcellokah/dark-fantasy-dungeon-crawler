@@ -4,7 +4,7 @@ extends Node3D
 
 const ZONES: Array[String] = [
 	"overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library",
-	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "white_hall",
+	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "black_sun",
 ]
 
 @export var walk_speed: float = 4.0

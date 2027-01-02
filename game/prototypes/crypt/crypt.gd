@@ -5,7 +5,7 @@ extends Node3D
 const KEYS: Dictionary[StringName, Key] = {
 	&"crypt_forward": KEY_W, &"crypt_back": KEY_S, &"crypt_left": KEY_A, &"crypt_right": KEY_D,
 	&"crypt_sprint": KEY_SHIFT, &"crypt_roll": KEY_SPACE, &"crypt_lock": KEY_Q, &"crypt_drink": KEY_E,
-	&"crypt_restart": KEY_R, &"crypt_release_mouse": KEY_ESCAPE, &"crypt_light": KEY_NONE, &"crypt_heavy": KEY_NONE,
+	&"crypt_restart": KEY_R, &"crypt_next_look": KEY_T, &"crypt_release_mouse": KEY_ESCAPE, &"crypt_light": KEY_NONE, &"crypt_heavy": KEY_NONE,
 	&"crypt_look_left": KEY_NONE, &"crypt_look_right": KEY_NONE, &"crypt_look_up": KEY_NONE, &"crypt_look_down": KEY_NONE,
 }
 const PAD_BUTTONS: Dictionary[StringName, JoyButton] = {
@@ -33,7 +33,7 @@ var _spark_mesh: BoxMesh = BoxMesh.new()
 func _ready() -> void:
 	_register_input()
 	_prepare_sparks()
-	add_child(CryptLevel.new())
+	CryptStage.build(self)
 	add_child(_hud)
 	add_child(_audio)
 	player.position = Vector3(0, 0.05, 14.5)
@@ -68,6 +68,9 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"crypt_restart"):
+		get_tree().reload_current_scene()
+	elif event.is_action_pressed(&"crypt_next_look"):
+		CryptLook.cycle()
 		get_tree().reload_current_scene()
 	elif event.is_action_pressed(&"crypt_release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

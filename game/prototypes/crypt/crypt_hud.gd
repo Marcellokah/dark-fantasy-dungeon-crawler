@@ -52,7 +52,7 @@ func _ready() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_hint.offset_top = -40
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.text = "WASD mozgás · Shift futás · Space gurulás · bal egér ütés · jobb egér nehéz ütés · Q célzás · E gyógyital · R újra · Esc egér"
+	_hint.text = "WASD mozgás · Shift futás · Space gurulás · bal egér ütés · jobb egér nehéz ütés · Q célzás · E gyógyital · T látvány · R újra · Esc egér"
 	add_child(_hint)
 	_lock_mark = ColorRect.new()
 	_lock_mark.color = Color("f0e6d0")

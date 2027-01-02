@@ -61,6 +61,10 @@ func build(roughness: float = 0.9, metallic: float = 0.0, glow: float = 0.0, mos
 	material.set_shader_parameter(&"glow", glow)
 	material.set_shader_parameter(&"moss", moss)
 	material.set_shader_parameter(&"grain", 1.0 if _density < CHARACTER_DENSITY else 0.4)
+	if CryptLook.painted():
+		material.set_shader_parameter(&"painted", 1.0)
+		var tint: Color = CryptLook.color(&"tint")
+		material.set_shader_parameter(&"tint", Vector3(tint.r, tint.g, tint.b))
 	mesh.surface_set_material(0, material)
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh

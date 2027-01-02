@@ -1,0 +1,57 @@
+{
+  "issue": 61,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a ködmentes kapu a tűztől nézve fekete kockaként lebegett a lovag mellett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a távoli kő festésének új sorrendje eltolta a fa, a fű és a felszerelés mintáját"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a hegyek színforrását és a viadukt felületét egy teszt sem nézte"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "performance",
+      "what": "a két nagyobb kőkép kb. 110 ms-mal lassítja a menü megnyitását, a #62 és a #63 kezeli"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a mintákat őrző teszt a hangolható adatfájlra épül, ártatlan hangolástól is elbukna, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlog QA-sora helykitöltő volt"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "a teszt első változata minden csúcspontra külön ellenőrzést futtatott, 45 ezer hibasort írt, és túllépte a 200 másodpercet",
+    "két teljes QA-kör és egy javító agent, együtt kb. 15 perc"
+  ],
+  "repeated_manual_steps": [
+    "a repülés képeit, a zónák ujjlenyomatát és a kép színét megint külön szkripttel kellett mérni"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek ebben a sessionben nem voltak elérhetők, ezért egyik sem futott le"
+  ],
+  "skills_used": []
+}

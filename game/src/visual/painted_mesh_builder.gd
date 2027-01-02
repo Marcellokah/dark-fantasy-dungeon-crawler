@@ -44,6 +44,14 @@ func turned_box(size: Vector3, at: Transform3D, light: float = 1.0, fitted: bool
 			face(at.origin + turn * (normal * scaled * 0.5), turn * normal, turn * down, area, light, fitted)
 
 
+## Uneven stone. Its sizes come from the given random numbers.
+func chunk(size: float, at: Transform3D, sizes: RandomNumberGenerator, light: float = 1.0) -> void:
+	turned_box(Vector3(size, size * sizes.randf_range(0.6, 0.9), size * sizes.randf_range(0.7, 1.1)), at, light)
+	# The six draws of BlockMeshBuilder, one per face. Without them every stone of the menu would change its shape.
+	for side: int in 6:
+		sizes.randi()
+
+
 func face(center: Vector3, normal: Vector3, down: Vector3, size: Vector2, light: float = 1.0, fitted: bool = false) -> void:
 	var right: Vector3 = normal.cross(down)
 	var scale: Vector2 = Vector2.ONE * _density / _texture.get_size()

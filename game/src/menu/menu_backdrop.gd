@@ -15,15 +15,20 @@ const VALLEY: float = -46.0
 @export var fill_energy: float = 0.65
 @export var mist_speed: float = 0.03
 @export var ash_count: int = 220
+## The gate is fully black up to this distance in meters, and takes the whole fog from the next one on.
+@export var gate_black_until: float = 90.0
+@export var gate_fogged_from: float = 170.0
 
 ## Draws every form of the landscape: a changed order of calls changes the shapes.
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _surfaces: MenuSurfaces
+## The black lining of the hall behind the gate, where the launch flight ends.
+var gate_darkness: MeshInstance3D
 
 
 func _ready() -> void:
 	_rng.seed = 7
-	_surfaces = MenuSurfaces.new(look)
+	_surfaces = MenuSurfaces.shared(look)
 	_build_environment()
 	_build_cliff()
 	_build_camp()
@@ -117,9 +122,9 @@ func _build_cliff() -> void:
 		var at: Vector3 = Vector3(_rng.randf_range(-11, 11), 0.05, _rng.randf_range(-5, 4))
 		if absf(at.x - 1.3) < 3.0 and absf(at.z) < 2.6:
 			continue
-		_chunk(rocks, sizes, _rng.randi_range(2, 6) / 16.0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), at), _rng.randf_range(0.7, 1.0))
+		rocks.chunk(_rng.randi_range(2, 6) / 16.0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), at), sizes, _rng.randf_range(0.7, 1.0))
 	for spot: Vector3 in [Vector3(-6.0, 0.6, -3.4), Vector3(-7.4, 0.9, -2.4), Vector3(-8.6, 0.5, -3.2), Vector3(7.2, 0.5, -4.6)]:
-		_chunk(rocks, sizes, 1.9, Transform3D(Basis(Vector3.UP, _rng.randf() * 0.6), spot), 0.9)
+		rocks.chunk(1.9, Transform3D(Basis(Vector3.UP, _rng.randf() * 0.6), spot), sizes, 0.9)
 	add_child(rocks.build())
 
 	var grass: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.GRASS)
@@ -136,13 +141,6 @@ func _build_cliff() -> void:
 
 
 ## Stone of a slightly uneven size.
-func _chunk(rocks: PaintedMeshBuilder, sizes: RandomNumberGenerator, size: float, at: Transform3D, light: float) -> void:
-	rocks.turned_box(Vector3(size, size * sizes.randf_range(0.6, 0.9), size * sizes.randf_range(0.7, 1.1)), at, light)
-	# The six draws of the older builder, one per face. Without them every stone would change its shape.
-	for face: int in 6:
-		sizes.randi()
-
-
 func _build_camp() -> void:
 	var wood: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.WOOD)
 	_branch(wood, Transform3D(Basis(Vector3.BACK, 0.12), Vector3(5.6, -0.2, -3.2)), 2.1, 0.5, 5)
@@ -176,7 +174,7 @@ func _build_mountains() -> void:
 	noise.seed = 9
 	noise.frequency = 0.02
 	for tier: int in 4:
-		var mesh: BlockMeshBuilder = BlockMeshBuilder.new(50 + tier)
+		var mesh: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.MOUNTAIN)
 		var z: float = [-95.0, -165.0, -250.0, -350.0][tier]
 		var width: float = [5.0, 7.0, 9.0, 12.0][tier]
 		var gap: float = [44.0, 62.0, 40.0, 0.0][tier]
@@ -188,29 +186,29 @@ func _build_mountains() -> void:
 			var height: float = minf(away * 0.6, 44.0 + tier * 14.0) + ragged + [0.0, 2.0, 16.0, 40.0][tier]
 			for row: int in 2:
 				var top: float = maxf(height - row * 9.0, 2.0)
-				mesh.box(Vector3(width, top, width), _at(x + _rng.randf_range(-1, 1), VALLEY + top * 0.5, z + row * width * 0.9), look.wall[1] * (0.45 + tier * 0.14) * _rng.randf_range(0.8, 1.0))
+				mesh.turned_box(Vector3(width, top, width), _at(x + _rng.randf_range(-1, 1), VALLEY + top * 0.5, z + row * width * 0.9), (0.45 + tier * 0.14) * _rng.randf_range(0.8, 1.0))
 			x += width * 0.9
 		_add_far(mesh)
-	var floor_mesh: BlockMeshBuilder = BlockMeshBuilder.new(60)
-	floor_mesh.box(Vector3(900, 2, 500), _at(0, VALLEY - 1.0, -230), look.wall[3])
+	var floor_mesh: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.MOUNTAIN)
+	floor_mesh.turned_box(Vector3(900, 2, 500), _at(0, VALLEY - 1.0, -230), 0.6)
 	# The cathedral stands on a stepped hill.
 	for step: int in 5:
 		var size: float = 170.0 - step * 15.0
-		floor_mesh.box(Vector3(size, 4.0, size), _at(CATHEDRAL.x, VALLEY + step * 3.2, CATHEDRAL.z - 50.0), look.wall[1] * (0.7 + step * 0.06))
+		floor_mesh.turned_box(Vector3(size, 4.0, size), _at(CATHEDRAL.x, VALLEY + step * 3.2, CATHEDRAL.z - 50.0), (0.7 + step * 0.06))
 	_add_far(floor_mesh)
 
 
 ## A broken viaduct that leads from the cliff to the cathedral.
 func _build_viaduct() -> void:
-	var mesh: BlockMeshBuilder = BlockMeshBuilder.new(61)
+	var mesh: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.FAR_STONE)
 	var from: Vector3 = Vector3(5, -11, -34)
 	var to: Vector3 = CATHEDRAL + Vector3(0, -1, 16)
 	var turn: Basis = Basis.looking_at(Vector3(to.x - from.x, 0, to.z - from.z))
 	for i: int in 13:
 		var at: Vector3 = from.lerp(to, i / 12.0)
 		var height: float = at.y - VALLEY
-		mesh.box(Vector3(5, height, 3), Transform3D(turn, Vector3(at.x, VALLEY + height * 0.5, at.z)), look.far_stone[0] * _rng.randf_range(0.7, 0.85))
-		mesh.box(Vector3(6, 1.5, 5), Transform3D(turn, at + Vector3(0, -2.2, 0)), look.far_stone[0] * 0.8)
+		mesh.turned_box(Vector3(5, height, 3), Transform3D(turn, Vector3(at.x, VALLEY + height * 0.5, at.z)), _rng.randf_range(0.7, 0.85))
+		mesh.turned_box(Vector3(6, 1.5, 5), Transform3D(turn, at + Vector3(0, -2.2, 0)), 0.8)
 		if i == 12 or i == 3:
 			continue
 		var next: Vector3 = from.lerp(to, (i + 1) / 12.0)
@@ -219,14 +217,14 @@ func _build_viaduct() -> void:
 		# Blocks stepping down toward the piers read as an arch.
 		for side: float in [-1.0, 1.0]:
 			for step: int in 3:
-				mesh.box(Vector3(5, 1.4, 1.6), Transform3D(turn, middle + (next - at).normalized() * side * (length * 0.5 - 1.6 - step * 1.3) + Vector3(0, -3.6 + step * 1.0, 0)), look.far_stone[0] * 0.72)
-			mesh.box(Vector3(0.7, 1.3, length), Transform3D(turn, middle + turn * Vector3(side * 2.9, 1.0, 0)), look.far_stone[0] * _rng.randf_range(0.75, 0.95))
-		mesh.box(Vector3(6, 1.2, length), Transform3D(turn, middle), look.far_stone[0] * _rng.randf_range(0.75, 0.9))
+				mesh.turned_box(Vector3(5, 1.4, 1.6), Transform3D(turn, middle + (next - at).normalized() * side * (length * 0.5 - 1.6 - step * 1.3) + Vector3(0, -3.6 + step * 1.0, 0)), 0.72)
+			mesh.turned_box(Vector3(0.7, 1.3, length), Transform3D(turn, middle + turn * Vector3(side * 2.9, 1.0, 0)), _rng.randf_range(0.75, 0.95))
+		mesh.turned_box(Vector3(6, 1.2, length), Transform3D(turn, middle), _rng.randf_range(0.75, 0.9))
 	_add_far(mesh)
 
 
 func _build_cathedral() -> void:
-	var mesh: BlockMeshBuilder = BlockMeshBuilder.new(70)
+	var mesh: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.FAR_STONE)
 	var dark: BlockMeshBuilder = BlockMeshBuilder.new(71)
 	_tower(mesh, dark, Vector3(-15, 0, 0), 12.0, 62.0, true)
 	_tower(mesh, dark, Vector3(15, 0, 0), 12.0, 47.0, false)
@@ -238,57 +236,95 @@ func _build_cathedral() -> void:
 		while column < half:
 			var hole: bool = Vector2(column + 1.0, y - 27.0).length() < 5.4 or (absf(column + 1.0) < 3.2 and y < 11.0) or (row > 13 and _rng.randf() < 0.4)
 			if not hole:
-				mesh.box(Vector3(2.05, 2.65, 3.5), _place(Vector3(column + 1.0, y, _rng.randf_range(-0.25, 0.25))), look.far_stone[0] * _rng.randf_range(0.72, 1.0))
+				mesh.turned_box(Vector3(2.05, 2.65, 3.5), _place(Vector3(column + 1.0, y, _rng.randf_range(-0.25, 0.25))), _rng.randf_range(0.72, 1.0))
 			column += 2.0
 	# Spokes of the rose window.
 	for i: int in 4:
-		mesh.box(Vector3(10.5, 0.55, 0.9), _place(Vector3(0, 27.0, 0)) * Transform3D(Basis(Vector3.BACK, PI * i / 4.0), Vector3.ZERO), look.far_stone[0] * 0.8)
+		mesh.turned_box(Vector3(10.5, 0.55, 0.9), _place(Vector3(0, 27.0, 0)) * Transform3D(Basis(Vector3.BACK, PI * i / 4.0), Vector3.ZERO), 0.8)
 	for i: int in 8:
 		var turn: Basis = Basis(Vector3.BACK, TAU * i / 8.0)
-		mesh.box(Vector3(2.3, 0.5, 0.9), _place(Vector3(0, 27.0, 0)) * Transform3D(turn, turn * Vector3(0, 2.8, 0)), look.far_stone[0] * 0.8)
+		mesh.turned_box(Vector3(2.3, 0.5, 0.9), _place(Vector3(0, 27.0, 0)) * Transform3D(turn, turn * Vector3(0, 2.8, 0)), 0.8)
 	# Stepped frames of the three doors.
 	for frame: int in 3:
 		for side: float in [-1.0, 1.0]:
-			mesh.box(Vector3(0.9, 11.5 + frame * 1.4, 1.2), _place(Vector3(side * (3.6 + frame * 0.9), 5.7 + frame * 0.7, 2.4 - frame * 0.5)), look.far_stone[0] * (0.95 - frame * 0.1))
-		mesh.box(Vector3(8.1 + frame * 1.8, 0.9, 1.2), _place(Vector3(0, 11.6 + frame * 1.4, 2.4 - frame * 0.5)), look.far_stone[0] * (1.0 - frame * 0.1))
+			mesh.turned_box(Vector3(0.9, 11.5 + frame * 1.4, 1.2), _place(Vector3(side * (3.6 + frame * 0.9), 5.7 + frame * 0.7, 2.4 - frame * 0.5)), (0.95 - frame * 0.1))
+		mesh.turned_box(Vector3(8.1 + frame * 1.8, 0.9, 1.2), _place(Vector3(0, 11.6 + frame * 1.4, 2.4 - frame * 0.5)), (1.0 - frame * 0.1))
 	# The nave: roofless ribs, walls with tall windows and flying buttresses.
 	for bay: int in 8:
 		var z: float = -7.0 - bay * 7.0
 		var broken: bool = bay in [2, 3, 6]
 		for side: float in [-1.0, 1.0]:
 			var wall: float = 30.0 - (_rng.randf_range(4, 13) if broken else 0.0)
-			mesh.box(Vector3(2, wall, 3), _place(Vector3(side * 11.0, wall * 0.5, z)), look.far_stone[0] * 0.8)
-			mesh.box(Vector3(1.4, 9, 4.2), _place(Vector3(side * 11.0, 4.5, z - 3.5)), look.far_stone[0] * 0.7)
-			mesh.box(Vector3(2.6, 23, 2.6), _place(Vector3(side * 24.0, 11.5, z)), look.far_stone[0] * 0.78)
-			mesh.box(Vector3(1.6, 6, 1.6), _place(Vector3(side * 24.0, 26, z)), look.far_stone[0] * 0.9)
+			mesh.turned_box(Vector3(2, wall, 3), _place(Vector3(side * 11.0, wall * 0.5, z)), 0.8)
+			mesh.turned_box(Vector3(1.4, 9, 4.2), _place(Vector3(side * 11.0, 4.5, z - 3.5)), 0.7)
+			mesh.turned_box(Vector3(2.6, 23, 2.6), _place(Vector3(side * 24.0, 11.5, z)), 0.78)
+			mesh.turned_box(Vector3(1.6, 6, 1.6), _place(Vector3(side * 24.0, 26, z)), 0.9)
 			for step: int in 6:
-				mesh.box(Vector3(2.5, 1.4, 1.5), _place(Vector3(side * (22.0 - step * 2.0), 19.0 + step * 1.5, z)), look.far_stone[0] * 0.82)
+				mesh.turned_box(Vector3(2.5, 1.4, 1.5), _place(Vector3(side * (22.0 - step * 2.0), 19.0 + step * 1.5, z)), 0.82)
 			if not broken:
 				for step: int in 6:
-					mesh.box(Vector3(2.1, 2.1, 1.4), _place(Vector3(side * (10.5 - step * 1.9), 31.0 + step * 2.0, z)), look.far_stone[0] * 0.75)
+					mesh.turned_box(Vector3(2.1, 2.1, 1.4), _place(Vector3(side * (10.5 - step * 1.9), 31.0 + step * 2.0, z)), 0.75)
 	# Crossing tower with a tall, slender spire behind the front.
-	mesh.box(Vector3(15, 52, 15), _place(Vector3(0, 26, -69)), look.far_stone[0] * 0.72)
+	mesh.turned_box(Vector3(15, 52, 15), _place(Vector3(0, 26, -69)), 0.72)
 	_spire(mesh, Vector3(0, 52, -69), 15.0, 46.0, 9)
 	for x: float in [-7.0, 7.0]:
 		for z: float in [-62.0, -76.0]:
 			_spire(mesh, Vector3(x, 52, z), 3.2, 14.0, 4)
+	_build_gate_hall(mesh)
 	_add_far(mesh)
-	_add_far(dark)
+	_add_far_node(dark.build(0.95))
 
 
-func _tower(mesh: BlockMeshBuilder, dark: BlockMeshBuilder, base: Vector3, width: float, height: float, whole: bool) -> void:
+## A closed hall behind the gate. Its lining takes no light. From far it fades into the fog like the walls
+## around it, from near no fog lightens it.
+func _build_gate_hall(mesh: PaintedMeshBuilder) -> void:
+	# Inner size, in the units of the cathedral. It starts inside the front wall, and its floor lies just above the hill.
+	const INNER: Vector3 = Vector3(11, 14.5, 16)
+	const SHELL: float = 0.6
+	var middle: Vector3 = Vector3(0, 6.5, -1.2 - INNER.z * 0.5)
+	var lining: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.MOUNTAIN)
+	for side: float in [-1.0, 1.0]:
+		var wall: Vector3 = middle + Vector3(side * (INNER.x + SHELL) * 0.5, 0, 0)
+		mesh.turned_box(Vector3(SHELL, INNER.y, INNER.z), _place(wall + Vector3(side * SHELL, 0, 0)), 0.7)
+		lining.turned_box(Vector3(SHELL, INNER.y, INNER.z), _place(wall))
+		var level: Vector3 = middle + Vector3(0, side * (INNER.y + SHELL) * 0.5, 0)
+		lining.turned_box(Vector3(INNER.x, SHELL, INNER.z), _place(level))
+	mesh.turned_box(Vector3(INNER.x + SHELL * 4.0, SHELL, INNER.z + SHELL), _place(middle + Vector3(0, INNER.y * 0.5 + SHELL * 1.5, 0)), 0.7)
+	lining.turned_box(Vector3(INNER.x, INNER.y, SHELL), _place(middle - Vector3(0, 0, (INNER.z + SHELL) * 0.5)))
+	mesh.turned_box(Vector3(INNER.x, INNER.y, SHELL), _place(middle - Vector3(0, 0, (INNER.z + SHELL * 3.0) * 0.5)), 0.7)
+	gate_darkness = lining.build()
+	var near: StandardMaterial3D = _black()
+	near.disable_fog = true
+	# A least distance above the greatest one fades the layer out with distance.
+	near.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	near.distance_fade_min_distance = gate_fogged_from
+	near.distance_fade_max_distance = gate_black_until
+	# Under it the same black with fog, which is all that is left from far.
+	near.next_pass = _black()
+	gate_darkness.material_override = near
+	_add_far_node(gate_darkness)
+
+
+func _black() -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color.BLACK
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+func _tower(mesh: PaintedMeshBuilder, dark: BlockMeshBuilder, base: Vector3, width: float, height: float, whole: bool) -> void:
 	var levels: int = int(height / TOWER_LEVEL)
 	for level: int in levels:
 		var size: float = width - level * 0.7
 		var y: float = (level + 0.5) * TOWER_LEVEL
-		mesh.box(Vector3(size, TOWER_LEVEL, size), _place(base + Vector3(0, y, -size * 0.5 + 2.0)), look.far_stone[0] * _rng.randf_range(0.74, 0.88))
-		mesh.box(Vector3(size + 1.4, 0.9, size + 1.4), _place(base + Vector3(0, y + TOWER_LEVEL * 0.5 - 0.4, -size * 0.5 + 2.0)), look.far_stone[0] * 0.98)
+		mesh.turned_box(Vector3(size, TOWER_LEVEL, size), _place(base + Vector3(0, y, -size * 0.5 + 2.0)), _rng.randf_range(0.74, 0.88))
+		mesh.turned_box(Vector3(size + 1.4, 0.9, size + 1.4), _place(base + Vector3(0, y + TOWER_LEVEL * 0.5 - 0.4, -size * 0.5 + 2.0)), 0.98)
 		for side: float in [-1.0, 1.0]:
-			mesh.box(Vector3(1.8, TOWER_LEVEL, 1.8), _place(base + Vector3(side * size * 0.5, y, 2.2)), look.far_stone[0] * 0.93)
+			mesh.turned_box(Vector3(1.8, TOWER_LEVEL, 1.8), _place(base + Vector3(side * size * 0.5, y, 2.2)), 0.93)
 			# Tall lancet windows with a stepped, pointed top and a pale frame.
 			var window: Vector3 = base + Vector3(side * 1.75, y - 1.4, 1.95)
-			mesh.box(Vector3(2.5, 8.2, 0.5), _place(window + Vector3(0, 0.3, 0)), look.far_stone[0] * 1.05)
-			mesh.box(Vector3(1.5, 1.4, 0.5), _place(window + Vector3(0, 5.0, 0)), look.far_stone[0] * 1.05)
+			mesh.turned_box(Vector3(2.5, 8.2, 0.5), _place(window + Vector3(0, 0.3, 0)), 1.05)
+			mesh.turned_box(Vector3(1.5, 1.4, 0.5), _place(window + Vector3(0, 5.0, 0)), 1.05)
 			dark.box(Vector3(1.6, 7.4, 0.5), _place(window + Vector3(0, 0, 0.12)), look.mortar)
 			dark.box(Vector3(0.8, 1.2, 0.5), _place(window + Vector3(0, 4.2, 0.12)), look.mortar)
 	var top: float = levels * TOWER_LEVEL
@@ -302,13 +338,13 @@ func _tower(mesh: BlockMeshBuilder, dark: BlockMeshBuilder, base: Vector3, width
 		var tall: float = _rng.randf_range(1.0, 9.0) * (1.0 if i % 3 != 0 else 0.5)
 		var around: float = TAU * i / 26.0
 		var place: Vector3 = Vector3(clampf(cos(around) * 7.0, -4.6, 4.6), top + tall * 0.5, clampf(sin(around) * 7.0, -4.6, 4.6) - width * 0.5 + 2.0)
-		mesh.box(Vector3(1.7, tall, 1.7), _place(base + place), look.far_stone[0] * _rng.randf_range(0.7, 0.95))
+		mesh.turned_box(Vector3(1.7, tall, 1.7), _place(base + place), _rng.randf_range(0.7, 0.95))
 
 
-func _spire(mesh: BlockMeshBuilder, base: Vector3, width: float, height: float, steps: int) -> void:
+func _spire(mesh: PaintedMeshBuilder, base: Vector3, width: float, height: float, steps: int) -> void:
 	for step: int in steps:
 		var size: float = width * (1.0 - float(step) / steps)
-		mesh.box(Vector3(size, height / steps + 0.1, size), _place(base + Vector3(0, height * (step + 0.5) / steps, 0)), look.far_stone[0] * (0.7 + 0.03 * (step % 3)))
+		mesh.turned_box(Vector3(size, height / steps + 0.1, size), _place(base + Vector3(0, height * (step + 0.5) / steps, 0)), (0.7 + 0.03 * (step % 3)))
 
 
 func _build_fog() -> void:
@@ -352,8 +388,11 @@ func _noise_texture(frequency: float) -> NoiseTexture2D:
 	return texture
 
 
-func _add_far(mesh: BlockMeshBuilder) -> void:
-	var node: MeshInstance3D = mesh.build(0.95)
+func _add_far(mesh: PaintedMeshBuilder) -> void:
+	_add_far_node(mesh.build())
+
+
+func _add_far_node(node: MeshInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
-import { assetProblems, contactSheet, inspect } from '../lib/assets.mjs';
+import { assetProblems, contactSheet, crop, inspect, measure, parseArea } from '../lib/assets.mjs';
 import { ROOT } from '../lib/common.mjs';
 import { decodePng, encodePng } from '../lib/png.mjs';
 
@@ -143,6 +143,76 @@ test('command line reports pass and fail', () => {
       const r = run(...bad);
       assert.equal(r.status, 1, bad.join(' '));
       assert.match(r.stdout, /RESULT: FAIL/, bad.join(' '));
+      assert.equal(r.stderr, '', 'no raw stack trace');
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('crop takes the asked part and enlarges it without new colours', () => {
+  const source = image([[RED, GREY, CLEAR], [GREY, RED, [1, 2, 3, 128]]]);
+  const part = crop(source, { x: 1, y: 0, width: 2, height: 2 }, 3);
+  assert.deepEqual([part.width, part.height], [6, 6]);
+  const at = (x, y) => [...part.rgba.subarray((y * 6 + x) * 4, (y * 6 + x) * 4 + 4)];
+  assert.deepEqual([at(0, 0), at(2, 2), at(3, 0), at(0, 3), at(5, 5)], [GREY, GREY, CLEAR, RED, [1, 2, 3, 128]]);
+  assert.deepEqual([...crop(source, { x: 0, y: 1, width: 1, height: 1 }).rgba], GREY);
+  assert.throws(() => crop(source, { x: 0, y: 0, width: 3, height: 2 }, 5000), /crop would be 15000x10000/);
+});
+test('an area must lie inside the image', () => {
+  const size = { width: 30, height: 20 };
+  assert.deepEqual(parseArea(undefined, size), { x: 0, y: 0, width: 30, height: 20 });
+  assert.deepEqual(parseArea('10,5,20,15', size), { x: 10, y: 5, width: 20, height: 15 });
+  for (const text of ['11,5,20,15', '10,6,20,15', '30,0,1,1', '0,20,1,1']) assert.throws(() => parseArea(text, size), /does not fit/, text);
+  for (const text of ['', '1,2,3', '-1,0,2,2', '0,0,0,5', '0,0,5,0', '0,0,1.5,2', '0,0,5,5,5', 'a,b,c,d']) assert.throws(() => parseArea(text, size), /must look like/, text);
+});
+test('colour and brightness are measured only inside the area', () => {
+  const [white, black, red, green, blue] = [[255, 255, 255, 255], [0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
+  const source = image([[white, black, red], [green, blue, CLEAR]]);
+  const of = (x, y, width = 1, height = 1) => measure(source, { x, y, width, height });
+  const near = (value, wanted) => assert.ok(Math.abs(value - wanted) < 1e-9, `${value} is not ${wanted}`);
+  const half = of(0, 0, 2, 1);
+  assert.deepEqual(half.color, [128, 128, 128]);
+  near(half.brightness, 0.5);
+  near(half.darkest, 0);
+  near(half.brightest, 1);
+  near(of(2, 0).brightness, 0.2126);
+  near(of(0, 1).brightness, 0.7152);
+  near(of(1, 1).brightness, 0.0722);
+  assert.deepEqual(of(2, 0, 1, 2).color, [255, 0, 0], 'a transparent pixel does not darken the average');
+  near(of(2, 0, 1, 2).darkest, 0.2126);
+  assert.throws(() => of(2, 1), /fully transparent/);
+  const mixed = measure(image([[[200, 0, 0, 255], [0, 60, 0, 85]]]), { x: 0, y: 0, width: 2, height: 1 });
+  assert.deepEqual(mixed.color, [150, 15, 0], 'a faint pixel counts less');
+});
+test('crop and measure work from the command line', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'assets-'));
+  try {
+    const file = join(dir, 'a.png');
+    writeFileSync(file, encodePng(image([[RED, GREY], [GREY, [255, 255, 255, 255]]])));
+    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'tools/assets.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+    const out = join(dir, 'new', 'part.png');
+    const size = (path) => { const { width, height } = decodePng(readFileSync(path)); return [width, height]; };
+    assert.equal(run('crop', file, '--area', '1,0,1,2', '--zoom', '4', '--out', out).status, 0);
+    const part = decodePng(readFileSync(out));
+    assert.deepEqual([part.width, part.height, [...part.rgba.subarray(0, 4)]], [4, 8, GREY]);
+    assert.equal(run('crop', file, '--area', '0,0,2,1').status, 0);
+    assert.deepEqual(size(join(dir, '.qa/crop.png')), [8, 4], 'enlarged 4 times into .qa unless told otherwise');
+    assert.equal(run('sheet', file).status, 0);
+    assert.deepEqual(size(join(dir, '.qa/sheet.png')), [216, 216]);
+    assert.equal(run('sheet', file, file, file, '--columns', '2', '--cell', '20').status, 0);
+    assert.deepEqual(size(join(dir, '.qa/sheet.png')), [76, 76]);
+    const uneven = join(dir, 'uneven.png');
+    writeFileSync(uneven, encodePng(image([[[0, 0, 0, 255], [6, 40, 200, 255]]])));
+    assert.match(run('measure', uneven).stdout, /colour=#031464 brightness=0\.087 \(0\.000-0\.174\)/);
+    assert.match(run('measure', file, '--area', '1,1,1,1').stdout, /area=1,1,1,1 colour=#ffffff brightness=1\.000 \(1\.000-1\.000\)\s+RESULT: PASS/);
+    assert.match(run('measure', file, file).stdout, /(area=0,0,2,2 [^\n]+\s+[^\n]*){2}RESULT: PASS/);
+    for (const [bad, why] of [[['crop', file], /needs one file and --area/], [['crop', file, file, '--area', '0,0,1,1'], /needs one file/], [['crop', file, '--area', '1,1,2,2', '--out', out], /does not fit/],
+      [['crop', file, '--area', '0,0,1,1', '--zoom', '0'], /--zoom/], [['crop', file, '--area', '0,0,1,1', '--out', dir], /cannot write the crop/], [['measure', file, '--zoom', '2'], /measure does not use --zoom/],
+      [['measure', file, '--area', '9,9,1,1'], /does not fit/], [['measure', join(dir, 'missing.png')], /missing/], [['check', file, '--area', '0,0,1,1'], /check does not use --area/], [['sheet', file, '--zoom', '2'], /sheet does not use --zoom/]]) {
+      const r = run(...bad);
+      assert.equal(r.status, 1, bad.join(' '));
+      assert.match(r.stdout, /RESULT: FAIL/, bad.join(' '));
+      assert.match(r.stdout, why, bad.join(' '));
       assert.equal(r.stderr, '', 'no raw stack trace');
     }
   } finally {

@@ -1,0 +1,45 @@
+{
+  "issue": 62,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a mintákat őrző teszt a kőméretek hangolásától elbukik, a #63-ra marad"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a füst tesztje nem nézi az irányt és a szórást, a #63-ra marad"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a közös képkészlet használatát tartalom szerint hasonlítja a teszt, nem azonosság szerint, a #63-ra marad"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "egy törölt függvény megjegyzése ottmaradt, a #63-ra marad"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "a füst beállítását ötször kellett mérni, mert az első mérések túl kevés játékidőt láttak; rögzített képkockaidővel lett megbízható",
+    "a teljes QA-kör kb. 8 perc"
+  ],
+  "repeated_manual_steps": [
+    "a régi és az új méret összevetéséhez a régi kódot külön szkripttel kellett lefuttatni"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek ebben a sessionben nem voltak elérhetők, ezért egyik sem futott le"
+  ],
+  "skills_used": []
+}

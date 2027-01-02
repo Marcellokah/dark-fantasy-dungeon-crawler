@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SpecialRules" format=3]
+
+[ext_resource type="Script" path="res://src/run/special_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+events = Array[StringName]([&"blood_altar", &"gauntlet", &"cursed_chest"])

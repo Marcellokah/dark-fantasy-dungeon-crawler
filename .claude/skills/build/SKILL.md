@@ -1,0 +1,40 @@
+---
+name: build
+description: Egy issue teljes megvalósítása teszttel, független QA-val, automatikus javítással, dokumentációval és PR-rel. Akkor használd, ha a felhasználó egy feladat elkészítését kéri.
+argument-hint: [issue száma]
+---
+Feladat: $ARGUMENTS
+
+## 1. Előkészítés
+- Ha nincs issue, előbb hozz létre egyet (`gh issue create`, a `.github/ISSUE_TEMPLATE/task.md` szerkezetében), és mutasd meg. Kis feladatnál is, utólag nem jó.
+- Issue, specifikáció, `CLAUDE.md` elolvasása. Ha egy feltétel kétértelmű, most kérdezz, ne a végén.
+- Ha az issue a másik fejlesztőé, vagy nyitott PR ugyanazt a `.tscn` fájlt módosítja, állj meg és szólj.
+- `gh issue edit <n> --add-assignee @me`, majd friss mainről: `git switch -c feat/<n>-<name>`.
+
+## 2. Fejlesztés
+- Új rendszernél először az illő `godot-prompter:*` skill.
+- Előbb a teszt a feltételekből, aztán a kód. Végül `node tools/test.mjs`.
+- Írd meg a devlog bejegyzést és a feladatnaplót a sablonokból.
+- Commit. Ez a kör eleji commit (`ROUND`).
+
+## 3. QA
+Indítsd el egyszerre a `qa` és a `reviewer` agentet. Add át: feltételek, `base` (main), korábbi hibák. A saját véleményedet ne. Utána `git status --porcelain` legyen üres: ők nem módosíthatnak.
+
+## 4. Javítás, legfeljebb 3 kör
+Ha bármelyik VERDICT FAIL:
+1. Minden hibát vegyél fel a napló `failures` listájába, és növeld a `fix_rounds` értékét.
+2. `fixer` agent a teljes hibalistával és a `ROUND` commit azonosítójával.
+3. `node tools/risk.mjs --tests-only --base <ROUND>`. Ha elbukik, vond vissza a tesztek módosítását.
+4. Commit, ez az új `ROUND`. Vissza a 3. lépésre: mindig teljes QA, nem csak a javított rész.
+
+Megállsz, ha a 3. kör után is FAIL, ha ugyanaz a hiba másodszor is visszatér, vagy ha a fixer szerint a teszt vagy a specifikáció hibás. Ilyenkor a napló `result` értéke `stuck`, és leírod: mi a hiba, mit próbáltál, milyen döntés kell.
+
+## 5. PR
+- `node tools/check-docs.mjs --base main` és `node tools/risk.mjs`.
+- Zárd le a naplót: lassú lépések, ismételt kézi lépések, emberi javítások, megszegett szabályok, használt skillek. Őszintén, mert ebből dolgozik az `/optimize`.
+- Push, majd PR a sablonnal. A cím vége `(#<n>)`, a leírás eleje `Closes #<n>`. Ha játszva kell megítélni, `needs-human` címke.
+- CI: `gh pr checks <n> --watch`. CI-hiba is javítási kör, és a `ci_only_failures` listába is bekerül.
+- `node tools/automerge.mjs <n>`. Ez csak bekapcsolja az automatikus merge-et, a kapu dönt.
+
+## 6. Jelentés
+Röviden: mi készült el, hány javítókör volt, mi maradt ellenőrizetlen, ki hagyja jóvá és mit próbáljon ki.

@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="ItemRules" format=3]
+
+[ext_resource type="Script" path="res://src/items/item_rules.gd" id="1"]
+[ext_resource type="Script" path="res://src/items/item_base.gd" id="2"]
+[ext_resource type="Script" path="res://src/stats/stat_modifier.gd" id="3"]
+[ext_resource type="Script" path="res://src/items/legendary_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="helmet"]
+script = ExtResource("2")
+id = &"helmet"
+kind = 0
+display_name = "Helmet"
+size = Vector2i(2, 2)
+defence = 6.0
+
+[sub_resource type="Resource" id="chestplate"]
+script = ExtResource("2")
+id = &"chestplate"
+kind = 1
+display_name = "Chestplate"
+size = Vector2i(2, 3)
+defence = 12.0
+
+[sub_resource type="Resource" id="leggings"]
+script = ExtResource("2")
+id = &"leggings"
+kind = 2
+display_name = "Leggings"
+size = Vector2i(2, 3)
+defence = 8.0
+
+[sub_resource type="Resource" id="boots"]
+script = ExtResource("2")
+id = &"boots"
+kind = 3
+display_name = "Boots"
+size = Vector2i(2, 2)
+defence = 4.0
+
+[sub_resource type="Resource" id="rune_of_cinders"]
+script = ExtResource("2")
+id = &"rune_of_cinders"
+kind = 4
+display_name = "Rune of Cinders"
+description = "Every third hit sets the enemy on fire."
+
+[sub_resource type="Resource" id="rune_of_reprisal"]
+script = ExtResource("2")
+id = &"rune_of_reprisal"
+kind = 4
+display_name = "Rune of Reprisal"
+description = "After a parry, your next hit is stronger."
+
+[sub_resource type="Resource" id="rune_of_frost"]
+script = ExtResource("2")
+id = &"rune_of_frost"
+kind = 4
+display_name = "Rune of Frost"
+description = "Heavy attacks slow the enemy."
+
+[sub_resource type="Resource" id="rune_of_ruin"]
+script = ExtResource("2")
+id = &"rune_of_ruin"
+kind = 4
+display_name = "Rune of Ruin"
+description = "Hits on a staggered enemy are stronger."
+
+[sub_resource type="Resource" id="property_damage"]
+script = ExtResource("3")
+stat = 4
+kind = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="property_health"]
+script = ExtResource("3")
+stat = 0
+kind = 1
+amount = 0.1
+
+[sub_resource type="Resource" id="property_stamina"]
+script = ExtResource("3")
+stat = 1
+kind = 1
+amount = 0.1
+
+[sub_resource type="Resource" id="property_skill_power"]
+script = ExtResource("3")
+stat = 5
+kind = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="property_cooldown"]
+script = ExtResource("3")
+stat = 6
+kind = 1
+amount = -0.1
+
+[sub_resource type="Resource" id="last_stand"]
+script = ExtResource("4")
+id = &"last_stand"
+display_name = "Last Stand"
+description = "Once per room, a killing blow leaves you barely alive."
+
+[sub_resource type="Resource" id="ghostwalk"]
+script = ExtResource("4")
+id = &"ghostwalk"
+display_name = "Ghostwalk"
+description = "Rolling through an attack restores stamina."
+
+[sub_resource type="Resource" id="blood_debt"]
+script = ExtResource("4")
+id = &"blood_debt"
+display_name = "Blood Debt"
+description = "The lower your health, the harder you hit."
+
+[sub_resource type="Resource" id="iron_will"]
+script = ExtResource("4")
+id = &"iron_will"
+display_name = "Iron Will"
+description = "Blocking costs less stamina."
+
+[resource]
+script = ExtResource("1")
+armor = Array[ExtResource("2")]([SubResource("helmet"), SubResource("chestplate"), SubResource("leggings"), SubResource("boots")])
+runes = Array[ExtResource("2")]([SubResource("rune_of_cinders"), SubResource("rune_of_reprisal"), SubResource("rune_of_frost"), SubResource("rune_of_ruin")])
+properties = Array[ExtResource("3")]([SubResource("property_damage"), SubResource("property_health"), SubResource("property_stamina"), SubResource("property_skill_power"), SubResource("property_cooldown")])
+legendary_effects = Array[ExtResource("4")]([SubResource("last_stand"), SubResource("ghostwalk"), SubResource("blood_debt"), SubResource("iron_will")])

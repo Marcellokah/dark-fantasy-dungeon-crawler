@@ -81,6 +81,11 @@ A dokumentálás a feladat része. Nélküle a CI nem engedi be a PR-t.
 | `docs/devlog/` | minden PR-ről egy bejegyzés |
 | `docs/automation/` | telepítés, feladatnaplók, elemzések, külső csomagok |
 
+### Patch notes
+Minden devlog végén angol patch notes áll, ezt a `/build` írja. Új munkamenet elején Claude elmondja, mi került be a legutóbbi óta. A teljes lista a `node tools/patch-notes.mjs` paranccsal készül a `PATCH_NOTES.md` fájlba. Ez a fájl nem kerül a repóba, mert a párhuzamos PR-ek mindig ütköznének benne.
+
+A `[story]`, `[visual]` és `[balance]` jelölésű sorokról érdemes egyeztetnetek.
+
 A történet jelenetei azonosítót kapnak (`CH01-S03`), a specifikációk erre hivatkoznak. Amit Claude talált ki, `JAVASLAT` jelöléssel áll ott, amíg jóvá nem hagyjátok.
 
 ## Hogyan javítja magát a folyamat?

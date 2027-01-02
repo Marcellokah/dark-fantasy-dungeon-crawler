@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { validateLog } from './automation.mjs';
+import { parseNotes } from './patch-notes.mjs';
 
 const SCENE = /\bCH\d{2}-S\d{2}\b/g;
 
@@ -30,6 +31,7 @@ export function docProblems(root) {
     if (rel.startsWith('docs/devlog/')) {
       // A label followed by nothing but the next label (or the end) was left unfilled.
       for (const [, label] of text.matchAll(/^\*\*([^*\n]+):\*\*[ \t]*\r?\n(?=\s*(?:\*\*|$(?![\s\S])))/gm)) problems.push(`${rel}: empty section "${label}"`);
+      for (const b of parseNotes(text).problems) problems.push(`${rel}: ${b}`);
       if (/YYYY/.test(text)) problems.push(`${rel}: date is not filled in`);
     }
     if (/^docs\/(specs|devlog|story)\//.test(rel)) {

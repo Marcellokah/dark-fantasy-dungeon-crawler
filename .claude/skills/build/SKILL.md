@@ -14,7 +14,7 @@ Feladat: $ARGUMENTS
 ## 2. Fejlesztés
 - Új rendszernél először az illő `godot-prompter:*` skill.
 - Előbb a teszt a feltételekből, aztán a kód. Végül `node tools/test.mjs`.
-- Írd meg a devlog bejegyzést és a feladatnaplót a sablonokból.
+- Írd meg a devlog bejegyzést és a feladatnaplót a sablonokból. A devlog végén angol patch notes: 1–3 sor a játékos szemével. Csak belső változásnál `Internal`. Történet, látvány és egyensúly mindig kapjon jelölést.
 - Commit. Ez a kör eleji commit (`ROUND`).
 
 ## 3. QA

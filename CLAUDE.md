@@ -40,7 +40,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - `node tools/doctor.mjs` hiányzó eszközök
 
 ## Dokumentáció
-Minden PR-hez új fájl kell: `docs/devlog/`. Játékkódnál `docs/automation/log/` is. Sablonok: `_template` fájlok.
+Minden PR-hez új fájl kell: `docs/devlog/`. Játékkódnál `docs/automation/log/` is. Sablonok: `_template` fájlok. A devlog `## Patch notes` része angol, a `node tools/patch-notes.mjs` ebből készít `PATCH_NOTES.md` fájlt.
 Kánon: `docs/story/`. Döntések oka: `docs/decisions/`. Részletes folyamat: `README.md`.
 
 ## GodotPrompter

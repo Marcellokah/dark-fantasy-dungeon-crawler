@@ -1,0 +1,84 @@
+// Patch notes live in the devlog entries, one file per PR, so parallel PRs never conflict.
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { git } from './common.mjs';
+
+const TYPES = ['New', 'Changed', 'Fixed', 'Internal'];
+const TAGS = ['story', 'visual', 'balance'];
+const NAME = /^(\d{4}-\d{2}-\d{2})-(\d+)-.+\.md$/;
+const DEVLOG = 'docs/devlog';
+const NUMBER = String.raw`[+\-−]?\d+(?:[.,]\d+)?`;
+const OLD_TO_NEW = new RegExp(String.raw`${NUMBER}\s?\S*\s*→\s*${NUMBER}`);
+
+/** The notes of a devlog. notes is null when it has no "## Patch notes" section. */
+export function parseNotes(text) {
+  const section = /^## Patch notes[ \t]*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, ''))?.[1];
+  if (section === undefined) return { notes: null, problems: [] };
+  const notes = [];
+  const problems = [];
+  for (const line of section.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const [, type, tagText = '', body] = /^- (\w+)((?: \[\w+\])*):\s+(\S.*)$/.exec(line) ?? [];
+    const tags = [...tagText.matchAll(/\w+/g)].map(([t]) => t);
+    if (!TYPES.includes(type) || !tags.every((t) => TAGS.includes(t))) {
+      problems.push(`patch note must look like "- ${TYPES.join('|')} [${TAGS.join('|')}]: text", got "${line}"`);
+    } else if (type === 'Changed' && tags.includes('balance') && !OLD_TO_NEW.test(body)) {
+      problems.push(`balance note needs the old and new value, like "40 → 46": "${line}"`);
+    } else notes.push({ type, tags, text: body });
+  }
+  if (!notes.length && !problems.length) problems.push('the Patch notes section is empty');
+  return { notes, problems };
+}
+
+/** New devlogs without patch notes. Wrong notes are found by docProblems. */
+export function missingNotes(files) {
+  return files
+    .filter((f) => f.status === 'added' && f.path.startsWith(`${DEVLOG}/`) && !/\/_/.test(f.path))
+    .filter((f) => !/^\+## Patch notes\s*$/m.test(f.patch ?? ''))
+    .map((f) => `${f.path}: the "## Patch notes" section is missing`);
+}
+
+const line = ({ tags, text, issue }) => `${tags.map((t) => `[${t}] `).join('')}${text}${issue ? ` (#${issue})` : ''}`;
+
+/** entries: { date, issue, notes } */
+export function render(entries) {
+  const out = ['# Patch notes'];
+  const dates = [...new Set(entries.map((e) => e.date))].sort().reverse();
+  for (const date of dates) {
+    const notes = entries.filter((e) => e.date === date).sort((a, b) => b.issue - a.issue).flatMap((e) => e.notes.map((n) => ({ ...n, issue: e.issue })));
+    out.push(`## ${date}`);
+    for (const type of TYPES) {
+      const own = notes.filter((n) => n.type === type);
+      if (own.length) out.push(`### ${type}`, own.map((n) => `- ${line(n)}`).join('\n'));
+    }
+  }
+  return `${out.join('\n\n')}\n`;
+}
+
+/** Every devlog entry with patch notes. Throws when one is wrong. */
+export function readEntries(root) {
+  const dir = join(root, DEVLOG);
+  const entries = [];
+  for (const name of existsSync(dir) ? readdirSync(dir) : []) {
+    const [, date, issue] = NAME.exec(name) ?? [];
+    if (!date) continue;
+    const { notes, problems } = parseNotes(readFileSync(join(dir, name), 'utf8'));
+    if (problems.length) throw new Error(`${name}: ${problems[0]}`);
+    if (notes) entries.push({ date, issue: Number(issue), notes });
+  }
+  return entries;
+}
+
+/** Notes merged to origin/main since the last call. The position is kept in .git, per clone. */
+export function newNotes(root) {
+  const run = (...args) => git(args, { cwd: root, allowFail: true });
+  const head = run('rev-parse', '--verify', '-q', 'origin/main').trim();
+  if (!head) return [];
+  const file = join(resolve(root, run('rev-parse', '--git-common-dir').trim()), 'patch-notes-seen');
+  const seen = existsSync(file) ? readFileSync(file, 'utf8').trim() : '';
+  writeFileSync(file, head);
+  if (!/^[0-9a-f]{40}$/.test(seen) || seen === head) return [];
+  return run('diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', seen, head, '--', DEVLOG).split('\0').filter(Boolean).flatMap((path) => {
+    const issue = NAME.exec(path.slice(DEVLOG.length + 1))?.[2];
+    return (parseNotes(run('show', `${head}:${path}`)).notes ?? []).map((n) => `${n.type}: ${line({ ...n, issue })}`);
+  });
+}

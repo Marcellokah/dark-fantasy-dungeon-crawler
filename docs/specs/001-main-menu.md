@@ -60,7 +60,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 6. Ha nincs mentés, és a New Game pontot választja, akkor 1 mentés jön létre, és elindul az 5 másodperces repülés (±0,1 s).
 7. Ha van mentés, és a New Game pontot választja, akkor megjelenik a kérdés a „Cancel” kijelölésével. „Cancel” után a mentés bájtra azonos marad, és a repülés nem indul el.
 8. Ha a felülírást megerősíti, akkor továbbra is 1 mentés van, az új játék adataival.
-9. Ha a Continue pontot választja, akkor a 2 másodperces repülés (±0,1 s) után a mentésben szereplő pálya töltődik be. Kivétel a `main.tscn`: a harcterem elkészülte után az ilyen mentés a harctermet, a hub elkészülte után a hubot tölti be ([011](011-hub.md)).
+9. Ha a Continue pontot választja, akkor a 2 másodperces repülés (±0,1 s) után a mentésben szereplő pálya töltődik be. Kivétel a `main.tscn`: a harcterem elkészülte után az ilyen mentés a harctermet tölti be. A hub elkészülte után a `main.tscn`-re és a harcteremre mutató mentés is a hubot tölti be ([011](011-hub.md)).
 10. Ha repülés közben megnyom egy gombot, akkor a sötétítés 0,1 másodpercen belül elkezdődik, és a pálya egyszer töltődik be.
 11. Ha indításkor 10-szer gyorsan megnyomja a gombot, akkor is csak 1 indítás történik.
 12. Ha 1 játékos van, akkor 1 karakter és 1 üres hely látszik. Ha 2, akkor 2 karakter és 0 üres hely.

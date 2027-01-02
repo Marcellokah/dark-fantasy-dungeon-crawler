@@ -49,6 +49,12 @@ var _flame: MenuFlame = MenuFlame.new()
 @onready var _options: VBoxContainer = $Margin/Column/Options
 @onready var _volume: HSlider = $Margin/Column/Options/Volume
 @onready var _volume_label: Label = $Margin/Column/Options/VolumeLabel
+@onready var _music: HSlider = $Margin/Column/Options/Music
+@onready var _music_label: Label = $Margin/Column/Options/MusicLabel
+@onready var _effects: HSlider = $Margin/Column/Options/Effects
+@onready var _effects_label: Label = $Margin/Column/Options/EffectsLabel
+## Every slider has its name on a label above it.
+@onready var _labels: Dictionary[HSlider, Label] = {_volume: _volume_label, _music: _music_label, _effects: _effects_label}
 @onready var _fullscreen: Button = $Margin/Column/Options/Fullscreen
 @onready var _back: Button = $Margin/Column/Options/Back
 @onready var _message: Label = $Margin/Column/Message
@@ -59,13 +65,14 @@ func _ready() -> void:
 	add_child(_flame)
 	_cancel.pressed.connect(show_list.bind(MenuModel.Item.NEW_GAME))
 	_overwrite.pressed.connect(func() -> void: new_game_confirmed.emit())
-	_volume.value_changed.connect(_on_volume_changed)
+	for slider: HSlider in _labels:
+		slider.value_changed.connect(_on_volume_changed.unbind(1))
 	_fullscreen.pressed.connect(_on_fullscreen_pressed)
 	_back.pressed.connect(show_list.bind(MenuModel.Item.SETTINGS))
-	for control: Control in [_cancel, _overwrite, _volume, _fullscreen, _back]:
+	for control: Control in [_cancel, _overwrite, _volume, _music, _effects, _fullscreen, _back]:
 		_watch(control)
 	_link([_cancel, _overwrite])
-	_link([_volume, _fullscreen, _back])
+	_link([_volume, _music, _effects, _fullscreen, _back])
 	resized.connect(_fit)
 	_fit()
 
@@ -166,6 +173,8 @@ func _choose(item: MenuModel.Item) -> void:
 				_show_only(_confirm, _cancel)
 		MenuModel.Item.SETTINGS:
 			_volume.set_value_no_signal(_settings.volume)
+			_music.set_value_no_signal(_settings.music)
+			_effects.set_value_no_signal(_settings.effects)
 			_refresh_settings()
 			_show_only(_options, _volume)
 		MenuModel.Item.QUIT:
@@ -182,8 +191,10 @@ func _show_only(page: Control, focus: Control) -> void:
 	_quiet = false
 
 
-func _on_volume_changed(value: float) -> void:
-	_settings.volume = roundi(value)
+func _on_volume_changed() -> void:
+	_settings.volume = roundi(_volume.value)
+	_settings.music = roundi(_music.value)
+	_settings.effects = roundi(_effects.value)
 	_refresh_settings()
 	volume_changed.emit()
 	selection_moved.emit()
@@ -197,6 +208,8 @@ func _on_fullscreen_pressed() -> void:
 
 func _refresh_settings() -> void:
 	_volume_label.text = "Volume: %d%%" % _settings.volume
+	_music_label.text = "Music: %d%%" % _settings.music
+	_effects_label.text = "Effects: %d%%" % _settings.effects
 	_fullscreen.text = "Fullscreen: %s" % ("On" if _settings.fullscreen else "Off")
 
 
@@ -214,16 +227,16 @@ func _watch(control: Control) -> void:
 
 ## Only the selected item lights up, also when the mouse rests on another one.
 func _highlight(control: Control, on: bool) -> void:
-	# The slider has its name on a label above it.
-	var named: Control = _volume_label if control == _volume else control
+	var slider: HSlider = control as HSlider
+	var named: Control = _labels[slider] if slider != null else control
 	if on:
 		_flame.mark(named)
 	else:
 		_flame.unmark(named)
-	if control == _volume:
-		_volume_label.add_theme_color_override(&"font_color", SELECTED if on else TEXT)
-		_volume.add_theme_stylebox_override(&"grabber_area", _filled_selected if on else _filled)
-		_volume.add_theme_stylebox_override(&"grabber_area_highlight", _filled_selected if on else _filled)
+	if slider != null:
+		named.add_theme_color_override(&"font_color", SELECTED if on else TEXT)
+		slider.add_theme_stylebox_override(&"grabber_area", _filled_selected if on else _filled)
+		slider.add_theme_stylebox_override(&"grabber_area_highlight", _filled_selected if on else _filled)
 		return
 	for color: StringName in BUTTON_COLORS:
 		control.add_theme_color_override(color, SELECTED if on else TEXT)
@@ -256,7 +269,8 @@ func _fit() -> void:
 	_margin.add_theme_constant_override(&"margin_left", 22 * unit)
 	_margin.add_theme_constant_override(&"margin_top", 20 * unit)
 	_margin.add_theme_constant_override(&"margin_bottom", 22 * unit)
-	_volume.custom_minimum_size = Vector2(120, 14) * unit
+	for slider: HSlider in _labels:
+		slider.custom_minimum_size = Vector2(120, 14) * unit
 	for box: StyleBoxFlat in [_slider, _filled, _filled_selected]:
 		box.content_margin_top = 2.0 * unit
 		box.content_margin_bottom = 2.0 * unit

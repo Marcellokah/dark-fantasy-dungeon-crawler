@@ -36,6 +36,7 @@ func _player(stream: AudioStreamWAV, volume_db: float) -> AudioStreamPlayer:
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume_db
+	player.bus = GameSettings.EFFECTS_BUS
 	add_child(player)
 	return player
 

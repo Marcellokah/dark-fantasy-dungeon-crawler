@@ -7,7 +7,7 @@ Dátum: 2027-01-02
 
 **Mit vett észre a QA, és hogyan javítottuk:** a naplók leírása és mintája nem ismerte az új mezőt, a hibaüzenet pedig nem mondta meg, milyen hosszú indoklás kell. Három részletre nem volt teszt: a statisztika kiírására, a tört számra és a hibás naplóra. Az elemzés 15 későbbre hagyott hibát írt, valójában 22 volt.
 
-**Ismert hiányok:** a számot a fejlesztő írja be, a valódiságát semmi nem ellenőrzi. A nyitott PR-eknek is pótolniuk kell a mezőt a következő ellenőrzésükhöz.
+**Ismert hiányok:** a számot a fejlesztő írja be, a valódiságát semmi nem ellenőrzi. Két apróságra nincs teszt: arra, hogy a statisztika csak a még nem elemzett naplókat összesíti, és a hibaüzenet 15 karakteres határára. A nyitott PR-eknek is pótolniuk kell a mezőt a következő ellenőrzésükhöz.
 
 ## Patch notes
 - Internal: Task logs now show whether the developer's tests were tried against deliberate mistakes. (#107)

@@ -27,6 +27,12 @@
       "found_by": "qa",
       "cause": "docs",
       "what": "az elemzés a későbbre hagyott hibák számából hetet kihagyott"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, ismert hiány: a statisztika szűrését és az üzenet 15 karakteres határát nem védi teszt"
     }
   ],
   "ci_only_failures": [],

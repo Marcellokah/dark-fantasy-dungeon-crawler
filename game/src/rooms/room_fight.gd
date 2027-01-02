@@ -54,7 +54,8 @@ func living() -> int:
 	return _enemies.filter(func(health: Health) -> bool: return health.current > 0).size()
 
 
-## inside: how many living players are in the room, of how many.
+## players: how many are alive. One who lies on the ground still counts, a dead one does not.
+## inside: how many of these are in the room.
 ## at_middle: whether one of them has reached the middle of the room.
 func advance(delta: float, inside: int, players: int, at_middle: bool) -> void:
 	_warning_left = maxf(0.0, _warning_left - delta)
@@ -82,18 +83,22 @@ func _wait_for_return(delta: float, inside: int) -> void:
 		_returned = false
 		return
 	_empty_for += delta
-	if _returned or _empty_for + ActionRunner.TIME_SLACK < _rules.return_delay:
+	if _empty_for + ActionRunner.TIME_SLACK < _rules.return_delay:
+		return
+	# Whoever is hurt from outside later, heals and returns again.
+	var hurt: Array[Health] = _enemies.filter(func(health: Health) -> bool:
+		return health.current > 0 and health.current < health.maximum())
+	if _returned and hurt.is_empty():
 		return
 	_returned = true
-	for health: Health in _enemies:
-		if health.current > 0:
-			health.refill()
+	for health: Health in hurt:
+		health.refill()
 	enemies_returned.emit()
 
 
 ## If all enemies that can be seen are dead, both kinds start: otherwise the fight would never end.
 func _is_ambush_due(inside: int, players: int, at_middle: bool) -> bool:
-	if inside == 0:
+	if inside == 0 or not _ambush.hidden.any(func(enemy: int) -> bool: return _enemies[enemy].current > 0):
 		return false
 	var visible: int = _enemies.size() - _ambush.hidden.size()
 	var fallen: int = _enemies.size() - living()

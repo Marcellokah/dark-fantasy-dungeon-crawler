@@ -46,6 +46,17 @@ func test_living_enemies_heal_after_five_seconds_alone() -> void:
 	assert_array(_events).is_equal(["returned"])
 
 
+func test_enemies_hurt_from_outside_heal_again() -> void:
+	var fight: RoomFight = _fight(3, NONE)
+	_kill(0)
+	_pass(fight, 6.0, 0)
+	assert_array(_events).is_equal(["returned"])
+	_enemies[1].hit(30.0)
+	_pass(fight, 1.0, 0)
+	assert_array(_health()).is_equal([0, 100, 100])
+	assert_array(_events).is_equal(["returned", "returned"])
+
+
 func test_one_player_inside_is_enough_to_keep_the_damage() -> void:
 	var fight: RoomFight = _fight(3, NONE)
 	_enemies[1].hit(30.0)
@@ -133,6 +144,16 @@ func test_the_door_waits_for_both_players() -> void:
 	assert_array(_events).is_equal(["ambush"])
 
 
+func test_the_door_does_not_wait_for_a_dead_player() -> void:
+	var fight: RoomFight = _fight(6, CLOSING)
+	for i: int in 3:
+		_kill(i)
+	_pass(fight, 5.0, 1, 2)
+	assert_array(_events).is_empty()
+	_pass(fight, STEP, 1, 1)
+	assert_array(_events).is_equal(["ambush"])
+
+
 func test_the_fallen_rise_when_half_of_the_others_are_dead() -> void:
 	var fight: RoomFight = _fight(6, RISING)
 	_kill(0)
@@ -147,6 +168,20 @@ func test_the_fallen_rise_when_half_of_the_others_are_dead() -> void:
 	_pass(fight, 6.0)
 	assert_array(_events).is_equal(["ambush", "returned"])
 	assert_bool(fight.is_hidden(5)).is_false()
+
+
+func test_no_ambush_starts_when_the_hidden_ones_are_dead() -> void:
+	for kind: SpecialPlan.Ambush in [CLOSING, RISING]:
+		var fight: RoomFight = _fight(6, kind)
+		for i: int in 6:
+			_kill(i)
+		_pass(fight, 1.0, 1, 1, true)
+		assert_array(_events).is_equal(["won"])
+
+
+func test_nothing_gives_an_ambush_away_when_nobody_hides() -> void:
+	assert_array(_setup(1, CLOSING).hidden).is_empty()
+	assert_array(_setup(1, CLOSING).signs).is_empty()
 
 
 func test_nothing_rises_in_an_empty_room() -> void:

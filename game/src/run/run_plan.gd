@@ -33,6 +33,11 @@ func next_zones(area: int) -> Array[StringName]:
 	return [zones[left], zones[right]]
 
 
+## Luck for what is decided once for a whole area.
+func area_random(area: int, purpose: StringName) -> RandomNumberGenerator:
+	return _random([&"area", area, purpose])
+
+
 ## Luck for the room behind one door. Each purpose, such as enemies or layout, has its own,
 ## so a change in one does not reshuffle the others.
 func room_random(area: int, room: int, door: int, purpose: StringName) -> RandomNumberGenerator:

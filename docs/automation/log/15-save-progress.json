@@ -2,8 +2,33 @@
   "issue": 15,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "engine-api",
+      "what": "Windowson a DirAccess.rename_absolute előbb törli a célt: sikertelen vagy félbeszakadt cserénél a régi mentés elveszik"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "performance",
+      "what": "minor: minden szerzés külön fájlírás, mediánban 14-15 ms a fő szálon"
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "minor: a New Game előtt betöltött fejlődés későbbi szerzése visszaírja a régi játékot"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: a fegyverazonosítók összevetése önmagával hasonlít"
+    }
+  ],
   "trial_breaks": {
     "total": 25,
     "missed": 0

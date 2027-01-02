@@ -367,3 +367,23 @@ func test_a_pause_also_stops_the_stagger_window() -> void:
 	_brain.runner.paused = false
 	_brain.receive(20.0)
 	assert_bool(_brain.runner.is_staggered()).is_true()
+
+
+func test_a_walk_that_begins_within_a_step_is_not_too_long() -> void:
+	_only_attack(0)
+	_run(0.01, FRONT * 2.0)
+	_brain.runner.advance(_brain.runner.current.duration() - 0.02)
+	_brain.advance(0.1, FRONT * 6.0)
+	assert_float(_brain.velocity.length() * 0.1).is_equal_approx(2.5 * 0.09, 0.005)
+
+
+func test_a_listener_can_end_the_step(kill: bool, test_parameters: Array = [[true], [false]]) -> void:
+	_only_attack(0)
+	_run(0.01, FRONT * 2.0)
+	_brain.runner.finished.connect(func(_done: CombatAction) -> void:
+		if kill:
+			_brain.receive(5000.0)
+		else:
+			_brain.runner.paused = true)
+	_brain.advance(3.0, FRONT * 6.0)
+	assert_vector(_brain.velocity).is_equal(Vector3.ZERO)

@@ -3,14 +3,29 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: a fegyverek listája a weapon_rules.tres-ben és a CharacterData.weapons-ben is megvan, a kettőt teszt nem veti össze",
+      "deferred_to": 15
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "other",
+      "what": "minor: a _whole_number a weapon_collection.gd-ben és a character_progress.gd-ben kissé eltérő másolat",
+      "deferred_to": 15
+    }
+  ],
   "trial_breaks": {
     "total": 35,
     "missed": 4
   },
   "ci_only_failures": [],
   "slow_steps": [
-    "36 próbarontás egyetlen másolattal: 705 s (a közös gép miatt legfeljebb 2 Godot futhatott egyszerre)"
+    "36 próbarontás (egy ártalmatlan rontás kikerült a listából, ezért a végleges szám 35) egyetlen másolattal: 705 s (a közös gép miatt legfeljebb 2 Godot futhatott egyszerre)"
   ],
   "repeated_manual_steps": [
     "a tools/mutate.mjs párhuzamosságát kívülről kellett korlátozni, mert nincs --jobs kapcsolója"

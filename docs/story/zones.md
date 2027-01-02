@@ -24,14 +24,15 @@ Minden zónának saját színei, saját faragása, saját fényforrása és egy 
 | 7 | Csontkápolna | Bone Chapel | csontfehér, alvadt vér | gyertyatenger | az elesett ellenfelek csontjából új épül |
 | 8 | Vak bánya | Blind Mine | fekete kő, lila kristály | csak a játékosok lámpája | eloltott lámpánál az ellenfél nem lát, de a játékos sem |
 | 9 | Gyökérszív | Root Heart | hús és gyökér, sötétvörös | lüktető erek | maga a pálya él, a folyosók összehúzódnak |
-| 10 | Fekete nap (**JAVASLAT**) | Black Sun | hibátlan sötét kő, halvány arany faragás | egy fekete nap koronája | minden felé húz: a por, az árnyék és talán a játékos is |
+| 10 | Fekete nap | Black Sun | hibátlan sötét kő, halvány arany faragás | egy fekete nap koronája | minden felé húz: a por, az árnyék és talán a játékos is |
 
 ## Útvonal
 Egy futam három zónán vezet át: egy felső, egy középső és egy alsó. Boss után két ajtó közül lehet választani. A Fekete nap nélkül ez 3 × 3 × 3 = 27 útvonal.
 
+A harmadik boss után a hős a Fekete nap kapujához ér. Ez csak a teljesen tiszta vagy a teljesen rothadt hősnek nyílik ki, két játékosnál az [endings.md](endings.md) szabálya dönt.
+
 ## Ami még nincs eldöntve
-- **JAVASLAT:** egyetlen város, amely lefelé épült. Minden nemzedék rátemette magát az előzőre, hogy elzárja, ami alatta volt. Lejjebb egyre régebbi bűnök vannak.
-- **JAVASLAT:** a Fekete nap titkos befejezés, külön feltétellel nyílik. Azt a napot temették el, amely elől a város lefelé épült.
+- **JAVASLAT:** minden nemzedék rátemette magát az előzőre, hogy elzárja, ami alatta volt. Lejjebb egyre régebbi bűnök vannak. Az már eldőlt, hogy a város a Fekete nap eltemetéséért épült lefelé ([bible.md](bible.md)).
 - **Elvetve:** a tisztán fehér csarnok. Próba után bántotta a szemet (2027-01-02).
 
 ## Sorrend

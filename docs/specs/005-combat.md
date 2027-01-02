@@ -13,9 +13,11 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 
 ### A játékos
 - Paladin, kard és pajzs: 120 élet, 100 állóképesség, 0 védelem. Az élet és a sebzés a 002-es specifikáció szabályai szerint működik.
-- Futás 4,5 m/s, sprint 6,5 m/s, blokkolva 2 m/s.
+- Futás 4,5 m/s, sprint 6,5 m/s, blokkolva 2 m/s. Ha a sprint és a pajzs gombját egyszerre tartja nyomva, a pajzs az erősebb: 2 m/s, és a sprint nem fogyaszt.
 - Művelet az ütés, a döfés, a gurulás és a hárítás. Egyszerre egy fut.
 - Ha a játékos legfeljebb 0,2 másodperccel azelőtt nyom gombot, hogy az új művelet elindulhatna, akkor az a lehető legkorábban elindul. A korábban nyomott gomb elvész. Több közül az utolsó számít, sebződéskor törlődik.
+- **Mozgás:** művelet és tántorgás közben a mozgás gombja nem mozgat. A könnyű ütés 0,6, a nehéz 1,0 métert visz előre az előkészület alatt, de az ellenféltől 1 méterre megáll. A döfés és a hárítás nem visz előre.
+- **Fordulás:** ütésnél csak az előkészület alatt, másodpercenként legfeljebb 360 fokkal. Célkövetésnél a célpont felé, nélküle a mozgás gombjának irányába; ha az nincs nyomva, az irány nem változik. A találati idő kezdetétől a művelet végéig nem fordul.
 - A pajzs nem művelet: addig van fent, amíg a gombot nyomva tartja. Művelet és tántorgás közben lent van, utána magától visszaemelkedik.
 
 ### Egy pillanatban történő események
@@ -32,10 +34,10 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 | Nehéz | 0,65 s | 0,15 s | 0,60 s | 40 | 30 |
 | Döfés hárítás után | 0,40 s | 0,10 s | 0,70 s | 60 | 0 |
 
-- Hatótáv a két alak középpontja között: könnyű 2,2 m és 110 fokos ív, nehéz 2,4 m és 90 fokos ív.
+- A találatot a távolság és a szög dönti el a teljes találati idő alatt, a penge csak látvány. Hatótáv a két alak középpontja között: könnyű 2,2 m és 110 fokos ív, nehéz 2,4 m és 90 fokos ív.
 - A könnyű ütések hármas sorozatot alkotnak. A sorozat folytatódik, ha a következő könnyű ütés legfeljebb 0,3 másodperccel a visszatérés vége után elindul. Nehéz ütés, gurulás, hárítás, döfés vagy sebződés után elölről indul.
 - Az ütést a játékos nem szakíthatja meg. Kivétel a visszatérés második fele, ahonnan gurulás indulhat.
-- Találatkor a két érintett alak mozdulata rövid időre megáll (könnyű ütésnél 0,06, nehéznél 0,10 másodperc), szikra és hang jelzi a találatot. A világ és a többi szereplő közben nem áll meg.
+- Találatkor a két érintett alak mozdulata rövid időre megáll (könnyű ütésnél 0,06, nehéznél 0,10 másodperc), szikra és hang jelzi a találatot. Ezalatt a két alak minden harci számlálója is áll, a világ és a többi szereplő nem. A csontváz nagy ütése, a döfés és a hárítás 0,10, a csontváz többi ütése és a blokkolás 0,06 másodpercet kap. Az elfogadási feltételek idői megakadás nélkül értendők.
 
 ### Állóképesség
 - Gurulás 22, hárítás 10, sprint 12 másodpercenként. A blokkolt ütés annyiba kerül, amennyi a sebzése.
@@ -49,10 +51,10 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 - A 0,05. és a 0,40. másodperc között sebezhetetlen.
 
 ### Pajzs és hárítás
-- A felemelt pajzs teljesen kivédi az elölről jövő ütést. Elölről: a támadó iránya legfeljebb 60 fokkal tér el balra vagy jobbra attól, amerre a játékos néz. A hárításra és a döfésre ugyanez a szög érvényes.
+- A felemelt pajzs teljesen kivédi az elölről jövő ütést. Elölről: a támadó iránya legfeljebb 60 fokkal tér el balra vagy jobbra attól, amerre a játékos néz. A hárításra ugyanez a szög érvényes.
 - **Hárítás:** külön gomb. A lenyomás utáni 0,08. és 0,28. másodperc között hárít, a teljes művelet 0,7 másodperc.
 - Sikeres hárításnál a játékos nem sebződik, az ellenfél 2 másodpercig védtelen: nem mozog és nem támad.
-- **Döfés:** ha ezalatt elölről, 2,5 méteren belülről könnyű ütést indít, döfés lesz belőle, és közben sebezhetetlen. Az ellenfél a döfés végéig védtelen marad akkor is, ha a 2 másodperc közben letelik, utána magához tér. Egy hárítás után egy döfés jár.
+- **Döfés:** ha ezalatt az ellenfél felé nézve (legfeljebb 60 fok eltéréssel), 2,5 méteren belülről könnyű ütést indít, döfés lesz belőle. Az biztosan talál, és közben a játékos sebezhetetlen. Nem számít, hogy a csontváz melyik oldalán áll. Az ellenfél a döfés végéig védtelen marad akkor is, ha a 2 másodperc közben letelik. A döfés végén mindig magához tér, akkor is, ha a 2 másodpercből még maradna. Egy hárítás után egy döfés jár.
 - Rosszul időzített hárításnál az ütés teljesen talál.
 
 ### Sebződés
@@ -75,7 +77,7 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 | Célkövetés | Q vagy középső egérgomb | jobb kar benyomva |
 | Menü | Esc | Start |
 
-A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert két játékosnál sem állhatna. Amíg a menü nyitva van, a harci gombok nem működnek.
+A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert két játékosnál sem állhatna. Amíg a menü nyitva van, a karakter nem mozog, nem véd, és nem indít semmit. A már futó művelet végigmegy.
 
 ### Az ellenfél: kardos csontváz (Skeleton Swordsman)
 - 80 élet, 0 védelem, 2,5 m/s. 12 méteren belül veszi észre a játékost, vagy ha megütik.
@@ -89,7 +91,7 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 - A kardja 2,4 méterig ér. A kettős csapás két külön csapásnak számít.
 
 - 2,2 méteren belülről támad, két támadás között 0,6–1,4 másodpercet vár. Ugyanaz a támadás legfeljebb kétszer jön egymás után, ezért a tényleges arányok kicsit eltérnek a táblázattól.
-- Előkészület közben lassan a játékos felé fordul. Amikor a kard elindul, már nem fordul, így ki lehet lépni előle.
+- Támadás közben egy helyben áll. Előkészület közben másodpercenként legfeljebb 120 fokkal a játékos felé fordul. Amikor a kard elindul, már nem fordul, így ki lehet lépni előle.
 - Mindhárom támadásnak jól felismerhető, eltérő mozdulata van. Mindhárom kivédhető, hárítható és kikerülhető.
 - **Kibillentés:** ha 3 másodpercen belül legalább 40 sebzést kap, 0,8 másodpercre megtántorodik, és a támadása megszakad. A tántorgás végétől 3 másodpercig nem billenthető ki újra, és az addig kapott sebzés később sem számít bele. Védtelen állapotban sem számít, így a döfés nem billenti ki. A hárítás mindig működik.
 
@@ -98,7 +100,7 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 - A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt.
 - A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol.
 - Halálkor „YOU DIED” felirat, 3 másodperc múlva a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
-- Győzelemkor „VICTORY” felirat, és egy gombbal újrakezdhető.
+- Győzelemkor „VICTORY” felirat, és Enterrel, kontrolleren az A gombbal újrakezdhető.
 - Egy menet egyszer ér véget. Ha a játékos kilép a menübe, a várakozó újraindítás elmarad.
 - Gyógyulás ebben a változatban nincs.
 
@@ -150,6 +152,11 @@ Most csak a szabályok készülnek el, jelenet nélkül. A játékban a hálóza
 37. Ha 3 másodpercig fut, akkor 13,5 métert halad, sprintelve 19,5 métert (±0,2). Egy gurulás 4 méter (±0,1). 30 és 144 FPS mellett is.
 38. Ha a célkövetés be van kapcsolva, és fal takarja az ellenfelet, akkor 0,5 másodperc után még követi, 1,1 másodperc után már nem.
 39. Ha nyitott menünél megnyomja a gurulás gombját, akkor a karakter nem gurul, a csontváz viszont közben tovább mozog.
+40. Ha végig nyomva tartja az előre gombot, akkor egy könnyű ütés alatt összesen 0,6, egy nehéz alatt 1,0 métert halad (±0,05), ha nincs előtte semmi. Hárítás és tántorgás alatt 0 métert.
+41. Ha célkövetés nélkül könnyű ütést indít, és közben az irányára merőlegesen tartja a mozgás gombját, akkor az ütés 90 fokkal elfordulva talál. Ha csak a találati idő kezdete után nyomja meg, akkor az irány nem változik.
+42. Ha a sprint és a pajzs gombját egyszerre tartja nyomva, akkor 2 másodperc alatt 4 métert halad (±0,1), és az állóképessége nem csökken.
+43. Ha a játékos 90 fokkal oldalt áll, amikor a csontváz gyors vágást kezd, akkor a csontváz 60 fokot fordul (±3), és a találati idő alatt már nem fordul.
+44. Ha 2,4 méterről, a védtelen csontváz felé nézve indít döfést, akkor a döfés eltalálja. 2,6 méterről sima könnyű ütés lesz belőle.
 
 ## Emberi próba
 Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet megítélni.
@@ -175,11 +182,11 @@ Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet m
 |---|---|---|---|---|
 | #35 | műveletek időzítése és állóképesség | 1, 2, 4, 28, 29, 30 | nincs | – |
 | #36 | gurulás, pajzs, hárítás és megtántorodás szabályai | 6, 7, 8, 9, 22, 23, 24, 25 | #35 | – |
-| #37 | ütések találata, sorozat és döfés | 3, 5, 10, 26, 27, 36 | #36, #38 | – |
-| #38 | a csontváz döntései és kibillentése | 9, 13, 14, 35 | #35 | – |
+| #37 | ütések találata, sorozat és döfés | 3, 5, 10, 26, 27, 36, 44 | #36, #38 | – |
+| #38 | a csontváz döntései és kibillentése | 9, 13, 14, 35, 43 | #35 | – |
 | #39 | a felélesztés szabályai | 20, 21 | nincs | – |
 | #40 | kamera és célkövetés | 11, 12, 38 | nincs | `combat_camera.tscn` |
-| #41 | a paladin mozgása, irányítása és mozdulatai | 18, 37 | #37, #40 | `paladin.tscn` |
+| #41 | a paladin mozgása, irányítása és mozdulatai | 18, 37, 40, 41, 42 | #37, #40 | `paladin.tscn` |
 | #42 | a kardos csontváz modellje és viselkedése | 15 | #37, #38 | `skeleton_swordsman.tscn` |
 | #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 18, 19, 31, 32, 33, 34, 39 | #40, #41, #42 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
 | #44 | a találatok súlya (megakadás, szikra, hangok) | emberi próba | #43 | `duel_hall.tscn` |

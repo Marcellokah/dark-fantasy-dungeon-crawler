@@ -9,4 +9,4 @@ windup = 0.08
 active = 0.2
 recovery = 0.42
 stamina_cost = 10.0
-
+guard = 2

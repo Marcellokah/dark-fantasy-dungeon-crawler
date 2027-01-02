@@ -62,7 +62,7 @@ func test_stopping_for_a_moment_needs_no_new_press() -> void:
 
 func test_shield_is_stronger_than_sprint() -> void:
 	_stamina.sprint_held = true
-	_stamina.shield_raised = true
+	_stamina.shield_held = true
 	_run(2.0)
 	assert_bool(_stamina.is_sprinting()).is_false()
 	_assert_stamina(100.0)
@@ -122,3 +122,21 @@ func test_changes_are_reported() -> void:
 	assert_array(seen).is_equal([82.0])
 	_run(1.0)
 	assert_float(seen.back()).is_equal_approx(98.0, 0.01)
+
+
+func test_sprint_may_run_out_within_one_step() -> void:
+	_stamina.spend(76.0)
+	_stamina.sprint_held = true
+	_stamina.advance(4.0)
+	# 2 s of sprint, 0.6 s pause, then 1.4 s of refilling.
+	_assert_stamina(56.0)
+
+
+func test_no_sprint_while_staggered() -> void:
+	var runner: ActionRunner = ActionRunner.new(_stamina)
+	_stamina.sprint_held = true
+	runner.stagger(0.5)
+	assert_bool(_stamina.is_sprinting()).is_false()
+	runner.advance(0.5)
+	_assert_stamina(100.0)
+	assert_bool(_stamina.is_sprinting()).is_true()

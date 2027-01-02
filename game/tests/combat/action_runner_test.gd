@@ -202,7 +202,7 @@ func test_stamina_refills_slower_behind_a_raised_shield(
 	_runner.request(LIGHT)
 	_run(0.75)
 	_assert_stamina(50.0)
-	_stamina.shield_raised = raised
+	_stamina.shield_held = raised
 	_run(1.6)
 	_assert_stamina(expected)
 
@@ -308,3 +308,66 @@ func test_interrupting_while_a_remembered_roll_takes_over_starts_nothing() -> vo
 	_run(0.5)
 	assert_bool(_runner.is_busy()).is_false()
 	assert_array(_log).is_equal(["start light", "finish light"])
+
+
+func test_a_heavy_attack_cannot_be_cancelled_just_before_the_limit() -> void:
+	_runner.request(HEAVY)
+	_run(1.05)
+	assert_bool(_runner.request(ROLL)).is_false()
+	assert_object(_runner.current).is_same(HEAVY)
+
+
+func test_restarting_while_an_action_is_cancelled_counts_once() -> void:
+	_runner.request(LIGHT)
+	_run(LIGHT_RECOVERY_START + 0.2)
+	_runner.finished.connect(
+			func(_done: CombatAction) -> void:
+				_runner.interrupt()
+				_runner.request(ROLL),
+			CONNECT_ONE_SHOT)
+	_runner.request(ROLL)
+	assert_array(_log).is_equal(["start light", "finish light", "start roll"])
+	_assert_stamina(60.0)
+
+
+func test_stagger_interrupts_and_blocks_for_its_time(
+		fps: int, test_parameters: Array = [[10], [60], [144]]) -> void:
+	_runner.request(LIGHT)
+	_runner.advance(0.1)
+	_runner.stagger(0.5)
+	assert_bool(_runner.is_busy()).is_false()
+	assert_bool(_runner.request(LIGHT)).is_false()
+	_runner.advance(0.35)
+	assert_bool(_runner.request(ROLL)).is_false()
+	# The remembered roll starts when the stagger ends, 0.15 s from here.
+	_run(0.5, fps)
+	assert_object(_runner.current).is_same(ROLL)
+	assert_float(_runner.elapsed).is_equal_approx(0.35, 0.02)
+
+
+func test_stamina_refills_during_a_stagger() -> void:
+	_stamina.spend(50.0)
+	_runner.stagger(1.0)
+	_runner.advance(1.0)
+	_assert_stamina(66.0)
+
+
+func test_advance_returns_the_unused_time() -> void:
+	assert_float(_runner.advance(0.1)).is_equal_approx(0.1, 0.0001)
+	_runner.request(LIGHT)
+	assert_float(_runner.advance(0.5)).is_equal(0.0)
+	assert_float(_runner.advance(0.3)).is_equal_approx(0.05, 0.0001)
+	_runner.stagger(0.2)
+	assert_float(_runner.advance(0.1)).is_equal(0.0)
+	assert_float(_runner.advance(0.3)).is_equal_approx(0.2, 0.0001)
+
+
+func test_phase_time_left() -> void:
+	assert_float(_runner.phase_time_left()).is_equal(0.0)
+	_runner.request(LIGHT)
+	_run(0.1)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.2, 0.0001)
+	_run(0.25)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.05, 0.0001)
+	_run(0.1)
+	assert_float(_runner.phase_time_left()).is_equal_approx(0.3, 0.0001)

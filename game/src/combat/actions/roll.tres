@@ -10,3 +10,4 @@ active = 0.35
 recovery = 0.25
 stamina_cost = 22.0
 cancels_recovery = true
+guard = 1

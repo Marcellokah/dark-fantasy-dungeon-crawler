@@ -2,7 +2,7 @@
   "issue": 95,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 1,
@@ -21,6 +21,12 @@
       "found_by": "qa",
       "cause": "logic",
       "what": "üres projectPath az aktuális mappának számított"
+    },
+    {
+      "round": 2,
+      "found_by": "qa+reviewer",
+      "cause": "test-wrong",
+      "what": "a Windowsra szűkített tesztet a tesztvédelem kihagyottnak látta"
     }
   ],
   "ci_only_failures": [],

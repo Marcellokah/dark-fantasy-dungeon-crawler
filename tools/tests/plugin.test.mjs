@@ -34,9 +34,8 @@ test('a plugin for another folder does not count', () => {
   assert.equal(installed(list({ scope: 'project', projectPath: '' }), process.cwd()), false, 'an empty path is not this folder');
   assert.equal(installed({ version: 2, plugins: { 'other@market': [{ scope: 'user' }] } }), false);
 });
-test('Windows paths match in any letter case', { skip: process.platform !== 'win32' }, () => {
-  assert.equal(installed(list({ scope: 'project', projectPath: ROOT.toUpperCase() })), true);
-  assert.equal(installed(list({ scope: 'project', projectPath: ROOT.toLowerCase() })), true);
+test('only Windows ignores the letter case of a path', () => {
+  assert.equal(installed(list({ scope: 'project', projectPath: ROOT.toUpperCase() })), process.platform === 'win32');
 });
 test('a missing or damaged list means not installed, never a crash', () => {
   for (const content of [undefined, '', '{', 'null', '[]', { plugins: null }, list(null), list({}), { plugins: { [PLUGIN]: 'x' } }]) {

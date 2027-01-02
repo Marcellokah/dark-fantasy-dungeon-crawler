@@ -1,9 +1,11 @@
 class_name CharacterData
 extends Resource
-## One playable character: names, base values, weapons and skills. How they work lives elsewhere.
+## One character: names, base values, weapons and skills. How they work lives elsewhere.
 
 @export var id: StringName = &""
 @export var display_name: String = ""
+## Off while the character is still being made: it is shown in the Hub, but cannot be chosen.
+@export var ready_to_play: bool = false
 @export_range(1.0, 1000.0) var base_health: float = 100.0
 @export_range(1.0, 1000.0) var base_stamina: float = 100.0
 ## The first one is the starting weapon.

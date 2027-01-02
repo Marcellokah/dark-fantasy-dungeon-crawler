@@ -189,16 +189,26 @@ test('crop and measure work from the command line', () => {
   try {
     const file = join(dir, 'a.png');
     writeFileSync(file, encodePng(image([[RED, GREY], [GREY, [255, 255, 255, 255]]])));
-    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'tools/assets.mjs'), ...args], { encoding: 'utf8' });
+    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'tools/assets.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
     const out = join(dir, 'new', 'part.png');
+    const size = (path) => { const { width, height } = decodePng(readFileSync(path)); return [width, height]; };
     assert.equal(run('crop', file, '--area', '1,0,1,2', '--zoom', '4', '--out', out).status, 0);
     const part = decodePng(readFileSync(out));
     assert.deepEqual([part.width, part.height, [...part.rgba.subarray(0, 4)]], [4, 8, GREY]);
+    assert.equal(run('crop', file, '--area', '0,0,2,1').status, 0);
+    assert.deepEqual(size(join(dir, '.qa/crop.png')), [8, 4], 'enlarged 4 times into .qa unless told otherwise');
+    assert.equal(run('sheet', file).status, 0);
+    assert.deepEqual(size(join(dir, '.qa/sheet.png')), [216, 216]);
+    assert.equal(run('sheet', file, file, file, '--columns', '2', '--cell', '20').status, 0);
+    assert.deepEqual(size(join(dir, '.qa/sheet.png')), [76, 76]);
+    const uneven = join(dir, 'uneven.png');
+    writeFileSync(uneven, encodePng(image([[[0, 0, 0, 255], [6, 40, 200, 255]]])));
+    assert.match(run('measure', uneven).stdout, /colour=#031464 brightness=0\.087 \(0\.000-0\.174\)/);
     assert.match(run('measure', file, '--area', '1,1,1,1').stdout, /area=1,1,1,1 colour=#ffffff brightness=1\.000 \(1\.000-1\.000\)\s+RESULT: PASS/);
     assert.match(run('measure', file, file).stdout, /(area=0,0,2,2 [^\n]+\s+[^\n]*){2}RESULT: PASS/);
     for (const [bad, why] of [[['crop', file], /needs one file and --area/], [['crop', file, file, '--area', '0,0,1,1'], /needs one file/], [['crop', file, '--area', '1,1,2,2', '--out', out], /does not fit/],
       [['crop', file, '--area', '0,0,1,1', '--zoom', '0'], /--zoom/], [['crop', file, '--area', '0,0,1,1', '--out', dir], /cannot write the crop/], [['measure', file, '--zoom', '2'], /measure does not use --zoom/],
-      [['measure', file, '--area', '9,9,1,1'], /does not fit/], [['measure', join(dir, 'missing.png')], /missing/], [['check', file, '--area', '0,0,1,1'], /check does not use --area/]]) {
+      [['measure', file, '--area', '9,9,1,1'], /does not fit/], [['measure', join(dir, 'missing.png')], /missing/], [['check', file, '--area', '0,0,1,1'], /check does not use --area/], [['sheet', file, '--zoom', '2'], /sheet does not use --zoom/]]) {
       const r = run(...bad);
       assert.equal(r.status, 1, bad.join(' '));
       assert.match(r.stdout, /RESULT: FAIL/, bad.join(' '));

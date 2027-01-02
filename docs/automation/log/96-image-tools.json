@@ -2,8 +2,21 @@
   "issue": 96,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "docs",
+      "what": "a leírás 4-szeres alapnagyítást sejtetett, valójában 1 volt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a measure kiírását és a sheet parancssori kapcsolóit nem védte teszt"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

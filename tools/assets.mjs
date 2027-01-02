@@ -51,7 +51,7 @@ if (mode === 'crop' && (files.length !== 1 || values.area === undefined)) fail('
 if (values.size !== undefined && !/^[1-9]\d*x[1-9]\d*$/.test(values.size)) fail('--size must look like 16x16');
 const rules = { size: values.size, alpha: values.alpha, maxColors: count('max-colors', values['max-colors'], 1e9), pixelArt: values['pixel-art'] };
 const layout = { columns: count('columns', values.columns, 64), cell: count('cell', values.cell, 1024) };
-const zoom = count('zoom', values.zoom, 64);
+const zoom = count('zoom', values.zoom ?? '4', 64);
 const out = values.out ?? `.qa/${mode}.png`;
 
 const images = [];

@@ -27,6 +27,13 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "minor: nem volt teszt a gravitációra, a játékossal ütközésre, a megkezdett ütés végére a játékos halálakor, a nulla hosszú visszatérésre és az elforgatott figura lépésére"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "minor: a csontváz esés közben átmenetileg a padló alá süllyed, mert a pózok egyenesen keverednek",
+      "deferred_to": 43
     }
   ],
   "trial_breaks": {

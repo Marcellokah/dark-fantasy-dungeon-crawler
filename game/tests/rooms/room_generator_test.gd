@@ -107,6 +107,13 @@ func test_the_check_names_the_broken_rule() -> void:
 	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
 		room.placement.centers[1] = Vector2(25.5, 19.5)
 	)).contains_exactly(["group 1 has no free space"])
+	# A slope of one level is fine, a ledge is not.
+	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
+		room.layout.carve(Rect2i(24, 0, 4, 40), 1)
+	)).is_empty()
+	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
+		room.layout.carve(Rect2i(24, 0, 4, 40), 2)
+	)).contains_exactly(["group 1 has no free space"])
 	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
 		room.layout.blocks.clear()
 	)).contains_exactly(["there is no landmark"])

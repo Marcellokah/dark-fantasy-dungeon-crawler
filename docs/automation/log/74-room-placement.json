@@ -51,6 +51,18 @@
       "found_by": "reviewer",
       "cause": "docs",
       "what": "a nyitó szoba 7-es határa nem volt JAVASLAT, és hiányzott a specifikációból"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor, a #77-re marad: az ellenőrző nem nevezi meg a lejtőn álló tárgyat"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, a #77-re marad: a rálátás-szűrő második átlóját nem fogja meg teszt"
     }
   ],
   "ci_only_failures": [],

@@ -1,6 +1,6 @@
 # A világ
 
-Még nincs játékkoncepció. Ami eddig biztos: dark fantasy, souls-szerű, dungeon crawler, low poly.
+Még nincs játékkoncepció. Ami eddig biztos: dark fantasy, souls-szerű, dungeon crawler, kockás 3D világ pixelart textúrákkal.
 
 ## Hangulat
 

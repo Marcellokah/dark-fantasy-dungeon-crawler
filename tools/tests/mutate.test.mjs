@@ -57,7 +57,7 @@ test('each run really gets its own user:// folder', async (t) => {
     rmSync(dir, { recursive: true, force: true });
   });
   for (const name of ['a', 'b']) {
-    const { out } = await runWithOwnUserData(['-p', 'process.env.APPDATA + "|" + process.env.XDG_DATA_HOME'], join(dir, name));
+    const { out } = await runWithOwnUserData(['-p', 'process.env.APPDATA + "|" + process.env.XDG_DATA_HOME', '--', '--import'], join(dir, name));
     assert.equal(out.trim(), `${join(dir, name)}|${join(dir, name)}`);
     assert.equal(existsSync(join(dir, name)), true);
   }

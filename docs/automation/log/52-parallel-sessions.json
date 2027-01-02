@@ -1,0 +1,38 @@
+{
+  "issue": 52,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 2,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a hibás vagy félbeszakadt importot senki nem vette észre"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a /build a saját új ágát másik sessionnek nézhette"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "a félúton leállított import késznek látszott"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "hibás importnál a tesztfuttató eredménysor nélkül állt le"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

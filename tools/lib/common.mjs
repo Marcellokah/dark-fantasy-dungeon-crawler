@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,8 +31,40 @@ export function findGodot() {
   return null;
 }
 
+const importMark = (game) => join(game, '.godot', 'import-finished');
+function markImported(game) {
+  mkdirSync(join(game, '.godot'), { recursive: true });
+  writeFileSync(importMark(game), '');
+}
+
+/**
+ * A fresh worktree has no import cache: without it scripts and textures do not load, so it is made first.
+ * start(args) runs Godot. Godot fills .godot from the first second, so an import that was killed looks
+ * finished: only our own mark, written after a successful one, counts.
+ */
+export async function ensureImported(start, game = GAME) {
+  const cache = join(game, '.godot');
+  if (existsSync(importMark(game))) return;
+  const made = await start(['--headless', '--path', game, '--import']);
+  if (made.code === 0) { markImported(game); return; }
+  // A half-made cache would hide the problem from the next run.
+  rmSync(cache, { recursive: true, force: true, maxRetries: 5 });
+  throw new Error(`The first import failed (exit ${made.code}${made.timedOut ? ', timeout' : ''}):\n${made.out.trim().slice(-2000)}`);
+}
+
+// Shared by every call in this process: two imports at once would spoil each other.
+let importing;
+export const importOnce = () => (importing ??= ensureImported(startGodot));
+
 /** Runs Godot and captures its output. A hang is killed and reported as a failure. */
-export function runGodot(args, { timeoutMs = 120_000, env = {} } = {}) {
+export async function runGodot(args, options = {}) {
+  if (!args.includes('--import')) await importOnce();
+  const result = await startGodot(args, options);
+  if (args.includes('--import') && args.includes(GAME) && result.code === 0) markImported(GAME);
+  return result;
+}
+
+function startGodot(args, { timeoutMs = 120_000, env = {} } = {}) {
   const bin = findGodot();
   if (!bin) throw new Error(`Godot ${GODOT_VERSION} not found. Set GODOT_BIN or run: node tools/doctor.mjs`);
   return new Promise((resolve, reject) => {

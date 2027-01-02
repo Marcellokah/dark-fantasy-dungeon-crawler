@@ -6,7 +6,7 @@
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GAME, option, runGodot, runWithOwnUserData } from './lib/common.mjs';
+import { GAME, importOnce, option, runGodot, runWithOwnUserData } from './lib/common.mjs';
 
 const suite = option('suite', 'res://tests');
 const jobs = Number(option('jobs', Math.max(1, Math.min(8, Math.floor(availableParallelism() / 2)))));
@@ -14,8 +14,17 @@ if (!Number.isInteger(jobs) || jobs < 1) { console.log('RESULT: FAIL - --jobs mu
 const problems = [];
 const started = Date.now();
 
-const importRun = process.argv.includes('--no-import') ? { code: 0, out: '' } : await runGodot(['--headless', '--path', GAME, '--import']);
-if (importRun.code !== 0) problems.push(`import failed (exit ${importRun.code}${importRun.timedOut ? ', timeout' : ''})`);
+// Without a finished import nothing below can be trusted, so stop here.
+let importRun = { code: 0, out: '' };
+try {
+  if (process.argv.includes('--no-import')) await importOnce();
+  else importRun = await runGodot(['--headless', '--path', GAME, '--import']);
+} catch (e) { importRun = { code: 1, out: e.message }; }
+if (importRun.code !== 0) {
+  console.log(importRun.out.trim().slice(-4000));
+  console.log(`RESULT: FAIL - import failed (exit ${importRun.code}${importRun.timedOut ? ', timeout' : ''})`);
+  process.exit(1);
+}
 
 rmSync(join(GAME, 'reports'), { recursive: true, force: true });
 const testFiles = suite.endsWith('.gd') ? [suite] : readdirSync(join(GAME, suite.replace('res://', '')), { recursive: true })

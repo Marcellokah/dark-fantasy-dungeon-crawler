@@ -80,6 +80,6 @@ func _build_particles() -> void:
 	var sparks: ParticleCloud = ParticleCloud.sparks(look.torch_color.lerp(Color("ff5a12"), 0.6), 4.0, Vector3.ONE * 0.04, 48, 2.8, Vector3(0.4, 0.2, 0.4))
 	sparks.position.y = 0.6
 	add_child(sparks.fly(Vector3.UP, 1.5, 22.0, Vector3(0.12, 0.2, -0.05), 1.4))
-	var smoke: ParticleCloud = ParticleCloud.puffs(look.smoke_color, 0.4, 0.9, 22, 5.0, Vector3(0.3, 0.1, 0.3))
+	var smoke: ParticleCloud = ParticleCloud.puffs(look.smoke_color, 0.6, 0.9, 26, 5.0, Vector3(0.3, 0.1, 0.3))
 	smoke.position.y = 1.5
 	add_child(smoke.fly(Vector3.UP, 0.8, 12.0, Vector3(0.05, 0, -0.03), 0.5))

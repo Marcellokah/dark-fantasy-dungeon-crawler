@@ -34,4 +34,4 @@ mist_color = Color(0.4862745, 0.5254902, 0.44705883, 1)
 haze_density = 0.004
 mist_density = 0.5
 mist_height = 0.28
-smoke_color = Color(0.16470589, 0.16470589, 0.14117648, 1)
+smoke_color = Color(0.37, 0.38, 0.33, 1)

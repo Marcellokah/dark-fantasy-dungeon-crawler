@@ -27,6 +27,8 @@ func test_one_ground_mist_lies_on_the_cliff() -> void:
 	assert_bool(AABB(volume.position - volume.size * 0.5, volume.size).has_point(Vector3(1.3, 0.1, 0))).is_true()
 	assert_float((volume.material as ShaderMaterial).get_shader_parameter(&"density")).is_equal_approx(backdrop.look.mist_density, 0.001)
 	assert_float(backdrop.look.mist_density).is_greater(0.0)
+	assert_float((volume.material as ShaderMaterial).get_shader_parameter(&"height")).is_equal_approx(backdrop.look.mist_height, 0.001)
+	assert_float(backdrop.look.mist_height).is_greater(0.0)
 	var world: WorldEnvironment = backdrop.find_children("*", "WorldEnvironment", true, false)[0]
 	assert_bool(world.environment.volumetric_fog_enabled).is_true()
 
@@ -35,6 +37,12 @@ func test_fire_throws_sparks_and_smokes() -> void:
 	var fire: Node3D = _open(self).get_node("World/Campfire")
 	assert_array(_clouds_near(fire, ParticleCloud.SPARK)).is_not_empty()
 	assert_array(_clouds_near(fire, ParticleCloud.PUFF)).is_not_empty()
+	var smoke: Array[Node] = _clouds_near(fire, ParticleCloud.PUFF)
+	# Smoke as dark as the night behind it cannot be seen.
+	var look: MenuLook = (fire as Campfire).look
+	assert_float(look.smoke_color.get_luminance()).is_greater(look.fog_color.get_luminance() * 1.5)
+	var material: ShaderMaterial = (smoke[0] as GPUParticles3D).draw_pass_1.surface_get_material(0)
+	assert_float(material.get_shader_parameter(&"opacity")).is_greater_equal(0.5)
 
 
 func test_ash_drifts_over_the_whole_cliff() -> void:
@@ -67,6 +75,13 @@ func test_light_and_air_are_never_blue() -> void:
 	for key: StringName in [&"zenith", &"horizon", &"moon_color", &"halo_color", &"cloud_color"]:
 		colors.append(sky.get_shader_parameter(key))
 	assert_int(colors.size()).is_equal(10)
+	var sheets: int = 0
+	for node: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
+		var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if material != null and material.shader.resource_path.ends_with("fog_sheet.gdshader"):
+			colors.append(material.get_shader_parameter(&"tint"))
+			sheets += 1
+	assert_int(sheets).is_equal(6)
 	for color: Color in colors:
 		assert_float(color.b).override_failure_message("%s is blue" % color.to_html(false)).is_less_equal(color.g * 1.1)
 

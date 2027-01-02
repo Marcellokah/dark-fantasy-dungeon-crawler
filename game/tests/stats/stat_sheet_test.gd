@@ -121,3 +121,16 @@ func test_editing_a_modifier_later_does_not_change_the_sheet() -> void:
 	sheet.add(&"helmet", [modifier])
 	modifier.amount = 0.0
 	assert_float(sheet.value(DEFENCE)).is_equal(6.0)
+
+
+func test_a_flat_penalty_above_the_base_value_stops_at_zero() -> void:
+	var sheet: StatSheet = _sheet()
+	sheet.add(&"curse", [StatModifier.flat(DAMAGE, -30.0)])
+	assert_float(sheet.value(DAMAGE)).is_equal(0.0)
+
+
+func test_changing_the_base_values_later_does_not_change_the_sheet() -> void:
+	var base: Dictionary[StatModifier.Stat, float] = {DAMAGE: 20.0}
+	var sheet: StatSheet = StatSheet.new(base)
+	base[DAMAGE] = 50.0
+	assert_float(sheet.value(DAMAGE)).is_equal(20.0)

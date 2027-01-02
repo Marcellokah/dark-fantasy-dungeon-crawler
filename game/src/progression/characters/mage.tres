@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/progression/named_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="staff"]
+script = ExtResource("2")
+id = &"staff"
+display_name = "Staff"
+
+[sub_resource type="Resource" id="spellbook"]
+script = ExtResource("2")
+id = &"spellbook"
+display_name = "Spellbook"
+
+[sub_resource type="Resource" id="bladed_staff"]
+script = ExtResource("2")
+id = &"bladed_staff"
+display_name = "Bladed Staff"
+
+[sub_resource type="Resource" id="flame_burst"]
+script = ExtResource("2")
+id = &"flame_burst"
+display_name = "Flame Burst"
+
+[sub_resource type="Resource" id="frost_ring"]
+script = ExtResource("2")
+id = &"frost_ring"
+display_name = "Frost Ring"
+
+[sub_resource type="Resource" id="blink"]
+script = ExtResource("2")
+id = &"blink"
+display_name = "Blink"
+
+[sub_resource type="Resource" id="meteor"]
+script = ExtResource("2")
+id = &"meteor"
+display_name = "Meteor"
+
+[resource]
+script = ExtResource("1")
+id = &"mage"
+display_name = "Mage"
+base_health = 70.0
+base_stamina = 90.0
+weapons = Array[ExtResource("2")]([SubResource("staff"), SubResource("spellbook"), SubResource("bladed_staff")])
+skills = Array[ExtResource("2")]([SubResource("flame_burst"), SubResource("frost_ring"), SubResource("blink"), SubResource("meteor")])

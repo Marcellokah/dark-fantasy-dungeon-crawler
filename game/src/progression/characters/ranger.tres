@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/progression/named_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="longbow"]
+script = ExtResource("2")
+id = &"longbow"
+display_name = "Longbow"
+
+[sub_resource type="Resource" id="crossbow"]
+script = ExtResource("2")
+id = &"crossbow"
+display_name = "Crossbow"
+
+[sub_resource type="Resource" id="spear"]
+script = ExtResource("2")
+id = &"spear"
+display_name = "Spear"
+
+[sub_resource type="Resource" id="backstep_shot"]
+script = ExtResource("2")
+id = &"backstep_shot"
+display_name = "Backstep Shot"
+
+[sub_resource type="Resource" id="snare_trap"]
+script = ExtResource("2")
+id = &"snare_trap"
+display_name = "Snare Trap"
+
+[sub_resource type="Resource" id="hunters_mark"]
+script = ExtResource("2")
+id = &"hunters_mark"
+display_name = "Hunter's Mark"
+
+[sub_resource type="Resource" id="arrow_rain"]
+script = ExtResource("2")
+id = &"arrow_rain"
+display_name = "Arrow Rain"
+
+[resource]
+script = ExtResource("1")
+id = &"ranger"
+display_name = "Ranger"
+base_health = 90.0
+base_stamina = 110.0
+weapons = Array[ExtResource("2")]([SubResource("longbow"), SubResource("crossbow"), SubResource("spear")])
+skills = Array[ExtResource("2")]([SubResource("backstep_shot"), SubResource("snare_trap"), SubResource("hunters_mark"), SubResource("arrow_rain")])

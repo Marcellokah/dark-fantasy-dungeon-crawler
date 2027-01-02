@@ -1,0 +1,20 @@
+class_name CharacterData
+extends Resource
+## One playable character: names, base values, weapons and skills. How they work lives elsewhere.
+
+@export var id: StringName = &""
+@export var display_name: String = ""
+@export_range(1.0, 1000.0) var base_health: float = 100.0
+@export_range(1.0, 1000.0) var base_stamina: float = 100.0
+## The first one is the starting weapon.
+@export var weapons: Array[NamedEntry] = []
+## In the order they are unlocked. The first one is known from the start.
+@export var skills: Array[NamedEntry] = []
+
+
+## The values to build a StatSheet from, without any level or equipment.
+func base_stats() -> Dictionary[StatModifier.Stat, float]:
+	return {
+		StatModifier.Stat.MAX_HEALTH: base_health,
+		StatModifier.Stat.MAX_STAMINA: base_stamina,
+	}

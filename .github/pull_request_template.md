@@ -1,3 +1,4 @@
+<!-- A cím vége is az issue száma legyen: feat: rövid leírás (#12). Enélkül a human-gate elbukik. -->
 Closes #
 
 ## Mi változott

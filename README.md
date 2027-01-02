@@ -69,7 +69,7 @@ Minden PR-nek három kötelező ellenőrzése van:
 |---|---|
 | `game-tests` | importálás, minden script és jelenet betöltése, GdUnit4 tesztek |
 | `repo-checks` | az automatizálás öntesztjei és a dokumentáció |
-| `human-gate` | a fenti kockázati szabály |
+| `human-gate` | a fenti kockázati szabály, és hogy a PR címe létező issue-ra hivatkozik, például `(#12)` |
 
 A CI-ban nem fut AI, ezért nincs szükség megosztott Claude-kulcsra.
 
@@ -97,6 +97,7 @@ A történet jelenetei azonosítót kapnak (`CH01-S03`), a specifikációk erre 
 A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyási szabályokat.
 
 ## Ketten egy repóban
+- Minden munka issue-val kezdődik, a kicsi is. Nélküle a PR nem mehet be.
 - Egy issue egy emberé. A `/build` magára veszi, és megáll, ha már másé.
 - Egy jelenetfájlt egyszerre egy ág módosít, mert a `.tscn` nehezen egyesíthető.
 - A devlog, a napló és a döntések külön fájlok, így nem írjátok felül egymást.

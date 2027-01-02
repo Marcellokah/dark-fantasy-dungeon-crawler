@@ -1,6 +1,6 @@
 # Zónák
 
-Tíz zóna, három mélységben. A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek. A közös stílus: [008](../decisions/008-festett-pixelstilus.md).
+A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek, a három mélységre osztás **JAVASLAT**. A közös stílus: [008](../decisions/008-festett-pixelstilus.md).
 
 Minden zónának saját színei, saját faragása, saját fényforrása és egy csak rá jellemző veszélye van. Új zóna akkor kerül be, ha ez a négy megvan.
 

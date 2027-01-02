@@ -1,0 +1,13 @@
+{
+  "issue": 77,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": ["tíz zóna képének elkészítése és átnézése minden látványváltozás után"],
+  "repeated_manual_steps": ["a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik", "képek összeillesztése egy lapra"],
+  "human_corrections": [],
+  "rules_broken": ["a godot-prompter skilleket csak az első változat elkészülte után olvastam el; a megoldás megfelelt nekik"],
+  "skills_used": ["godot-prompter:3d-essentials", "godot-prompter:physics-system"]
+}

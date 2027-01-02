@@ -145,6 +145,15 @@ func largest_squares() -> PackedInt32Array:
 	return fits
 
 
+## Whether all cells of an area are at the same height.
+func is_level(area: Rect2i) -> bool:
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			if level(Vector2i(x, y)) != level(area.position):
+				return false
+	return true
+
+
 ## Swaps left and right.
 func mirror() -> void:
 	for y: int in size.y:

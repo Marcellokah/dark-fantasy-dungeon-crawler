@@ -147,17 +147,16 @@ func _place_cover(placement: RoomPlacement) -> void:
 		if not spots.is_empty():
 			var spot: Rect2i = spots[_random.randi_range(0, spots.size() - 1)]
 			# Cover must not hide the landmark.
-			if not _is_in_sight_line(Rect2(spot)):
+			if not hides(Rect2(spot), _entrance, Rect2(_layout.blocks[0]).get_center()):
 				_layout.block(spot)
 
 
-## Whether the block is between the entrance and the landmark.
-func _is_in_sight_line(block: Rect2) -> bool:
-	var landmark: Vector2 = Rect2(_layout.blocks[0]).get_center()
+## Whether the block is on the line between two points. Such a line always crosses one of its diagonals.
+static func hides(block: Rect2, from: Vector2, to: Vector2) -> bool:
 	var right_top: Vector2 = Vector2(block.end.x, block.position.y)
 	var left_bottom: Vector2 = Vector2(block.position.x, block.end.y)
-	return Geometry2D.segment_intersects_segment(_entrance, landmark, block.position, block.end) is Vector2 \
-		or Geometry2D.segment_intersects_segment(_entrance, landmark, right_top, left_bottom) is Vector2
+	return Geometry2D.segment_intersects_segment(from, to, block.position, block.end) is Vector2 \
+		or Geometry2D.segment_intersects_segment(from, to, right_top, left_bottom) is Vector2
 
 
 ## Level places for a block that leave a passage on all sides, and the free circles free.
@@ -172,7 +171,7 @@ func _block_spots(placement: RoomPlacement, size: Vector2i) -> Array[Rect2i]:
 			var around: Rect2i = spot.grow(_passage)
 			if _layout.blocks.any(func(other: Rect2i) -> bool: return other.intersects(around)):
 				continue
-			var free: bool = _is_level(spot)
+			var free: bool = _layout.is_level(spot)
 			for middle: Vector2 in placement.centers:
 				if middle.distance_to(middle.clamp(Vector2(spot.position), Vector2(spot.end))) < _rules.clear_radius:
 					free = false
@@ -180,14 +179,6 @@ func _block_spots(placement: RoomPlacement, size: Vector2i) -> Array[Rect2i]:
 			if free:
 				spots.append(spot)
 	return spots
-
-
-func _is_level(area: Rect2i) -> bool:
-	for y: int in range(area.position.y, area.end.y):
-		for x: int in range(area.position.x, area.end.x):
-			if _layout.level(Vector2i(x, y)) != _layout.level(area.position):
-				return false
-	return true
 
 
 func _place_plants(placement: RoomPlacement) -> void:

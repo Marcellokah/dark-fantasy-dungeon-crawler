@@ -1,0 +1,222 @@
+extends GdUnitTestSuite
+## A generated room can be built in every zone and walked through from the entrance to every door.
+
+const SCENE: PackedScene = preload("res://scenes/rooms/room.tscn")
+const RUN_RULES: RunRules = preload("res://src/run/run_rules.tres")
+const ENCOUNTER_RULES: EncounterRules = preload("res://src/rooms/encounter_rules.tres")
+const LAYOUT_RULES: LayoutRules = preload("res://src/rooms/layout_rules.tres")
+const PLACEMENT_RULES: PlacementRules = preload("res://src/rooms/placement_rules.tres")
+const ZONES: Array[String] = ["gothic_crypt", "black_sun", "blind_mine", "bone_chapel", "burnt_library",
+	"frozen_prison", "hungry_kitchens", "overgrown_ruins", "root_heart", "sunken_canals"]
+const SPEED: float = 5.0
+const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+
+func test_a_body_reaches_every_door_of_a_hundred_rooms() -> void:
+	var rooms: Array[GeneratedRoom] = _rooms(100)
+	var shapes: Dictionary[int, int] = {}
+	for index: int in rooms.size():
+		var layout: RoomLayout = rooms[index].layout
+		shapes[layout.shape] = shapes.get(layout.shape, 0) + 1
+		var view: RoomView = auto_free(RoomView.new())
+		add_child(view)
+		view.build_solids(rooms[index], index)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var doors: Array[RoomLayout.Doorway] = layout.exits.duplicate()
+		doors.append(layout.side_exit)
+		for door: RoomLayout.Doorway in doors:
+			assert_str(_walk(view, layout, door)) \
+				.override_failure_message("room %d, shape %d, door %s: %s" % [index, layout.shape, door.cell, _walk(view, layout, door)]) \
+				.is_empty()
+		view.free()
+	# Every floor plan was walked, not only the easy ones.
+	assert_int(shapes.size()).is_equal(6)
+
+
+func test_walls_and_niches_stop_a_body() -> void:
+	for index: int in 12:
+		var room: GeneratedRoom = _rooms(12)[index]
+		var view: RoomView = auto_free(RoomView.new())
+		add_child(view)
+		view.build_solids(room, index)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		for edge: RoomShape.Edge in view.shape.edges:
+			var start: Vector2 = Vector2(edge.area.position) + Vector2(edge.area.size) * 0.5
+			if room.layout.has_block(Vector2i(start.floor())) or not room.layout.has_floor(Vector2i(start.floor())):
+				continue
+			var body: CharacterBody3D = _body(view, view.to_world(start) + Vector3.UP * 0.1)
+			var out: Vector3 = Vector3(edge.outward.x, 0, -edge.outward.y)
+			var from: Vector3 = body.position
+			for step: int in 40:
+				body.velocity = out * SPEED
+				body.move_and_slide()
+			assert_float((body.position - from).dot(out)).is_less(0.3)
+			body.free()
+		view.free()
+
+
+func test_every_zone_builds_a_room() -> void:
+	var room: GeneratedRoom = _rooms(1)[0]
+	for zone: String in ZONES:
+		var view: RoomView = auto_free(RoomView.new())
+		add_child(view)
+		view.build(load("res://assets/zones/%s.tres" % zone), room, 5)
+		assert_int(view.find_children("Niche*", "ZoneBuilder", false, false).size()).is_equal(view.shape.niches.size())
+		assert_int(view.find_children("*", "MeshInstance3D", true, false).size()).is_greater(10)
+		view.free()
+
+
+func test_no_built_surface_is_empty() -> void:
+	var rooms: Array[GeneratedRoom] = _rooms(8)
+	for zone: String in ZONES:
+		for index: int in rooms.size():
+			var view: RoomView = auto_free(RoomView.new())
+			add_child(view)
+			view.build(load("res://assets/zones/%s.tres" % zone), rooms[index], index)
+			for mesh: Node in view.find_children("*", "MeshInstance3D", true, false):
+				assert_int((mesh as MeshInstance3D).mesh.get_surface_count()) \
+					.override_failure_message("%s, room %d: %s is empty" % [zone, index, mesh.get_path()]).is_greater(0)
+			view.free()
+
+
+func test_mist_lies_on_the_lowest_floor() -> void:
+	var depths: Dictionary[float, bool] = {}
+	for room: GeneratedRoom in _rooms(40):
+		if room.layout.shape in [RoomLayout.Shape.PIT, RoomLayout.Shape.HALL] and depths.size() < 2:
+			var view: RoomView = auto_free(RoomView.new())
+			view.position.y = 3.0
+			add_child(view)
+			view.build(load("res://assets/zones/gothic_crypt.tres"), room, 1)
+			var mist: FogVolume = view.find_children("*", "FogVolume", false, false)[0]
+			var ground: float = (mist.material as ShaderMaterial).get_shader_parameter(&"ground")
+			assert_float(ground).is_equal_approx(3.0 + view.shape.lowest * RoomLayout.LEVEL, 0.001)
+			depths[ground] = true
+			view.free()
+	assert_int(depths.size()).is_equal(2)
+
+
+func test_exits_flare_up_when_the_way_is_open() -> void:
+	var view: RoomView = auto_free(RoomView.new())
+	add_child(view)
+	view.build(load("res://assets/zones/gothic_crypt.tres"), _rooms(1)[0], 5)
+	var lights: Array[OmniLight3D] = view.exit_lights()
+	assert_int(lights.size()).is_equal(2)
+	for light: OmniLight3D in lights:
+		assert_float(light.light_energy).is_equal_approx(view.exit_energy, 0.001)
+	view.flare_exits()
+	await get_tree().create_timer(0.8).timeout
+	for light: OmniLight3D in lights:
+		assert_float(light.light_energy).is_equal_approx(view.exit_energy * view.exit_flare, 0.001)
+
+
+func test_doors_stand_in_the_wall_and_face_the_room() -> void:
+	for room: GeneratedRoom in _rooms(12):
+		var view: RoomView = auto_free(RoomView.new())
+		add_child(view)
+		view.build_solids(room, 1)
+		for door: RoomLayout.Doorway in room.layout.doorways():
+			var place: Transform3D = view.door_transform(door)
+			var inside: Vector3 = view.to_world(RoomLayout.middle(door.cell))
+			assert_float((place * Vector3(0, 0, 0.5)).distance_to(inside)).is_less(0.01)
+		view.free()
+
+
+func test_the_scene_shows_a_room_by_itself() -> void:
+	var view: RoomView = SCENE.instantiate()
+	get_tree().root.add_child(view)
+	assert_object(view.shape).is_not_null()
+	view.free()
+
+
+## Returns what went wrong, or nothing.
+func _walk(view: RoomView, layout: RoomLayout, door: RoomLayout.Doorway) -> String:
+	var path: Array[Vector2i] = _path(layout, layout.entrance, door)
+	if path.is_empty():
+		return "no path"
+	var body: CharacterBody3D = _body(view, view.to_world(RoomLayout.middle(path[0])) + Vector3.UP * 0.1)
+	var problem: String = ""
+	for cell: Vector2i in path:
+		var goal: Vector3 = view.to_world(RoomLayout.middle(cell))
+		var steps: int = 0
+		while Vector2(goal.x - body.position.x, goal.z - body.position.z).length() > 0.15:
+			var way: Vector3 = (goal - body.position) * Vector3(1, 0, 1)
+			var fall: float = 0.0 if body.is_on_floor() else body.velocity.y - 9.8 / 60.0
+			body.velocity = way.normalized() * SPEED + Vector3.UP * fall
+			body.move_and_slide()
+			steps += 1
+			# A metre takes 12 steps. Longer means that something holds the body back.
+			if steps > 40:
+				problem = "stuck at %s on the way to %s" % [body.position, cell]
+				break
+		if problem != "":
+			break
+	if problem == "" and body.position.distance_to(view.door_transform(door).origin) > 1.5:
+		problem = "ended far from the door"
+	body.free()
+	return problem
+
+
+func _body(view: RoomView, at: Vector3) -> CharacterBody3D:
+	var form: CapsuleShape3D = CapsuleShape3D.new()
+	form.radius = 0.4
+	form.height = 1.8
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = form
+	collision.position = Vector3.UP * 0.9
+	var body: CharacterBody3D = CharacterBody3D.new()
+	body.add_child(collision)
+	view.add_child(body)
+	body.position = at
+	return body
+
+
+## Shortest way over cells that keep one cell away from walls, except right at the doors.
+func _path(layout: RoomLayout, from: RoomLayout.Doorway, to: RoomLayout.Doorway) -> Array[Vector2i]:
+	var came: Dictionary[Vector2i, Vector2i] = {from.cell: from.cell}
+	var queue: Array[Vector2i] = [from.cell]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		if cell == to.cell:
+			var path: Array[Vector2i] = [cell]
+			while came[cell] != cell:
+				cell = came[cell]
+				path.push_front(cell)
+			return path
+		for side: Vector2i in SIDES:
+			var next: Vector2i = cell + side
+			if came.has(next) or not layout.is_joined(cell, next):
+				continue
+			var at_door: bool = (next - from.cell).length() < 2.0 or (next - to.cell).length() < 2.0
+			if at_door or _is_free(layout, next):
+				came[next] = cell
+				queue.append(next)
+	return []
+
+
+func _is_free(layout: RoomLayout, cell: Vector2i) -> bool:
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			if not layout.has_floor(cell + Vector2i(x, y)):
+				return false
+	return true
+
+
+func _rooms(amount: int) -> Array[GeneratedRoom]:
+	var pool: Array[EnemyKind] = []
+	for points: int in [1, 2, 3]:
+		var kind: EnemyKind = EnemyKind.new()
+		kind.points = points
+		pool.append(kind)
+	var rooms: Array[GeneratedRoom] = []
+	var run_seed: int = 0
+	while rooms.size() < amount:
+		run_seed += 1
+		var run: RunPlan = RunPlan.new(RUN_RULES, run_seed)
+		var generator: RoomGenerator = RoomGenerator.new(run, ENCOUNTER_RULES, LAYOUT_RULES, PLACEMENT_RULES)
+		for area: int in RunRules.AREAS:
+			for room: int in run.rooms(area).size():
+				if run.rooms(area)[room] in [RunRules.Room.NORMAL, RunRules.Room.ELITE] and rooms.size() < amount:
+					rooms.append(generator.generate(area, room, 0, false, 1, pool))
+	return rooms

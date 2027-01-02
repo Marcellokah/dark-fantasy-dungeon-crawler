@@ -19,7 +19,17 @@ func build(hall: ZoneHall) -> void:
 			_grate(hall, side, ZoneHall.bay_z(bay))
 
 
-func _grate(hall: ZoneHall, side: int, z: float) -> void:
+func has_piece() -> bool:
+	return true
+
+
+func build_piece(niche: ZoneBuilder, _index: int) -> void:
+	_grate(niche, -1, 0.0)
+	if falling_water:
+		WaterFeature.pool(niche, WaterFeature.surface(water.darkened(0.3), 0.35), Vector2(2, 5), Vector3(-6, WaterFeature.LEVEL, 0))
+
+
+func _grate(hall: ZoneBuilder, side: int, z: float) -> void:
 	var x: float = side * (ZoneHall.HALF_WIDTH - 0.2)
 	var bottom: float = 1.2 if falling_water else 0.0
 	var middle: float = bottom + height * 0.5
@@ -51,7 +61,7 @@ func _grate(hall: ZoneHall, side: int, z: float) -> void:
 
 
 ## Drops thrown up where the water lands, and the cloud over them.
-func _spray(hall: ZoneHall, at: Vector3) -> void:
+func _spray(hall: ZoneBuilder, at: Vector3) -> void:
 	var drops: ParticleCloud = ParticleCloud.sparks(foam, 1.0, Vector3(0.045, 0.07, 0.045), 260, 0.7, Vector3(0.2, 0.05, 1.9))
 	drops.position = at
 	hall.add_child(drops.fly(Vector3.UP, 2.8, 42.0, Vector3.DOWN * 9.8))

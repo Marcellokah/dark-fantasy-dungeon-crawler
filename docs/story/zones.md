@@ -1,0 +1,35 @@
+# Zónák
+
+A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek, a három mélységre osztás **JAVASLAT**. A közös stílus: [009](../decisions/009-festett-pixelstilus.md).
+
+Minden zónának saját színei, saját faragása, saját fényforrása és egy csak rá jellemző veszélye van. Új zóna akkor kerül be, ha ez a négy megvan.
+
+## Felső mélység
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 1 | Benőtt romok | Overgrown Ruins | moha, okker faragás, indák | meleg fáklya | az indák elrejtik az ellenfelet |
+| 2 | Elsüllyedt csatornák | Sunken Canals | penészzöld, rozsdás rács, fekete víz | visszatükröződő fény | a víz lassít, és valami mozog benne |
+| 3 | Éhező konyhák | Hungry Kitchens | zsíros barna, rézüstök, húskampók | kemencék | tűz és forró zsír, de több növény terem |
+
+## Középső mélység
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 4 | Gótikus kripta | Gothic Crypt | korom, szürke, pókháló | kevés fáklya, nedves kő | a halottak felkelnek, ha zajt csapsz |
+| 5 | Elégett könyvtár | Burnt Library | fekete fa, pergamen, hamueső | izzó lapok | a polcok égnek és leomlanak |
+| 6 | Fagyott börtön | Frozen Prison | kékesfehér, vas, zúzmara | hideg holdfény | fagyott rabok, a tűz kiengeszteli őket |
+
+## Alsó mélység
+| # | Zóna | A játékban (JAVASLAT) | Látvány | Fény | Ami csak itt van |
+|---|---|---|---|---|---|
+| 7 | Csontkápolna | Bone Chapel | csontfehér, alvadt vér | gyertyatenger | az elesett ellenfelek csontjából új épül |
+| 8 | Vak bánya | Blind Mine | fekete kő, lila kristály | csak a játékosok lámpája | eloltott lámpánál az ellenfél nem lát, de a játékos sem |
+| 9 | Gyökérszív | Root Heart | hús és gyökér, sötétvörös | lüktető erek | maga a pálya él, a folyosók összehúzódnak |
+| 10 | Fehér csarnok | White Hall | tiszta, hibátlan fehér kő | nincs forrása, árnyék sincs | a mocsok után a tisztaság az ijesztő |
+
+## Ami még nincs eldöntve
+- **JAVASLAT:** egyetlen város, amely lefelé épült. Minden nemzedék rátemette magát az előzőre, hogy elzárja, ami alatta volt. Lejjebb egyre régebbi bűnök vannak.
+- **JAVASLAT:** egy futam három zónán vezet át: egy felső, egy középső és egy alsó. Boss után két ajtó közül lehet választani. A Fehér csarnok nélkül ez 3 × 3 × 3 = 27 útvonal.
+- **JAVASLAT:** a Fehér csarnok titkos befejezés, külön feltétellel nyílik.
+
+## Sorrend
+Először az 1., a 4. és a 7. zóna készül el, így mindhárom mélységből lesz egy. A látványuk: [003](../specs/003-zone-look.md). A többi egyesével jön. Az egyedi veszélyek, az ellenfelek és a bossok külön specifikációt kapnak.

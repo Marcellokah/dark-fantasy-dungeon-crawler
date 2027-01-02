@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, kockás 3D világ pixelart textúrákkal (Hytale-szerű), dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
+Souls-szerű, kockás 3D világ festett, koszos pixelart textúrákkal, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
 Ketten fejlesztik. Az ötlet és a játékélmény megítélése az övék, a megvalósítás Claude-é.
 
 ## Munkamenet
@@ -25,6 +25,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Commit: `feat|fix|docs|test|chore: rövid leírás (#issue)`.
 
 ## Látvány
+- Festett, koszos felület: szabálytalan kövek, repedések, kopott faragás, kevés szín, durva képernyőpixelek. Zónánként más színek és fény. Oka: `docs/decisions/009-festett-pixelstilus.md`, a zónák: `docs/story/zones.md`.
 - Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
 - Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
 - Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.

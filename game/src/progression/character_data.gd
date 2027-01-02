@@ -8,6 +8,8 @@ extends Resource
 @export var ready_to_play: bool = false
 @export_range(1.0, 1000.0) var base_health: float = 100.0
 @export_range(1.0, 1000.0) var base_stamina: float = 100.0
+## Per second.
+@export_range(0.0, 1000.0) var base_stamina_regen: float = 40.0
 ## The first one is the starting weapon.
 @export var weapons: Array[NamedEntry] = []
 ## In the order they are unlocked. The first one is known from the start.
@@ -19,4 +21,7 @@ func base_stats() -> Dictionary[StatModifier.Stat, float]:
 	return {
 		StatModifier.Stat.MAX_HEALTH: base_health,
 		StatModifier.Stat.MAX_STAMINA: base_stamina,
+		StatModifier.Stat.STAMINA_REGEN: base_stamina_regen,
+		StatModifier.Stat.DAMAGE: StatSheet.UNSCALED,
+		StatModifier.Stat.SKILL_POWER: StatSheet.UNSCALED,
 	}

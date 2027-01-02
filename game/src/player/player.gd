@@ -13,6 +13,7 @@ const GRAVITY_SETTING: String = "physics/3d/default_gravity"
 @export var combat_rules: CombatRules = CombatRules.new()
 @export var movement_rules: MovementRules = MovementRules.new()
 
+## Only for a player without a run, see use_stats().
 @export_group("Base values")
 @export_range(1.0, 10000.0) var max_health: float = 120.0
 @export_range(1.0, 10000.0) var max_stamina: float = 100.0
@@ -26,6 +27,7 @@ var input_enabled: bool = true:
 		input_enabled = enabled
 		if not enabled and runner != null:
 			runner.forget_request()
+var sheet: StatSheet
 var health: Health
 var stamina: Stamina
 var runner: ActionRunner
@@ -43,18 +45,28 @@ var _dead: bool = false
 func _ready() -> void:
 	# After the enemies, before the camera. So all hits of a step are settled at its end.
 	process_physics_priority = 5
-	var sheet: StatSheet = StatSheet.new({
-		StatModifier.Stat.MAX_HEALTH: max_health, StatModifier.Stat.MAX_STAMINA: max_stamina,
-		StatModifier.Stat.STAMINA_REGEN: stamina_regen, StatModifier.Stat.DEFENCE: defence,
-	})
-	health = Health.new(sheet)
+	if sheet == null:
+		sheet = StatSheet.new({
+			StatModifier.Stat.MAX_HEALTH: max_health, StatModifier.Stat.MAX_STAMINA: max_stamina,
+			StatModifier.Stat.STAMINA_REGEN: stamina_regen, StatModifier.Stat.DEFENCE: defence,
+			StatModifier.Stat.DAMAGE: StatSheet.UNSCALED, StatModifier.Stat.SKILL_POWER: StatSheet.UNSCALED,
+		})
+		health = Health.new(sheet)
 	stamina = Stamina.new(sheet, combat_rules)
 	runner = ActionRunner.new(stamina, combat_rules)
 	defender = Defender.new(health, stamina, runner)
-	attacks = PlayerAttacks.new(moves, defender, runner)
+	attacks = PlayerAttacks.new(moves, defender, runner, sheet)
 	motion = PlayerMotion.new(movement_rules, defender, stamina, runner)
 	health.changed.connect(_on_health_changed)
 	model.show_player(self)
+
+
+## Plays with the values and the health of a run, which last from scene to scene. The stamina starts full.
+## Call it before the player enters the scene.
+func use_stats(run_sheet: StatSheet, run_health: Health) -> void:
+	assert(not is_node_ready(), "The player already has its own values.")
+	sheet = run_sheet
+	health = run_health
 
 
 ## Moving and lock-on follow this camera. Call it after placing the player.

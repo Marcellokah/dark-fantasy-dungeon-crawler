@@ -208,6 +208,48 @@ func test_hits_are_settled_in_the_scene() -> void:
 	assert_int(enemy.health.current).is_equal(60)
 
 
+func test_every_strike_uses_the_damage_of_the_player() -> void:
+	_player.sheet.add(&"food", [StatModifier.percent(StatModifier.Stat.DAMAGE, 0.1)])
+	var enemy: EnemyBrain = _add_enemy(Vector3(0, 0, -2))
+	_press(_mouse(MOUSE_BUTTON_LEFT))
+	await _wait(40)
+	assert_int(enemy.health.current).is_equal(80 - 22)
+
+
+func test_without_a_run_it_has_the_values_of_the_paladin() -> void:
+	var run: RunPlayer = RunPlayer.new(LastingProgress.new(""), &"paladin", &"sword_and_shield")
+	for stat: StatModifier.Stat in StatModifier.Stat.values():
+		assert_float(_player.sheet.value(stat)).is_equal(run.sheet.value(stat))
+
+
+func test_the_values_of_a_run_last_from_scene_to_scene() -> void:
+	var hero: RunPlayer = RunPlayer.new(LastingProgress.new(""), &"paladin", &"sword_and_shield")
+	var run: RunState = RunState.new(1, [hero])
+	hero.embers.gain(50)
+	hero.embers.buy(hero.embers.upgrades()[0])
+	for expected: int in [99, 69]:
+		_player.free()
+		_player = SCENE.instantiate()
+		_player.use_stats(hero.sheet, hero.health)
+		_world.add_child(_player)
+		assert_object(_player.health).is_same(hero.health)
+		assert_float(_player.stamina.current).is_equal(100.0)
+		_player.defender.receive(30.0, Vector3.FORWARD)
+		assert_int(hero.health.current).is_equal(expected)
+	# Embers bought in the run also change the strikes of the player that is in the scene now.
+	hero.embers.gain(60)
+	hero.embers.buy(hero.embers.upgrades()[2])
+	_player.use_camera(_camera)
+	var enemy: EnemyBrain = _add_enemy(Vector3(0, 0, -2))
+	await _wait(60)
+	_press(_mouse(MOUSE_BUTTON_LEFT))
+	await _wait(40)
+	assert_int(enemy.health.current).is_equal(80 - 21)
+	hero.health.hit(1000.0)
+	assert_bool(_player.is_dead()).is_true()
+	assert_int(run.result).is_equal(RunState.Result.LOST)
+
+
 func test_an_enemy_that_left_the_scene_is_forgotten() -> void:
 	_add_enemy(Vector3(0, 0, -1.2))
 	_camera.enemies[0].free()

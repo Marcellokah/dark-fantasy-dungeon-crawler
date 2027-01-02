@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EmberRules" format=3]
+
+[ext_resource type="Script" path="res://src/run/ember_rules.gd" id="1"]
+[ext_resource type="Script" path="res://src/stats/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="health"]
+script = ExtResource("2")
+stat = 0
+kind = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="stamina"]
+script = ExtResource("2")
+stat = 1
+kind = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="damage"]
+script = ExtResource("2")
+stat = 4
+kind = 1
+amount = 0.05
+
+[sub_resource type="Resource" id="skill_power"]
+script = ExtResource("2")
+stat = 5
+kind = 1
+amount = 0.08
+
+[resource]
+script = ExtResource("1")
+upgrades = Array[ExtResource("2")]([SubResource("health"), SubResource("stamina"), SubResource("damage"), SubResource("skill_power")])

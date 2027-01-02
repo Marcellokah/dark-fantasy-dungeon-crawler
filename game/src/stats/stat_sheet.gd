@@ -5,6 +5,9 @@ extends RefCounted
 
 signal changed
 
+## The base of DAMAGE and SKILL_POWER. Both scale what an attack or a skill does by itself: 1.0 changes nothing.
+const UNSCALED: float = 1.0
+
 var rules: StatRules
 
 var _base: Dictionary[StatModifier.Stat, float]

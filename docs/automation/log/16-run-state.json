@@ -1,0 +1,51 @@
+{
+  "issue": 16,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: ha étel emeli az életet, halálos ütésnél a HUD sávján nincs sárga veszteség és felvillanás, mert a maximum ugyanabban a jelzésben csökken",
+      "deferred_to": 79
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: egy halott társ Player node-ja az új jelenetben élőnek tudja magát (a _ready nem nézi az átvett életet)",
+      "deferred_to": 79
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: RunState.room_plants() két játékosra nincs tesztelve",
+      "deferred_to": 75
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "minor: a normál szoba tárgya (két játékosnál kettő) nincs a RewardRules-ban, és ez nem volt leírva",
+      "deferred_to": 75
+    }
+  ],
+  "trial_breaks": {
+    "total": 30,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "30 próbarontás egy másolatban, mert más agentek is használták a gépet: 450 s",
+    "teljes teszt két szálon: 284 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:dependency-injection"
+  ]
+}

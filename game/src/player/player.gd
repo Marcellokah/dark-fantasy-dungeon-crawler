@@ -38,6 +38,7 @@ var _opponents: Dictionary[Node3D, EnemyBrain] = {}
 var _dead: bool = false
 
 @onready var model: PaladinModel = $Model
+@onready var sounds: PlayerSounds = $Sounds
 
 
 func _ready() -> void:
@@ -55,6 +56,7 @@ func _ready() -> void:
 	motion = PlayerMotion.new(movement_rules, defender, stamina, runner)
 	health.changed.connect(_on_health_changed)
 	model.show_player(self)
+	sounds.listen_to(self)
 
 
 ## Moving and lock-on follow this camera. Call it after placing the player.

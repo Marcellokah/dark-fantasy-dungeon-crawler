@@ -3,6 +3,11 @@ extends RefCounted
 ## The player's attacks, and the exchange of hits with the enemies.
 ## In each physics step: refresh the targets, advance the defender and the enemies, then settle().
 
+## A strike of the player reached this enemy, which has already taken it.
+signal struck(enemy: EnemyBrain, strike: CombatAction)
+## A strike of this enemy reached the player. Also emitted for an evaded one.
+signal was_struck(enemy: EnemyBrain, result: Defender.Result)
+
 ## The offset from the player to every enemy that can be fought.
 var targets: Dictionary[EnemyBrain, Vector3] = {}
 
@@ -50,9 +55,12 @@ func settle() -> void:
 	_strikes.end_step()
 	for enemy: EnemyBrain in hurt:
 		enemy.receive(strike.damage)
+		struck.emit(enemy, strike)
 	for enemy: EnemyBrain in incoming:
-		if _defender.receive(incoming[enemy].damage, directions[enemy]) == Defender.Result.PARRIED:
+		var result: Defender.Result = _defender.receive(incoming[enemy].damage, directions[enemy])
+		if result == Defender.Result.PARRIED:
 			enemy.make_defenceless()
+		was_struck.emit(enemy, result)
 	if _victim != null and _runner.current != _moves.riposte:
 		_release_victim()
 

@@ -451,3 +451,40 @@ func test_the_combo_works_after_standing_still() -> void:
 		assert_bool(_attacks.light()).is_true()
 		_run(1.03 if i == 2 else LIGHT_TIME + 0.1)
 	assert_array(_losses).is_equal([20, 20, 26])
+
+
+func test_every_hit_is_reported_once_with_its_strike() -> void:
+	var hits: Array = []
+	_attacks.struck.connect(func(enemy: EnemyBrain, strike: CombatAction) -> void:
+		hits.append([enemy, strike, enemy.health.current]))
+	_attacks.light()
+	_run(1.5)
+	# The enemy has already taken it.
+	assert_array(hits).is_equal([[_enemy, MOVES.lights[0], 980]])
+	_meet(_enemy, 10.0)
+	_attacks.light()
+	_run(1.5)
+	assert_int(hits.size()).is_equal(1)
+
+
+func test_every_outcome_of_an_enemy_strike_is_reported(action: CombatAction, shield: bool, stamina: float, result: Defender.Result,
+		test_parameters: Array = [
+			[null, false, 100.0, Defender.Result.HURT],
+			[null, true, 100.0, Defender.Result.BLOCKED],
+			[null, true, 5.0, Defender.Result.GUARD_BROKEN],
+			[PARRY, false, 100.0, Defender.Result.PARRIED],
+			[ROLL, false, 100.0, Defender.Result.EVADED],
+		]) -> void:
+	var results: Array = []
+	_attacks.was_struck.connect(func(enemy: EnemyBrain, got: Defender.Result) -> void: results.append([enemy, got]))
+	_meet(_new_enemy(1000, QUICK), 1.5)
+	_stamina.spend(100.0 - stamina)
+	_stamina.shield_held = shield
+	for i: int in 500:
+		var close: bool = _enemy.runner.phase() == ActionRunner.Phase.WINDUP and _enemy.runner.phase_time_left() < 0.09
+		if close and action != null and not _runner.is_busy():
+			_runner.request(action)
+		_step(0.01)
+		if not results.is_empty():
+			break
+	assert_array(results).is_equal([[_enemy, result]])

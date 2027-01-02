@@ -3,6 +3,9 @@ extends BlockFigure
 ## The paladin with sword and shield. The running action drives the movements directly, so they
 ## always match its timing, even after tuning or while a hit freezes it.
 
+## A foot reached the ground.
+signal stepped
+
 ## The colors of steel, cloth, leather and gold.
 @export var look: MenuLook
 @export_group("Movement")
@@ -117,7 +120,12 @@ func _stance(delta: float) -> Dictionary[StringName, Vector3]:
 	if pace < 0.05:
 		pose[&"torso"] += Vector3(1.5 * sin(TAU * _clock / breath_seconds), 0.0, 0.0)
 		return pose
-	_steps = fmod(_steps + TAU * local.length() * delta / stride, TAU)
+	var before: float = _steps
+	_steps += TAU * local.length() * delta / stride
+	# A foot is down when the legs are farthest apart, twice in every turn.
+	if floori(before / PI - 0.5) != floori(_steps / PI - 0.5):
+		stepped.emit()
+	_steps = fmod(_steps, TAU)
 	var way: Vector3 = local.normalized()
 	var swing: float = sin(_steps) * leg_swing * pace
 	var sides: Dictionary[StringName, float] = {&"right": 1.0, &"left": -1.0}

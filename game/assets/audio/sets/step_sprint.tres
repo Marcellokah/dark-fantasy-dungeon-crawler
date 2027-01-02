@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_2.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_3.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_4.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_5.wav" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/step_sprint_6.wav" id="7"]
+
+[resource]
+script = ExtResource("1")
+variants = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+volume_db = -13.0

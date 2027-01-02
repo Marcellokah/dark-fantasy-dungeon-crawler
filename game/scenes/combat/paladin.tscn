@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://src/player/paladin_model.gd" id="2"]
@@ -6,6 +6,15 @@
 [ext_resource type="Resource" path="res://src/combat/actions/roll.tres" id="4"]
 [ext_resource type="Resource" path="res://src/combat/actions/parry.tres" id="5"]
 [ext_resource type="Resource" path="res://assets/menu/campfire.tres" id="6"]
+[ext_resource type="Script" path="res://src/player/player_sounds.gd" id="7"]
+[ext_resource type="Resource" path="res://assets/audio/sets/step_run.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/audio/sets/step_sprint.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/audio/sets/roll.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/audio/sets/swing_light.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/audio/sets/swing_heavy.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/audio/sets/grunt.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/audio/sets/last_breath.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/audio/sets/panting.tres" id="15"]
 
 [sub_resource type="CapsuleShape3D" id="1"]
 radius = 0.3
@@ -26,3 +35,14 @@ shape = SubResource("1")
 [node name="Model" type="Node3D" parent="."]
 script = ExtResource("2")
 look = ExtResource("6")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("7")
+step_run = ExtResource("8")
+step_sprint = ExtResource("9")
+roll = ExtResource("10")
+swing_light = ExtResource("11")
+swing_heavy = ExtResource("12")
+grunt = ExtResource("13")
+last_breath = ExtResource("14")
+panting = ExtResource("15")

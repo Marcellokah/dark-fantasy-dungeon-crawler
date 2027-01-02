@@ -1,8 +1,21 @@
 // Pure part of tools/perf.mjs: reading the measurement and judging it.
 
+/** The switches as an object. Throws on anything unknown, repeated or without a value, so nothing is skipped silently. */
+export function readSwitches(argv, known) {
+  const out = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = argv[i].replace(/^--/, '');
+    if (!argv[i].startsWith('--') || !known.includes(name)) throw new Error(`unknown: ${argv[i]}`);
+    if (name in out) throw new Error(`--${name} is given twice`);
+    if (!argv[i + 1]?.trim() || argv[i + 1].startsWith('--')) throw new Error(`--${name} has no value`);
+    out[name] = argv[i + 1];
+  }
+  return out;
+}
+
 /** scenes: what was asked for. maxGpu: highest allowed p95 in milliseconds, or undefined. */
 export function perfResult(out, { scenes, maxGpu }) {
-  const rows = [...out.matchAll(/^PERF (\S+) (\d+) ([\d.]+) ([\d.]+) (\d+)\s*$/gm)]
+  const rows = [...out.matchAll(/^PERF (.+) (\d+) ([\d.]+) ([\d.]+) (\d+)\s*$/gm)]
     .map(([, scene, load, median, p95, fps]) => ({ scene, load: Number(load), median: Number(median), p95: Number(p95), fps: Number(fps) }));
   const problems = [];
   for (const scene of scenes) if (!rows.some((r) => r.scene === scene)) problems.push(`${scene} was not measured`);

@@ -321,3 +321,12 @@ func test_a_lintel_over_the_head_does_not_hide_the_bar() -> void:
 	await _physics(2)
 	_pass(0.1)
 	assert_bool(_is_seen(_enemy_bar())).is_true()
+
+
+func test_the_lock_shows_the_bar_of_the_target_only() -> void:
+	_add_enemy(AHEAD * 2.0)
+	var close: EnemyBrain = _add_enemy(AHEAD)
+	_camera.toggle_lock()
+	_pass(0.1)
+	for bar: HudOverheadBar in _hud.get_node("Enemies").get_children():
+		assert_bool(_is_seen(bar)).is_equal(bar.enemy == _nodes[close])

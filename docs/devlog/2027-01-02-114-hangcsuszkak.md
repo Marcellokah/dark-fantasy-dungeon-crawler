@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a csatornák a Godot saját elrendezésfájljában vannak (`default_bus_layout.tres`), így a szerkesztőben is hangolhatók. A régi beállításfájl fő hangereje megmarad, a két új érték 100%-ról indul.
 
-**Mit vett észre a QA, és hogyan javítottuk:** még nem futott.
+**Mit vett észre a QA, és hogyan javítottuk:** hibát nem talált. A valódi menüt billentyűvel és egérrel is végigpróbálta, és mérte a csatornák hangszintjét.
 
 **Ismert hiányok:** zene még nincs, ezért a Music csúszkának egyelőre nincs hallható hatása (#117).
 

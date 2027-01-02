@@ -52,6 +52,13 @@
       "severity": "major",
       "cause": "logic",
       "what": "az előző javítás miatt teli lejátszónál ugyanaz a változat kétszer egymás után szólhatott"
+    },
+    {
+      "round": 2,
+      "found_by": "build",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "a halkítás tesztje terhelt gépen időzítés miatt elbukott"
     }
   ],
   "trial_breaks": {

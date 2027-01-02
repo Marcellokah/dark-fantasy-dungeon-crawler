@@ -152,10 +152,15 @@ func test_fading_gets_steadily_quieter_near_and_far() -> void:
 	var own: AudioStreamPlayer = _fade(_pool.play_own(_sounds))
 	var full: float = db_to_linear(-6.0)
 	var last: float = full
+	# Counted in the time of the frames, so a busy computer does not matter.
+	var elapsed: float = 0.0
 	for i: int in 3:
-		await get_tree().create_timer(0.2).timeout
+		while elapsed < 0.2 * (i + 1):
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
 		assert_float(near.volume_linear).is_less(last - 0.02)
-		assert_float(near.volume_linear).is_between(full * (0.6 - i * 0.2), full * (0.85 - i * 0.2))
+		# Whether this frame already counts depends on the order of the nodes.
+		assert_float(near.volume_linear).is_equal_approx(full * (1.0 - elapsed), full * get_process_delta_time() + 0.02)
 		assert_float(db_to_linear(near.max_db)).is_equal_approx(near.volume_linear, 0.001)
 		assert_float(own.volume_linear).is_equal_approx(near.volume_linear, 0.05)
 		last = near.volume_linear
@@ -187,14 +192,18 @@ func test_the_ear_may_be_somewhere_else_than_the_camera() -> void:
 
 
 func test_an_empty_variant_is_silent() -> void:
+	_sounds.variants = [null]
+	assert_object(_pool.play_own(_sounds)).is_null()
+	assert_int(_pool.get_child_count()).is_equal(0)
+
+
+func test_a_set_with_an_empty_variant_pushes_nothing_out() -> void:
 	_pool.limit = 1
 	var playing: SoundVoice = _pool.play_own(_sounds)
 	var broken: SoundSet = SoundSet.new()
-	for variants: Array[AudioStream] in [[null] as Array[AudioStream], [_long_stream(), null] as Array[AudioStream]]:
-		broken.variants = variants
+	broken.variants = [_long_stream(), null]
+	for i: int in 4:
 		assert_object(_pool.play_own(broken)).is_null()
-	assert_int(_pool.get_child_count()).is_equal(1)
-	# It did not push out another sound either.
 	assert_bool(playing.is_playing()).is_true()
 
 

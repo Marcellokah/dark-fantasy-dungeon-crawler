@@ -13,3 +13,4 @@ cancel_share = 0.5
 damage = 40.0
 reach = 2.4
 arc = 90.0
+travel = 1.0

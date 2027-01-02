@@ -371,3 +371,14 @@ func test_phase_time_left() -> void:
 	assert_float(_runner.phase_time_left()).is_equal_approx(0.05, 0.0001)
 	_run(0.1)
 	assert_float(_runner.phase_time_left()).is_equal_approx(0.3, 0.0001)
+
+
+func test_forgetting_the_remembered_press_keeps_the_running_action() -> void:
+	_runner.request(LIGHT)
+	_run(0.65)
+	_runner.request(LIGHT)
+	_runner.forget_request()
+	_run(0.05)
+	assert_object(_runner.current).is_same(LIGHT)
+	_run(0.3)
+	assert_array(_log).is_equal(["start light", "finish light"])

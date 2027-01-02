@@ -3,7 +3,7 @@ Dátum: 2027-01-02
 
 **Mi készült el:** ha egy kisebb hiba későbbi feladatra marad, a naplóban `deferred_to` mezőt kap. Az `automerge` a merge bekapcsolása előtt megjegyzésként beírja abba az issue-ba, kipipálható listaként. Kézzel: `node tools/defer.mjs <napló>`. A `/build` az issue megjegyzéseit is elolvassa.
 
-**Miért így:** hét naplóban 15 hiba maradt későbbre, és ezt csak a napló tudta, amit a következő feladat nem olvas. Az `automerge` minden PR-nél lefut, ezért a beírás nem felejthető el. Lezárt vagy nem létező célfeladatnál megáll, mert ott senki nem venné észre. Ha a hiba már be van írva, a lezárt feladat nem akadály.
+**Miért így:** tizenegy naplóban 22 hiba maradt későbbre, és ezt csak a napló tudta, amit a következő feladat nem olvas. Az `automerge` minden PR-nél lefut, ezért a beírás nem felejthető el. Lezárt vagy nem létező célfeladatnál megáll, mert ott senki nem venné észre. Ha a hiba már be van írva, a lezárt feladat nem akadály.
 
 **Mit vett észre a QA, és hogyan javítottuk:** az 1. kör elbukott.
 - A `/build`-be írt parancs csak a megjegyzéseket mutatta, a feladat feltételeit nem.

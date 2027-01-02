@@ -18,6 +18,7 @@ const TEXEL: float = 1.0 / SurfacePainter.DENSITY
 ## Share of the light that comes and goes.
 @export var torch_flicker: float = 0.44
 @export var chandelier_energy: float = 3.0
+@export var mist_speed: float = 0.025
 
 ## Features add their blocks to these, so they share the textures of the hall.
 var painter: SurfacePainter
@@ -25,6 +26,7 @@ var wall: PaintedMeshBuilder
 var band: PaintedMeshBuilder
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
+var _mist_noise: NoiseTexture3D = NoiseTexture3D.new()
 var _flicker: FastNoiseLite = FastNoiseLite.new()
 var _flame_noise: NoiseTexture2D = NoiseTexture2D.new()
 var _clock: float = 0.0
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_shaft = PaintedMeshBuilder.new(painter.carved_shaft())
 	_hanging = PaintedMeshBuilder.new(painter.hanging())
 	_build_environment()
+	_build_mist()
 	_build_floor()
 	_build_walls()
 	_build_pillars()
@@ -137,6 +140,33 @@ func _build_environment() -> void:
 	shaft.position = Vector3(3.5, 13.0, FAR + 3.0)
 	add_child(shaft)
 	shaft.look_at(Vector3(-0.5, 0, FAR + 7.5))
+
+
+## Mist over the whole floor, torn by slow noise.
+func _build_mist() -> void:
+	if look.mist_density <= 0.0:
+		return
+	var noise: FastNoiseLite = FastNoiseLite.new()
+	noise.seed = look.texture_seed
+	noise.frequency = 0.06
+	_mist_noise.width = 48
+	_mist_noise.height = 48
+	_mist_noise.depth = 48
+	_mist_noise.seamless = true
+	_mist_noise.noise = noise
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = preload("res://src/visual/ground_mist.gdshader")
+	material.set_shader_parameter(&"color", look.mist_color)
+	material.set_shader_parameter(&"density", look.mist_density)
+	material.set_shader_parameter(&"height", look.mist_height)
+	material.set_shader_parameter(&"glow", look.mist_glow)
+	material.set_shader_parameter(&"speed", mist_speed)
+	material.set_shader_parameter(&"noise", _mist_noise)
+	var mist: FogVolume = FogVolume.new()
+	mist.size = Vector3(HALF_WIDTH * 2.0, 7.0, NEAR - FAR)
+	mist.position.y = 3.0
+	mist.material = material
+	add_child(mist)
 
 
 func _build_floor() -> void:
@@ -260,6 +290,7 @@ func _build_candles() -> void:
 			_candle_spots.append(at)
 			_candle(at, rng.randi_range(2, 6) * TEXEL)
 		lamp(center + Vector3.UP * 0.8, look.torch_color, look.candle_energy, 6.0)
+		embers(center + Vector3.UP * 0.35, Vector3(0.7, 0.1, 0.8), 12, 0.4, 0.025)
 
 
 func _build_chandeliers() -> void:
@@ -291,6 +322,8 @@ func _torch(at: Vector3) -> void:
 	flicker(light)
 	_torches.append(light)
 	flame(at + Vector3.DOWN * 0.01, Vector2(0.42, 0.62))
+	embers(at + Vector3.UP * 0.35, Vector3(0.25, 0.2, 0.25), 44, 1.1)
+	smoke(at + Vector3.UP * 0.7, Vector3(0.15, 0.1, 0.15), 16, 0.9)
 
 
 func lamp(at: Vector3, color: Color, energy: float, reach: float, shadow: bool = false) -> OmniLight3D:
@@ -325,6 +358,25 @@ func flame(at: Vector3, size: Vector2) -> void:
 	fire.position = at + Vector3.UP * size.y * 0.5
 	fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(fire)
+
+
+## Sparks that rise from a fire and swirl away.
+func embers(at: Vector3, area: Vector3, count: int, speed: float, size: float = 0.045) -> void:
+	var cloud: ParticleCloud = ParticleCloud.sparks(look.torch_color.lerp(Color("ff5a12"), 0.6), 4.0, Vector3.ONE * size, count, 2.4, area)
+	cloud.position = at
+	add_child(cloud.fly(Vector3.UP, speed, 28.0, Vector3.UP * 0.25, 1.4))
+
+
+## Smoke that climbs to the vault.
+func smoke(at: Vector3, area: Vector3, count: int, width: float) -> void:
+	var cloud: ParticleCloud = ParticleCloud.puffs(look.smoke_color, 0.5, width, count, 4.5, area)
+	cloud.position = at
+	add_child(cloud.fly(Vector3.UP, 0.7, 14.0, Vector3.ZERO, 0.5))
+
+
+## Soft noise for flames and glowing things.
+func flame_noise() -> Texture2D:
+	return _flame_noise
 
 
 func _prepare_flame_noise() -> void:

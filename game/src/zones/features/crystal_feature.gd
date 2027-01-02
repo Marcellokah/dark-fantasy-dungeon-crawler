@@ -1,11 +1,14 @@
 class_name CrystalFeature
 extends ZoneFeature
-## Clusters of faintly glowing crystals that show the way but light almost nothing.
+## Clusters of glowing crystals that color the dark around them but never light up the hall.
 
 @export var color: Color = Color("7a3fd0")
-@export var glow: float = 1.1
-@export var light_energy: float = 0.7
-@export_range(1, 24) var clusters: int = 14
+@export var glow: float = 1.7
+@export var light_energy: float = 1.0
+@export var reach: float = 4.6
+## Share of the light that also colors the mist.
+@export var haze: float = 2.5
+@export_range(1, 48) var clusters: int = 32
 
 
 func build(hall: ZoneHall) -> void:
@@ -24,4 +27,8 @@ func build(hall: ZoneHall) -> void:
 			var tone: Color = color.lightened(hall.rng.randf() * 0.25)
 			hall.glow_box(Vector3(width, length, width), at + lean * Vector3(0, length * 0.45, 0), tone, glow, lean)
 			hall.glow_box(Vector3(width * 0.55, length * 0.25, width * 0.55), at + lean * Vector3(0, length * 1.02, 0), tone.lightened(0.3), glow * 1.6, lean)
-		hall.lamp(at + Vector3(-side * 0.5, 0.6, 0), color, light_energy, 3.5)
+		var light: OmniLight3D = hall.lamp(at + Vector3(-side * 0.5, 0.6, 0), color, light_energy, reach)
+		light.light_volumetric_fog_energy = haze
+		var motes: ParticleCloud = ParticleCloud.sparks(color.lightened(0.2), glow * 1.3, Vector3.ONE * 0.025, 14, 5.0, Vector3(1.0, 0.8, 1.0))
+		motes.position = at + Vector3(-side * 0.3, 0.6, 0)
+		hall.add_child(motes.fly(Vector3.UP, 0.25, 60.0, Vector3.ZERO, 0.6))

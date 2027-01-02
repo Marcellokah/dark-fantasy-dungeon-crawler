@@ -46,4 +46,6 @@ func _burn(hall: ZoneHall, side: int, z: float) -> void:
 	for i: int in 5:
 		var size: float = hall.rng.randf_range(0.6, 1.3)
 		hall.flame(Vector3(front - side * 0.1, 0.24 + hall.rng.randi_range(0, 4) * 0.75, z - 1.4 + i * 0.7), Vector2(size * 0.7, size))
+	hall.embers(Vector3(front - side * 0.3, 2.0, z), Vector3(0.4, 3.4, 3.4), 260, 1.5, 0.05)
+	hall.smoke(Vector3(front - side * 0.4, 3.2, z), Vector3(0.4, 1.5, 3.2), 34, 1.7)
 	hall.flicker(hall.lamp(Vector3(front - side * 0.7, 1.9, z), light, energy, 12.0, true))

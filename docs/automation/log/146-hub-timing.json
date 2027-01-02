@@ -1,0 +1,19 @@
+{
+  "issue": 146,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 20,
+    "missed": 1
+  },
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:state-machine"
+  ]
+}

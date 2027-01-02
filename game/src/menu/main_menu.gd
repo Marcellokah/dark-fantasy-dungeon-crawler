@@ -103,7 +103,7 @@ func _on_launch_finished() -> void:
 	launch = LaunchSequence.new()
 	launch.finished.connect(_on_launch_finished)
 	screen.setup(save.status(), settings)
-	screen.show_message("The level could not be loaded.")
+	screen.show_message(LaunchSequence.LOAD_FAILED_TEXT)
 
 
 func _on_volume_changed() -> void:

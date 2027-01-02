@@ -6,10 +6,11 @@ Dátum: 2027-01-02
 **Miért így:**
 - Az események listája adat (`special_rules.tres`). A haldokló vándor addig nincs benne, amíg nincs megírva a története.
 - A csapda a szobához tartozik, nem az ajtóhoz, ezért rossz választással sem lehet kikerülni vagy behúzni. A jelei a teremben lesznek (#83).
-- **JAVASLAT:** a két csapdafajta egyformán gyakori.
+- **JAVASLAT:** a két csapdafajta egyformán gyakori (`closing_door_share`).
+- **JAVASLAT:** közvetlenül az elit után ritkábban van csapda, ha más szoba is szóba jön (`after_elite_share`). Ott sosem nehéz az ajtó, ezért a csapdák háromnegyede oda került volna, és ezt ki lehetett volna tanulni.
 - **JAVASLAT:** minden normál szoba 20% eséllyel rejthet fülkét, de területenként csak egy marad meg. Így a területek kb. 59%-ában van, egy futamban átlagosan kettőnél kevesebb.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés még nem futott le.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. körben mindkét átnézés PASS lett, apró hibákkal. A csapdák torlódtak az elit utáni szobában, most egyenletesebbek. A két csapdafajta aránya a kódban állt, most állítható. Nem volt teszt arra, hogy a fülkék és a csapdák helye egyenletes, és hogy egymástól függetlenek.
 
 **Ismert hiányok:** a játékban még semmi sem használja. A csapda működése a #76, az ajtó a #78, a jelek és a fülke látványa a #83 része. A fülkében most mindig parázs van, mert nincs megírt történet.
 

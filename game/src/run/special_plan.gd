@@ -24,16 +24,23 @@ func ambush(area: int, room: int) -> Ambush:
 	if room == NOWHERE or room != ambush_room(area):
 		return Ambush.NONE
 	var random: RandomNumberGenerator = _run.area_random(area, &"ambush_kind")
-	return Ambush.CLOSING_DOOR if random.randi_range(0, 1) == 0 else Ambush.RISING_DEAD
+	return Ambush.CLOSING_DOOR if random.randf() < _rules.closing_door_share else Ambush.RISING_DEAD
 
 
 ## A normal room, but not the first of the area and not one with a hard door. Can be NOWHERE.
+## Seldom right after the elite, so that players cannot learn where it is.
 func ambush_room(area: int) -> int:
 	var random: RandomNumberGenerator = _run.area_random(area, &"ambush")
 	if random.randf() >= _rules.ambush_chance:
 		return NOWHERE
 	var hard: Array[int] = _doors.hard_rooms(area)
-	return _pick(_normal_rooms(area).filter(func(room: int) -> bool: return room > 0 and room not in hard), random)
+	var rooms: Array[RunRules.Room] = _run.rooms(area)
+	var possible: Array[int] = _normal_rooms(area).filter(
+		func(room: int) -> bool: return room > 0 and room not in hard)
+	var surprising: Array[int] = possible.filter(
+		func(room: int) -> bool: return rooms[room - 1] != RunRules.Room.ELITE)
+	var any: bool = surprising.is_empty() or random.randf() < _rules.after_elite_share
+	return _pick(possible if any else surprising, random)
 
 
 ## The event door opens after the fight in this room. Another fight always follows,

@@ -97,6 +97,37 @@ func test_every_allowed_place_happens() -> void:
 		"NNNRNERB 1", "NNNRNERB 2", "NNNRNERB 4"])
 
 
+## No room gets most of the ambushes or niches, so players cannot learn them.
+func test_ambushes_and_niches_are_spread() -> void:
+	var ambushes: Dictionary[String, Array] = {}
+	var niches: Dictionary[int, int] = {}
+	var with_niche: Array[int] = [0, 0]
+	var areas: Array[int] = [0, 0]
+	for run_seed: int in 6000:
+		var run: RunPlan = RunPlan.new(RUN_RULES, run_seed)
+		var plan: SpecialPlan = _plan(run)
+		var order: String = _order(run, 1)
+		var ambush: int = plan.ambush_room(1)
+		var niche: int = plan.niche_room(1)
+		if ambush != NOWHERE:
+			ambushes.get_or_add(order, []).append(ambush)
+		if order == "NNRNNERB" and niche != NOWHERE:
+			niches[niche] = niches.get(niche, 0) + 1
+		areas[int(ambush != NOWHERE)] += 1
+		with_niche[int(ambush != NOWHERE)] += int(niche != NOWHERE)
+	assert_int(ambushes.size()).is_equal(5)
+	for order: String in ambushes:
+		var counts: Array[int] = []
+		for room: int in 8:
+			counts.append(ambushes[order].count(room))
+		assert_float(float(counts.max()) / ambushes[order].size()).override_failure_message(
+			"ambushes of %s: %s" % [order, counts]).is_less(0.65)
+	for room: int in [0, 1, 3, 4]:
+		assert_float(float(niches[room]) / (niches[0] + niches[1] + niches[3] + niches[4])).is_equal_approx(0.25, 0.06)
+	# An ambush says nothing about a niche.
+	assert_float(float(with_niche[0]) / areas[0]).is_equal_approx(float(with_niche[1]) / areas[1], 0.05)
+
+
 func test_areas_have_their_own_luck() -> void:
 	var ambushes: Dictionary[Vector2i, bool] = {}
 	var kinds: Dictionary[Vector2i, bool] = {}

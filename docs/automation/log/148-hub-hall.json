@@ -54,7 +54,7 @@
       "round": 1,
       "found_by": "qa",
       "cause": "spec-unclear",
-      "what": "a kapuhoz legközelebbi négy kampó csak oldalra fordulva látszik; a tervező döntse el, elég-e"
+      "what": "a kapuhoz legközelebbi négy kampó csak oldalra fordulva látszik; a projektgazda szerint ez elég, a specifikáció pontosítva"
     }
   ],
   "ci_only_failures": [],

@@ -33,11 +33,29 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "nem volt teszt alacsony akadályra és a célkövetés közben felszabadított játékosra"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a falhoz 0,26 m-nél közelebb a kamera a két margó váltásánál ugrik"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "engine-api",
+      "what": "bekapcsolt interpolációnál a snap_behind a régi helyről siklik át"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nincs teszt az interpolációra és a frissítés sorrendjére"
     }
   ],
   "ci_only_failures": [],
   "slow_steps": [
-    "QA-kör mutációkkal és képekkel: 4-5 perc"
+    "QA-körök mutációkkal és képekkel: 4-5 és 9 perc"
   ],
   "repeated_manual_steps": [
     "képernyőképhez ideiglenes jelenetet kellett írni és törölni, mert a kamera magában nem mutat semmit"

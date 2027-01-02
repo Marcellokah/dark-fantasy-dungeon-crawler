@@ -21,6 +21,9 @@ Dátum: 2027-01-02
 - A játékban még nem látszik, a paladin (#41) és a harcterem (#43) köti be. Az egeret is a harcterem fogja be.
 - 60 FPS fölött a játékos remeghet a képen, amíg a fizikai interpoláció nincs bekapcsolva. A harcteremben (#43) kell bekapcsolni, mert az egész projektre állítva a menü kameráját is érintené.
 - Célkövetésnél a kamera dőlése állandó. 4 méteres szintkülönbségnél a közeli ellenfél kicsúszhat a képből, sík teremben nem.
+- Ha a játékos középpontja 26 centinél közelebb kerül a falhoz, a kamera egy pillanatra a fejhez ugorhat. A paladin (#41) ütközőteste ezért legalább 30 cm sugarú legyen.
+- Bekapcsolt fizikai interpolációnál a `snap_behind()` áthelyezés után a régi helyről siklik át, és az interpolációt teszt sem védi. A #43 előtt javítani kell.
+- Semmilyen teszt nem védi, hogy a kamera a játékos mozgása után frissüljön (#41).
 - Több ellenfélnél a legközelebbire kapcsol. Célváltás később lesz.
 - A kamera sebességei (egér, kar, követés) becslések, játék közben kell beállítani.
 

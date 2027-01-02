@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const LOOKS: Array[String] = [
 	"overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library",
-	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "white_hall",
+	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "black_sun",
 ]
 
 
@@ -74,7 +74,7 @@ func test_empty_feature_is_named() -> void:
 
 
 func test_flawless_zone_has_no_cracks_on_its_floor() -> void:
-	var look: ZoneLook = _load("white_hall")
+	var look: ZoneLook = _load("black_sun")
 	var image: Image = _floor(SurfacePainter.new(look), look)
 	var mortar: int = 0
 	for y: int in image.get_height():

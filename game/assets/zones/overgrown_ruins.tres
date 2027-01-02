@@ -1,6 +1,27 @@
 [gd_resource type="Resource" script_class="ZoneLook" format=3]
 
 [ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
+[ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
+[ext_resource type="Script" path="res://src/zones/features/drift_feature.gd" id="drift"]
+
+[sub_resource type="Resource" id="feature_1"]
+script = ExtResource("drift")
+color = Color(0.78431, 0.75294, 0.43922, 1)
+glow = 1.1
+amount = 420
+speed = 0.25
+size = 0.025
+
+[sub_resource type="Resource" id="feature_2"]
+script = ExtResource("drift")
+color = Color(0.41569, 0.47843, 0.20392, 1)
+glow = 0.7
+amount = 70
+direction = Vector3(0.3, -1, 0)
+speed = 0.45
+size = 0.07
+stretch = 0.25
+lifetime = 12.0
 
 [resource]
 script = ExtResource("1")
@@ -12,6 +33,7 @@ dirt = PackedColorArray(0.41961, 0.2902, 0.18824, 1, 0.34118, 0.23137, 0.15294, 
 mortar = Color(0.12157, 0.10588, 0.08235, 1)
 carving = PackedStringArray("#######.", "#.....#.", "#.###.#.", "#.#.#.#.", "#.#...#.", "#.#####.", "#.......", "########")
 wetness = 0.00
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2")])
 growth = PackedColorArray(0.41961, 0.4549, 0.20392, 1, 0.3098, 0.35294, 0.16471, 1, 0.21961, 0.25882, 0.12549, 1)
 growth_cover = 0.3
 strands = PackedColorArray(0.23922, 0.2902, 0.13333, 1)
@@ -24,3 +46,9 @@ ambient_color = Color(0.35294, 0.35294, 0.25098, 1)
 ambient_energy = 0.7
 fog_color = Color(0.04314, 0.04706, 0.08627, 1)
 shaft_color = Color(0.78824, 0.83922, 0.62745, 1)
+haze_density = 0.016
+mist_color = Color(0.54118, 0.56471, 0.40784, 1)
+mist_density = 0.9
+mist_height = 0.55
+mist_glow = 0.05
+smoke_color = Color(0.2902, 0.27451, 0.21176, 1)

@@ -1,0 +1,54 @@
+{
+  "issue": 34,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a fekete nap vakított, a meleg zónákat elmosta a köd"
+    },
+    {
+      "round": 0,
+      "found_by": "test",
+      "cause": "test-wrong",
+      "what": "egy teszt még a törölt fehér termet töltötte be"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "a részecskék láthatósági doboza nem számolt a turbulenciával"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a Fagyott börtönben a holdsugár és a köd eltakarta az alacsony alakokat"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "öt kódrontásnál zöld maradtak a tesztek"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "saját script kellett az FPS méréséhez, negyedszer is",
+    "saját script kellett a közeli képekhez",
+    "a tesztek két mappában egyszerre futtatva hamisan elbuknak, mert közös mentésfájlt írnak"
+  ],
+  "human_corrections": [
+    "a tisztán fehér terem bántotta a szemet, új ötlet kellett",
+    "kevés volt a részecske és a köd",
+    "több kristály kellett a bányába"
+  ],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:particles-vfx"
+  ]
+}

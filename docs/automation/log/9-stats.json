@@ -2,12 +2,40 @@
   "issue": 9,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "két nagy levonás szorzata pozitív értéket adott"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "étel után az utolsó jelzés a régi életet mutatta"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a hozzáadott módosító utólag átírható volt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a lefelé kerekítést nem fogta meg teszt"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [],
-  "skills_used": ["godot-prompter:ability-system", "rpg"]
+  "skills_used": [
+    "godot-prompter:ability-system",
+    "rpg"
+  ]
 }

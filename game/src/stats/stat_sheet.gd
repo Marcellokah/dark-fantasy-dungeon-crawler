@@ -19,7 +19,10 @@ func _init(base: Dictionary[StatModifier.Stat, float], stat_rules: StatRules = S
 ## Adds everything a source gives. The same source again replaces its earlier modifiers, so use one
 ## source per equipment slot: swapping then happens in one step.
 func add(source: StringName, modifiers: Array[StatModifier]) -> void:
-	_sources[source] = modifiers.duplicate()
+	var copies: Array[StatModifier] = []
+	for modifier: StatModifier in modifiers:
+		copies.append(modifier.duplicate())
+	_sources[source] = copies
 	changed.emit()
 
 
@@ -29,8 +32,9 @@ func remove(source: StringName) -> void:
 
 
 func value(stat: StatModifier.Stat) -> float:
-	var base: float = _base.get(stat, 0.0)
-	return maxf(0.0, (base + _sum(stat, StatModifier.Kind.FLAT)) * (1.0 + _sum(stat, StatModifier.Kind.PERCENT)))
+	var flat_total: float = _base.get(stat, 0.0) + _sum(stat, StatModifier.Kind.FLAT)
+	# Limited separately: two negative factors would multiply into a bonus.
+	return maxf(0.0, flat_total) * maxf(0.0, 1.0 + _sum(stat, StatModifier.Kind.PERCENT))
 
 
 ## The cooldown in seconds after all reductions. Only percentages count here.

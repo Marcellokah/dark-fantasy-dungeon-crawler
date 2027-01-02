@@ -102,3 +102,25 @@ func test_negative_damage_does_not_heal() -> void:
 	_health.hit(50.0)
 	assert_int(_health.hit(-30.0)).is_equal(0)
 	_assert_health(50, 100)
+
+
+func test_large_fractions_are_rounded_down_too() -> void:
+	_sheet = StatSheet.new({MAX_HEALTH: 90.0})
+	_health = Health.new(_sheet)
+	_sheet.add(&"level", [StatModifier.percent(MAX_HEALTH, 0.095)])
+	assert_int(_health.maximum()).is_equal(98)
+
+
+func test_listeners_end_up_with_the_final_health() -> void:
+	var seen: Array[int] = []
+	_health.changed.connect(func() -> void: seen.append(_health.current))
+	_health.hit(50.0)
+	assert_int(seen[-1]).is_equal(50)
+	_health.add_and_grow(&"food", [StatModifier.percent(MAX_HEALTH, 0.15)])
+	assert_int(seen[-1]).is_equal(65)
+	_health.hit(5.0)
+	_sheet.remove(&"food")
+	assert_int(seen[-1]).is_equal(60)
+	_health.add_and_grow(&"food", [StatModifier.percent(MAX_HEALTH, 0.5)])
+	_sheet.remove(&"food")
+	assert_int(seen[-1]).is_equal(100)

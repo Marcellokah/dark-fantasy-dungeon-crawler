@@ -107,3 +107,17 @@ func _all_values(sheet: StatSheet) -> Array[float]:
 	for stat: StatModifier.Stat in StatModifier.Stat.values():
 		values.append(sheet.value(stat))
 	return values
+
+
+func test_two_large_penalties_do_not_turn_into_a_bonus() -> void:
+	var sheet: StatSheet = _sheet()
+	sheet.add(&"curse", [StatModifier.flat(DAMAGE, -30.0), StatModifier.percent(DAMAGE, -1.5)])
+	assert_float(sheet.value(DAMAGE)).is_equal(0.0)
+
+
+func test_editing_a_modifier_later_does_not_change_the_sheet() -> void:
+	var sheet: StatSheet = _sheet()
+	var modifier: StatModifier = StatModifier.flat(DEFENCE, 6.0)
+	sheet.add(&"helmet", [modifier])
+	modifier.amount = 0.0
+	assert_float(sheet.value(DEFENCE)).is_equal(6.0)

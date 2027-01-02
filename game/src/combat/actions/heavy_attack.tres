@@ -10,3 +10,6 @@ active = 0.15
 recovery = 0.6
 stamina_cost = 30.0
 cancel_share = 0.5
+damage = 40.0
+reach = 2.4
+arc = 90.0

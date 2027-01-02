@@ -54,7 +54,7 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 - A felemelt pajzs teljesen kivédi az elölről jövő ütést. Elölről: a támadó iránya legfeljebb 60 fokkal tér el balra vagy jobbra attól, amerre a játékos néz. A hárításra ugyanez a szög érvényes.
 - **Hárítás:** külön gomb. A lenyomás utáni 0,08. és 0,28. másodperc között hárít, a teljes művelet 0,7 másodperc.
 - Sikeres hárításnál a játékos nem sebződik, az ellenfél 2 másodpercig védtelen: nem mozog és nem támad.
-- **Döfés:** ha ezalatt az ellenfél felé nézve (legfeljebb 60 fok eltéréssel), 2,5 méteren belülről könnyű ütést indít, döfés lesz belőle. Az biztosan talál, és közben a játékos sebezhetetlen. Nem számít, hogy a csontváz melyik oldalán áll. Az ellenfél a döfés végéig védtelen marad akkor is, ha a 2 másodperc közben letelik. A döfés végén mindig magához tér, akkor is, ha a 2 másodpercből még maradna. Egy hárítás után egy döfés jár.
+- **Döfés:** ha ezalatt az ellenfél felé nézve (legfeljebb 60 fok eltéréssel), 2,5 méteren belülről könnyű vagy nehéz ütést indít, döfés lesz belőle. Az biztosan talál, és közben a játékos sebezhetetlen. Nem számít, hogy a csontváz melyik oldalán áll. Az ellenfél a döfés végéig védtelen marad akkor is, ha a 2 másodperc közben letelik. A döfés végén mindig magához tér, akkor is, ha a 2 másodpercből még maradna. Egy hárítás után egy döfés jár. A visszatérésének második feléből is ki lehet gurulni: a döfés ekkor ér véget.
 - Rosszul időzített hárításnál az ütés teljesen talál.
 
 ### Sebződés
@@ -162,6 +162,8 @@ Most csak a szabályok készülnek el, jelenet nélkül. A játékban a hálóza
 42. Ha a sprint és a pajzs gombját egyszerre tartja nyomva, akkor 2 másodperc alatt 4 métert halad (±0,1), és az állóképessége nem csökken.
 43. Ha a játékos 90 fokkal oldalt áll, amikor a csontváz gyors vágást kezd, akkor a csontváz 60 fokot fordul (±3), és a találati idő alatt már nem fordul.
 44. Ha 2,4 méterről, a védtelen csontváz felé nézve indít döfést, akkor a döfés eltalálja. 2,6 méterről sima könnyű ütés lesz belőle.
+45. Ha hárítás után 2 méterről nehéz ütést indít, akkor döfés lesz belőle, amely 60 életet vesz el. 2,6 méterről sima nehéz ütés.
+46. Ha a döfés visszatérésének második felében gurul, akkor a döfés azonnal véget ér, és a csontváz ekkor tér magához.
 
 ## Emberi próba
 Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet megítélni.
@@ -187,7 +189,7 @@ Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet m
 |---|---|---|---|---|
 | #35 | műveletek időzítése és állóképesség | 1, 2, 4, 28, 29, 30 | nincs | – |
 | #36 | gurulás, pajzs, hárítás és megtántorodás szabályai | 6, 7, 8, 9, 22, 23, 24, 25 | #35 | – |
-| #37 | ütések találata, sorozat és döfés | 3, 5, 10, 26, 27, 36, 44 | #36, #38 | – |
+| #37 | ütések találata, sorozat és döfés | 3, 5, 10, 26, 27, 36, 44, 45, 46 | #36, #38 | – |
 | #38 | a csontváz döntései és kibillentése | 9, 13, 14, 35, 43 | #35 | – |
 | #39 | a felélesztés szabályai | 20, 21 | nincs | – |
 | #40 | kamera és célkövetés | 11, 12, 38 | nincs | `combat_camera.tscn` |

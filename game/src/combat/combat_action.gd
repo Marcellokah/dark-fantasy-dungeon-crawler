@@ -18,6 +18,16 @@ enum Guard { NONE, EVADE, PARRY }
 ## Whether this action may take over during the recovery of another one.
 @export var cancels_recovery: bool = false
 @export var guard: Guard = Guard.NONE
+## Whether the guard works from the first moment to the last, not only in the active part.
+@export var guards_throughout: bool = false
+
+@export_group("Strike")
+## Zero means that it is not a strike.
+@export_range(0.0, 10000.0) var damage: float = 0.0
+## Between the centres of the two characters.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var reach: float = 0.0
+## The whole angle, half of it on each side.
+@export_range(0.0, 360.0, 1.0, "suffix:°") var arc: float = 0.0
 
 
 func duration() -> float:

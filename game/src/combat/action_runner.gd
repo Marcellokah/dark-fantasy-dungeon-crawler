@@ -20,11 +20,23 @@ var elapsed: float = 0.0
 var stagger_left: float = 0.0
 ## Stops the action and the stamina, for the short freeze when a hit lands.
 var paused: bool = false
+## The last action that ended or was cancelled into the next one. Forgotten when interrupted.
+var last: CombatAction = null
+## Seconds since the last action ended, while nothing runs.
+var idle_time: float = 0.0
+## The last action whose active part began. Forgotten when interrupted.
+var strike: CombatAction = null
+## Grows with every active part, to tell apart two strikes of the same action.
+var strike_number: int = 0
+## Optional. Takes the requested action when it is about to start and returns the one to start.
+var resolver: Callable = Callable()
 
 var _stamina: Stamina
 var _next: CombatAction = null
 ## Changes with every start and interruption, to notice what listeners did.
 var _change: int = 0
+## Whether the running action has reached its active part.
+var _reached_active: bool = false
 
 
 ## Enemies have no stamina and leave it out.
@@ -41,9 +53,16 @@ func is_staggered() -> bool:
 	return stagger_left > 0.0
 
 
+## Whether the last strike is still in its active part.
+func is_striking() -> bool:
+	return current != null and current == strike and phase() == Phase.ACTIVE
+
+
 ## What the running action does against a strike at this moment.
 func active_guard() -> CombatAction.Guard:
-	return current.guard if phase() == Phase.ACTIVE else CombatAction.Guard.NONE
+	if current == null or (phase() != Phase.ACTIVE and not current.guards_throughout):
+		return CombatAction.Guard.NONE
+	return current.guard
 
 
 func phase() -> Phase:
@@ -84,6 +103,8 @@ func request(action: CombatAction) -> bool:
 func interrupt() -> void:
 	_change += 1
 	current = null
+	last = null
+	strike = null
 	_next = null
 	if _stamina != null:
 		_stamina.release()
@@ -96,6 +117,13 @@ func stagger(seconds: float) -> void:
 	stagger_left = maxf(stagger_left, seconds)
 	if _stamina != null:
 		_stamina.staggered = is_staggered()
+
+
+## Ends a stagger early.
+func recover() -> void:
+	stagger_left = 0.0
+	if _stamina != null:
+		_stamina.staggered = false
 
 
 ## Returns the part of the step that was left after the last action or stagger ended.
@@ -115,8 +143,10 @@ func advance(delta: float) -> float:
 			_stamina.hold()
 		if wait > left + TIME_SLACK:
 			elapsed += left
+			_note_strike()
 			return 0.0
 		elapsed = change_at
+		_note_strike()
 		left = maxf(0.0, left - wait)
 		var next: CombatAction = _next
 		_next = null
@@ -126,6 +156,7 @@ func advance(delta: float) -> float:
 			_finish()
 	if _stamina != null:
 		_stamina.advance(left)
+	idle_time += left
 	return left
 
 
@@ -147,13 +178,24 @@ func _advance_stagger(delta: float) -> float:
 	return delta - step
 
 
-func _start(action: CombatAction) -> bool:
+func _note_strike() -> void:
+	if not _reached_active and phase() != Phase.WINDUP:
+		_reached_active = true
+		strike = current
+		strike_number += 1
+
+
+func _start(requested: CombatAction) -> bool:
+	var action: CombatAction = resolver.call(requested) if resolver.is_valid() else requested
 	if _stamina != null and not _stamina.can_afford(action.stamina_cost):
 		return false
 	var cancelled: CombatAction = current
 	_next = null
 	current = action
 	elapsed = 0.0
+	_reached_active = false
+	if cancelled != null:
+		last = cancelled
 	_change += 1
 	var change: int = _change
 	if _stamina != null:
@@ -173,4 +215,6 @@ func _start(action: CombatAction) -> bool:
 func _finish() -> void:
 	var done: CombatAction = current
 	current = null
+	last = done
+	idle_time = 0.0
 	finished.emit(done)

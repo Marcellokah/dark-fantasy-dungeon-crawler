@@ -45,7 +45,8 @@ func _ready() -> void:
 		get_node(^"Preview").free()
 
 
-## Builds the room. random_seed changes only the small details, never where one can walk.
+## Builds the room. random_seed changes the small details, the niches and the columns on the walls, and with
+## them a little of the collision: everybody who plays together needs the same one. The floor plan stays.
 func build(zone: ZoneLook, room: GeneratedRoom, random_seed: int) -> void:
 	if not _is_new():
 		return

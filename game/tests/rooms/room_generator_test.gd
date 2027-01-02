@@ -25,6 +25,10 @@ func test_ten_thousand_rooms() -> void:
 		for spot: Vector2i in _fights(run):
 			var room: GeneratedRoom = _generate(generator, run, spot, run_seed)
 			var problems: Array[String] = generator.problems(room)
+			# Beside a slope a block would change where one can walk up.
+			for block: Rect2i in room.layout.blocks:
+				if not room.layout.is_level(block.grow(1)):
+					problems.append("the object at %s touches a slope" % block.position)
 			mutex.lock()
 			made.append(Vector2i(spot.x, room.layout.shape))
 			if room.is_fallback:

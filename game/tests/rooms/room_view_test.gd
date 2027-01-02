@@ -104,6 +104,30 @@ func test_the_foot_of_the_walls_leaves_doors_and_niches_free() -> void:
 		view.free()
 
 
+## Looks at the finished room: nothing may hang or stand in front of the darkness of a door.
+func test_nothing_covers_the_doors() -> void:
+	var look: ZoneLook = load("res://assets/zones/gothic_crypt.tres").duplicate()
+	look.hanging_rate = 1.0
+	for room: GeneratedRoom in _rooms(4):
+		var view: RoomView = auto_free(RoomView.new())
+		add_child(view)
+		view.build(look, room, 1)
+		for node: Node in view.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			var triangles: TriangleMesh = part.mesh.generate_triangle_mesh()
+			if triangles == null:
+				continue
+			for door: RoomLayout.Doorway in room.layout.doorways():
+				var place: Transform3D = part.global_transform.affine_inverse() * view.door_transform(door)
+				for x: float in [-0.7, 0.0, 0.7]:
+					for y: float in [0.2, 1.0, 1.8, 2.6]:
+						var hit: Dictionary = triangles.intersect_segment(
+							place * Vector3(x, y, 1.0), place * Vector3(x, y, 0.1))
+						assert_bool(hit.is_empty()).override_failure_message(
+							"%s covers the door at %s" % [part.name, door.cell]).is_true()
+		view.free()
+
+
 func test_columns_are_solid_and_leave_plants_free() -> void:
 	var columns: int = 0
 	for room: GeneratedRoom in _rooms(6):

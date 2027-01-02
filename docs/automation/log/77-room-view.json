@@ -2,7 +2,11 @@
   "issue": 77,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
+  "trial_breaks": {
+    "total": 16,
+    "missed": 2
+  },
   "failures": [
     {
       "round": 1,
@@ -57,6 +61,49 @@
       "found_by": "reviewer",
       "cause": "scene-setup",
       "what": "az előnézet kamerája a játékban is aktív lett volna"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a 4 méteres átjáró ellenőrzése a feljárók oldalát is járhatónak vette"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "performance",
+      "what": "emiatt a generátor tízszer annyi galériát dobott el"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a lábazat és a pókháló visszatérését az ajtók elé egyik teszt sem fogta volna meg"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a build leírása szerint a magszám nem változtat az ütközésen, pedig a fülkék és oszlopok helyén igen"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlog többet állított a lépéspróbáról, mint amennyit az kipróbál"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a falioszlop cellájának közepét egy test nem éri el, ezért az ellenfelek útkeresése hagyjon helyet a falnál, és ne álljon oszlop kiugró falsarok mellett",
+      "deferred_to": 79
+    },
+    {
+      "round": 2,
+      "found_by": "developer",
+      "cause": "performance",
+      "what": "az átjáró új ellenőrzése a vermek generálását hétszer lassabbá tette; a lejtőket most alaprajzonként egyszer számolja ki"
     }
   ],
   "ci_only_failures": [],

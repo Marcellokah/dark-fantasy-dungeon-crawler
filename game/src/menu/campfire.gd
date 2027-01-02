@@ -2,6 +2,7 @@ class_name Campfire
 extends Node3D
 ## Burning logs in a stone ring, with flickering light, sparks and smoke.
 
+@export var look: MenuLook
 @export var light_energy: float = 5.0
 @export var flicker: float = 1.6
 
@@ -15,12 +16,12 @@ func _ready() -> void:
 	_build_logs()
 	_build_flames()
 	_build_particles()
-	_light.light_color = Color("ff9146")
+	_light.light_color = look.torch_color
 	_light.omni_range = 11.0
 	_light.omni_attenuation = 1.3
 	_light.shadow_enabled = true
 	_light.shadow_bias = 0.04
-	_light.light_volumetric_fog_energy = 1.5
+	_light.light_volumetric_fog_energy = 0.8
 	add_child(_light)
 
 
@@ -76,58 +77,9 @@ func _build_flames() -> void:
 
 
 func _build_particles() -> void:
-	var sparks: GPUParticles3D = _particles(36, 2.8, 0.03, _fade(Color(1.0, 0.5, 0.12), Color(0.8, 0.12, 0.02, 0.0)), 3.0)
-	var motion: ParticleProcessMaterial = sparks.process_material
-	motion.initial_velocity_min = 0.7
-	motion.initial_velocity_max = 1.9
-	motion.spread = 16.0
-	motion.turbulence_enabled = true
-	motion.turbulence_noise_strength = 1.4
-	motion.turbulence_noise_scale = 2.5
-	var smoke: GPUParticles3D = _particles(40, 5.5, 0.14, _fade(Color(0.16, 0.15, 0.16, 0.08), Color(0.1, 0.11, 0.14, 0.0)), 1.0)
-	smoke.position.y = 1.15
-	motion = smoke.process_material
-	motion.initial_velocity_min = 0.45
-	motion.initial_velocity_max = 0.8
-	motion.spread = 9.0
-	motion.scale_min = 0.6
-	motion.scale_max = 2.0
-	motion.angle_max = 90.0
-
-
-func _particles(amount: int, lifetime: float, size: float, colors: GradientTexture1D, energy: float) -> GPUParticles3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.vertex_color_use_as_albedo = true
-	material.albedo_color = Color(energy, energy, energy)
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(size, size)
-	quad.material = material
-	var motion: ParticleProcessMaterial = ParticleProcessMaterial.new()
-	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	motion.emission_sphere_radius = 0.22
-	motion.direction = Vector3.UP
-	motion.gravity = Vector3(0.12, 0.15, -0.05)
-	motion.color_ramp = colors
-	var node: GPUParticles3D = GPUParticles3D.new()
-	node.amount = amount
-	node.lifetime = lifetime
-	node.preprocess = lifetime
-	node.process_material = motion
-	node.draw_pass_1 = quad
-	node.position.y = 0.5
-	node.visibility_aabb = AABB(Vector3(-3, -1, -3), Vector3(6, 9, 6))
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
-	return node
-
-
-func _fade(from: Color, to: Color) -> GradientTexture1D:
-	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, from)
-	gradient.set_color(1, to)
-	var texture: GradientTexture1D = GradientTexture1D.new()
-	texture.gradient = gradient
-	return texture
+	var sparks: ParticleCloud = ParticleCloud.sparks(look.torch_color.lerp(Color("ff5a12"), 0.6), 4.0, Vector3.ONE * 0.04, 48, 2.8, Vector3(0.4, 0.2, 0.4))
+	sparks.position.y = 0.6
+	add_child(sparks.fly(Vector3.UP, 1.5, 22.0, Vector3(0.12, 0.2, -0.05), 1.4))
+	var smoke: ParticleCloud = ParticleCloud.puffs(look.smoke_color, 0.4, 0.9, 22, 5.0, Vector3(0.3, 0.1, 0.3))
+	smoke.position.y = 1.5
+	add_child(smoke.fly(Vector3.UP, 0.8, 12.0, Vector3(0.05, 0, -0.03), 0.5))

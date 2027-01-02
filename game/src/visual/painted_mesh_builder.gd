@@ -30,7 +30,7 @@ func box(size: Vector3, center: Vector3, light: float = 1.0, fitted: bool = fals
 			face(center + normal * size * 0.5, normal, down, Vector2(absf(normal.cross(down).dot(size)), absf(down.dot(size))), light, fitted)
 
 
-## Block with any rotation and scale. Blocks turned the same way share one running texture.
+## Block with any rotation and scale, but not skewed: it always stays a box. Blocks turned the same way share one running texture.
 func turned_box(size: Vector3, at: Transform3D, light: float = 1.0, fitted: bool = false) -> void:
 	var turn: Basis = at.basis.orthonormalized()
 	# Scale makes the block bigger, never its texels.

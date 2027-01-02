@@ -77,3 +77,19 @@ func _strange_colors(surface: MenuSurfaces.Surface, allowed: Dictionary[String, 
 			if not allowed.has(code):
 				strange[code] = true
 	return strange.keys()
+
+
+@warning_ignore("unused_parameter")
+func test_stone_is_painted_from_its_own_colors(surface: MenuSurfaces.Surface, key: String, test_parameters: Array = [
+	[MenuSurfaces.Surface.ROCK, "wall"], [MenuSurfaces.Surface.FAR_STONE, "far_stone"],
+]) -> void:
+	var own: Dictionary[String, bool] = {}
+	for color: Color in _look().get(key) as PackedColorArray:
+		own[color.to_html()] = true
+	var image: Image = MenuSurfaces.new(_look()).picture(surface)
+	var hits: int = 0
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			hits += 1 if own.has(image.get_pixel(x, y).to_html()) else 0
+	# The rest is mortar, moss, and stone darkened by drips.
+	assert_float(hits / float(image.get_width() * image.get_height())).is_greater(0.5)

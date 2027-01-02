@@ -26,7 +26,6 @@ var wall: PaintedMeshBuilder
 var band: PaintedMeshBuilder
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _torches: Array[OmniLight3D] = []
-var _mist_noise: NoiseTexture3D = NoiseTexture3D.new()
 var _flicker: FastNoiseLite = FastNoiseLite.new()
 var _flame_noise: NoiseTexture2D = NoiseTexture2D.new()
 var _clock: float = 0.0
@@ -144,29 +143,8 @@ func _build_environment() -> void:
 
 ## Mist over the whole floor, torn by slow noise.
 func _build_mist() -> void:
-	if look.mist_density <= 0.0:
-		return
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.seed = look.texture_seed
-	noise.frequency = 0.06
-	_mist_noise.width = 48
-	_mist_noise.height = 48
-	_mist_noise.depth = 48
-	_mist_noise.seamless = true
-	_mist_noise.noise = noise
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = preload("res://src/visual/ground_mist.gdshader")
-	material.set_shader_parameter(&"color", look.mist_color)
-	material.set_shader_parameter(&"density", look.mist_density)
-	material.set_shader_parameter(&"height", look.mist_height)
-	material.set_shader_parameter(&"glow", look.mist_glow)
-	material.set_shader_parameter(&"speed", mist_speed)
-	material.set_shader_parameter(&"noise", _mist_noise)
-	var mist: FogVolume = FogVolume.new()
-	mist.size = Vector3(HALF_WIDTH * 2.0, 7.0, NEAR - FAR)
-	mist.position.y = 3.0
-	mist.material = material
-	add_child(mist)
+	if look.mist_density > 0.0:
+		add_child(GroundMist.create(look, Vector3(HALF_WIDTH * 2.0, 7.0, NEAR - FAR), Vector3(0, 3, 0), mist_speed))
 
 
 func _build_floor() -> void:

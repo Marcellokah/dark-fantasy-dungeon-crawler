@@ -5,7 +5,7 @@ Jelenetek: game/scenes/zones/overgrown_ruins.tscn, game/scenes/zones/gothic_cryp
 ## Mit él át a játékos
 Belép egy terembe, és a falakról, a fényről és a faragásokról azonnal tudja, melyik zónában jár. Minden felület régi és koszos. A fáklyák közelében meleg a fény, pár méterrel odébb már alig lát.
 
-Az alapstílus: [008](../decisions/008-festett-pixelstilus.md). A zónák: [zones.md](../story/zones.md).
+Az alapstílus: [009](../decisions/009-festett-pixelstilus.md). A zónák: [zones.md](../story/zones.md).
 
 ## Szabályok
 - Egy zóna látványa egyetlen adatfájl: színek, faragás, növényzet, fény. Új zóna látványához nem kell új kód.

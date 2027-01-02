@@ -11,3 +11,5 @@ recovery = 0.25
 stamina_cost = 22.0
 cancels_recovery = true
 guard = 1
+travel = 4.0
+travels_throughout = true

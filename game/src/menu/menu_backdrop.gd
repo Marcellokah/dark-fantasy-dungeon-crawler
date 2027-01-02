@@ -15,6 +15,9 @@ const VALLEY: float = -46.0
 @export var fill_energy: float = 0.65
 @export var mist_speed: float = 0.03
 @export var ash_count: int = 220
+## The gate is fully black up to this distance in meters, and takes the whole fog from the next one on.
+@export var gate_black_until: float = 90.0
+@export var gate_fogged_from: float = 170.0
 
 ## Draws every form of the landscape: a changed order of calls changes the shapes.
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -279,7 +282,8 @@ func _build_cathedral() -> void:
 	_add_far_node(dark.build(0.95))
 
 
-## A closed hall behind the gate. Its lining takes no light and no fog, so the gate is black from everywhere.
+## A closed hall behind the gate. Its lining takes no light. From far it fades into the fog like the walls
+## around it, from near no fog lightens it.
 func _build_gate_hall(mesh: PaintedMeshBuilder) -> void:
 	# Inner size, in the units of the cathedral. It starts inside the front wall, and its floor lies just above the hill.
 	const INNER: Vector3 = Vector3(11, 14.5, 16)
@@ -296,12 +300,23 @@ func _build_gate_hall(mesh: PaintedMeshBuilder) -> void:
 	lining.turned_box(Vector3(INNER.x, INNER.y, SHELL), _place(middle - Vector3(0, 0, (INNER.z + SHELL) * 0.5)))
 	mesh.turned_box(Vector3(INNER.x, INNER.y, SHELL), _place(middle - Vector3(0, 0, (INNER.z + SHELL * 3.0) * 0.5)), 0.7)
 	gate_darkness = lining.build()
-	var black: StandardMaterial3D = StandardMaterial3D.new()
-	black.albedo_color = Color.BLACK
-	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	black.disable_fog = true
-	gate_darkness.material_override = black
+	var near: StandardMaterial3D = _black()
+	near.disable_fog = true
+	# A least distance above the greatest one fades the layer out with distance.
+	near.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	near.distance_fade_min_distance = gate_fogged_from
+	near.distance_fade_max_distance = gate_black_until
+	# Under it the same black with fog, which is all that is left from far.
+	near.next_pass = _black()
+	gate_darkness.material_override = near
 	_add_far_node(gate_darkness)
+
+
+func _black() -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color.BLACK
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
 
 
 func _tower(mesh: PaintedMeshBuilder, dark: BlockMeshBuilder, base: Vector3, width: float, height: float, whole: bool) -> void:

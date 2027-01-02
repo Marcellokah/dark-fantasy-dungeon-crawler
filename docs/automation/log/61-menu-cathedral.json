@@ -2,8 +2,33 @@
   "issue": 61,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a ködmentes kapu a tűztől nézve fekete kockaként lebegett a lovag mellett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a távoli kő festésének új sorrendje eltolta a fa, a fű és a felszerelés mintáját"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a hegyek színforrását és a viadukt felületét egy teszt sem nézte"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "performance",
+      "what": "a két nagyobb kőkép kb. 110 ms-mal lassítja a menü megnyitását, a #62 és a #63 kezeli"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [
     "a teszt első változata minden csúcspontra külön ellenőrzést futtatott, 45 ezer hibasort írt, és túllépte a 200 másodpercet"

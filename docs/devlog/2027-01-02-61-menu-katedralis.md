@@ -1,11 +1,11 @@
 # Menü: festett hegyek, viadukt és katedrális (#61)
 Dátum: 2027-01-02
 
-**Mi készült el:** a menü távoli tája is festett, koszos kőfelületet kapott: a hegyek, a völgy, a törött viadukt és a katedrális. A katedrális kapuja mögött zárt, teljesen fekete csarnok van, így a kapu minden irányból sötét.
+**Mi készült el:** a menü távoli tája is festett, koszos kőfelületet kapott: a hegyek, a völgy, a törött viadukt és a katedrális. A katedrális kapuja mögött zárt, fekete csarnok van: a tűztől nézve a kapu beleolvad a ködbe, közelről teljesen sötét.
 
 **Miért így:**
 - A távoli kövek képe nagyobb (256 képpont), és nagyobb kövekből áll. 100 méterről a kis kövek csak zajnak látszanának, és a minta ismétlődne.
-- A csarnok bélése nem kap fényt és ködöt. Enélkül a köd világosra festené a kaput, és repülés közben világos folt maradna.
+- A csarnok bélése nem kap fényt. Messziről ugyanúgy belevész a ködbe, mint a körülötte lévő falak, különben éles fekete téglalap lebegne a lovag keze mellett. 170 méteren belül a köd fokozatosan eltűnik róla, 90 méterről már teljesen fekete, így repülés közben nem marad világos folt. A két távolság `JAVASLAT`.
 - A kapu nyílása legalább 6 méter széles és 10 méter magas, tömör elem nélkül. Itt repül majd át a kamera (#63).
 - A hegyek és a katedrális formája nem változott, csak a csarnok új. A keskeny ablakok maradtak festetlenek, mert sötét résnek kell látszaniuk.
 - A kövek mérete és a felületek fényereje `JAVASLAT` jelölésű.
@@ -21,4 +21,4 @@ Fejlesztés közben a saját teszt fogta meg, hogy a domb teteje a csarnok padl�
 
 ## Patch notes
 - Changed [visual]: The mountains, the broken viaduct and the cathedral in the menu are now painted in the same grimy stone as the zones.
-- New [visual]: The gate of the cathedral is pitch black.
+- New [visual]: The gate of the cathedral fades into the mist from afar and is pitch black up close.

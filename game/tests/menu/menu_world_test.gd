@@ -153,6 +153,44 @@ func test_only_darkness_is_seen_through_the_gate() -> void:
 	assert_that(material.albedo_color).is_equal(Color.BLACK)
 	assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
 	assert_bool(material.disable_fog).is_true()
+	# From the campfire only a second black layer is left, which fades into the fog like the walls around it.
+	var far: StandardMaterial3D = material.next_pass as StandardMaterial3D
+	assert_object(far).is_not_null()
+	if far == null:
+		return
+	assert_that(far.albedo_color).is_equal(Color.BLACK)
+	assert_int(far.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
+	assert_bool(far.disable_fog).is_false()
+	assert_int(far.distance_fade_mode).is_equal(BaseMaterial3D.DISTANCE_FADE_DISABLED)
+	assert_int(far.transparency).is_equal(BaseMaterial3D.TRANSPARENCY_DISABLED)
+	assert_int(material.distance_fade_mode).is_equal(BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA)
+	var hall: AABB = backdrop.gate_darkness.get_aabb()
+	for corner: int in 8:
+		var at: Vector3 = hall.get_endpoint(corner)
+		# Gone at the campfire, whole at the end of the flight.
+		assert_float(material.distance_fade_min_distance).is_less(MenuCamera.PLACES[0].distance_to(at))
+		assert_float(material.distance_fade_max_distance).is_greater(MenuCamera.PLACES[3].distance_to(at))
+	assert_float(material.distance_fade_min_distance).is_greater(material.distance_fade_max_distance)
+
+
+@warning_ignore("unused_parameter")
+func test_distant_things_wear_their_own_stone(from: Vector3, to: Vector3, surface: MenuSurfaces.Surface, test_parameters: Array = [
+	# The deck of the viaduct from above, a mountain and the cathedral from the front.
+	[Vector3(7, 0, -46), Vector3(7, -30, -46), MenuSurfaces.Surface.FAR_STONE],
+	[Vector3(-150, -40, -60), Vector3(-150, -40, -120), MenuSurfaces.Surface.MOUNTAIN],
+	[MenuBackdrop.CATHEDRAL + Vector3(-21, 20, 30), MenuBackdrop.CATHEDRAL + Vector3(-21, 20, -20), MenuSurfaces.Surface.FAR_STONE],
+]) -> void:
+	var backdrop: MenuBackdrop = _open(self).get_node("World/Backdrop")
+	var hit: Dictionary = _first_hit(backdrop, from, to)
+	assert_dict(hit).is_not_empty()
+	if hit.is_empty():
+		return
+	var material: StandardMaterial3D = (hit["mesh"] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+	assert_object(material).is_not_null()
+	if material == null:
+		return
+	var expected: Image = MenuSurfaces.new(backdrop.look).picture(surface)
+	assert_bool(material.albedo_texture.get_image().get_data() == expected.get_data()).is_true()
 
 
 ## The nearest solid surface between two points: {"mesh", "distance"}, or empty.

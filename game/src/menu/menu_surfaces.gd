@@ -5,6 +5,8 @@ extends RefCounted
 enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS, MOUNTAIN }
 
 const FAR_SIZE: int = 256
+## Random numbers of an older, small far stone picture. Without them every picture from WOOD on would change.
+const OLDER_FAR_STONE_DRAWS: int = 81033
 
 var _textures: Dictionary[Surface, ImageTexture] = {}
 
@@ -15,6 +17,7 @@ func _init(look: MenuLook) -> void:
 	# No drips on the ground: they would darken the given colors.
 	_textures[Surface.GROUND] = painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
 	_textures[Surface.ROCK] = painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)
+	painter.skip(OLDER_FAR_STONE_DRAWS)
 	_textures[Surface.WOOD] = painter.blotches(look.wood)
 	_textures[Surface.STEEL] = painter.blotches(look.steel)
 	_textures[Surface.CLOTH] = painter.blotches(look.cloth)

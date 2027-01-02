@@ -13,6 +13,12 @@ func _init(look: ZoneLook) -> void:
 	_rng.seed = look.texture_seed
 
 
+## Moves the random numbers on, as if something had been painted.
+func skip(draws: int) -> void:
+	for i: int in draws:
+		_rng.randi()
+
+
 ## Irregular stone blocks with chipped edges, blotches, cracks, drips and growth.
 ## A larger picture repeats less often on big things. Its size is in texels.
 func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: int, drips: int, size: int = 128) -> ImageTexture:

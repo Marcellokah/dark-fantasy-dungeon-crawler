@@ -15,6 +15,25 @@ func test_equal_looks_paint_equal_pictures() -> void:
 		assert_bool(first.picture(surface).get_data() == second.picture(surface).get_data()).is_true()
 
 
+## The far stones once had a small picture between the rock and the wood. The pictures after it must not change.
+func test_larger_far_stones_leave_the_other_pictures_alone() -> void:
+	var look: MenuLook = _look()
+	var painter: SurfacePainter = SurfacePainter.new(look)
+	painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
+	painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)
+	painter.masonry(look.far_stone, Vector2i(9, 15), Vector2i(12, 28), 46, 26)
+	var surfaces: MenuSurfaces = MenuSurfaces.new(look)
+	var later: Array[MenuSurfaces.Surface] = [
+		MenuSurfaces.Surface.WOOD, MenuSurfaces.Surface.STEEL, MenuSurfaces.Surface.CLOTH,
+		MenuSurfaces.Surface.LEATHER, MenuSurfaces.Surface.GOLD, MenuSurfaces.Surface.GRASS,
+	]
+	var tones: Array[PackedColorArray] = [look.wood, look.steel, look.cloth, look.leather, look.gold, look.growth]
+	for i: int in later.size():
+		var expected: PackedByteArray = painter.blotches(tones[i]).get_image().get_data()
+		assert_bool(surfaces.picture(later[i]).get_data() == expected).override_failure_message(
+			"%s has a new picture" % MenuSurfaces.Surface.find_key(later[i])).is_true()
+
+
 func test_ground_uses_only_the_given_colors() -> void:
 	var look: MenuLook = _look()
 	var allowed: Dictionary[String, bool] = {look.mortar.to_html(): true}
@@ -82,6 +101,7 @@ func _strange_colors(surface: MenuSurfaces.Surface, allowed: Dictionary[String, 
 @warning_ignore("unused_parameter")
 func test_stone_is_painted_from_its_own_colors(surface: MenuSurfaces.Surface, key: String, test_parameters: Array = [
 	[MenuSurfaces.Surface.ROCK, "wall"], [MenuSurfaces.Surface.FAR_STONE, "far_stone"],
+	[MenuSurfaces.Surface.MOUNTAIN, "wall"],
 ]) -> void:
 	var own: Dictionary[String, bool] = {}
 	for color: Color in _look().get(key) as PackedColorArray:

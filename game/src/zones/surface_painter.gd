@@ -13,19 +13,25 @@ func _init(look: ZoneLook) -> void:
 	_rng.seed = look.texture_seed
 
 
+## Moves the random numbers on, as if something had been painted.
+func skip(draws: int) -> void:
+	for i: int in draws:
+		_rng.randi()
+
+
 ## Irregular stone blocks with chipped edges, blotches, cracks, drips and growth.
-func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: int, drips: int) -> ImageTexture:
-	const SIZE: int = 128
-	var image: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+## A larger picture repeats less often on big things. Its size is in texels.
+func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: int, drips: int, size: int = 128) -> ImageTexture:
+	var image: Image = Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
 	image.fill(_look.mortar)
-	var clouds: Image = _noise(SIZE, 0.05)
+	var clouds: Image = _noise(size, 0.05)
 	var y: int = 0
-	while y < SIZE:
-		var height: int = _part(rows, SIZE - y)
+	while y < size:
+		var height: int = _part(rows, size - y)
 		var x: int = 0
 		var shift: int = _rng.randi_range(0, widths.y)
-		while x < SIZE:
-			var width: int = _part(widths, SIZE - x)
+		while x < size:
+			var width: int = _part(widths, size - x)
 			_block(image, clouds, stone, Rect2i(x + shift, y, width, height))
 			x += width
 		y += height
@@ -33,7 +39,7 @@ func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: 
 		_drip(image)
 	for i: int in roundi(cracks * _look.wear):
 		_crack(image, stone[0])
-	_grow(image, SIZE)
+	_grow(image, size)
 	return _finish(image)
 
 

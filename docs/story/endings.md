@@ -21,10 +21,12 @@ Mindkét játékosnak saját rothadása van. Egyetlen szabály dönt: **a rothad
 
 | A kapunál | Mi történik |
 |---|---|
-| **Tiszta és rothadt** | A kapu kinyílik, és a két játékos közösen dönt. *Napkelte*: a rothadt megosztja a terhét a társával. *Pecsét*: a tiszta lesz a pecsét, a rothadt pedig magára záratja mögötte az ajtót. Ha nem értenek egyet, megküzdenek, és a győztes dönt. |
+| **Tiszta és rothadt** | A kapu kinyílik, és a két játékos közösen dönt. *Napkelte*: a rothadt megosztja a terhét a társával. *Pecsét*: a tiszta lesz a pecsét, a rothadt pedig magára záratja mögötte az ajtót (**JAVASLAT:** bent marad, a pecsét mögé zárva). Ha nem értenek egyet, megküzdenek, és a győztes dönt. |
 | **Két tiszta** | Csak egyikük lehet a pecsét. A másik egyedül megy haza. |
 | **Két rothadt** | Közös napkelte. |
 | **Legalább egyikük köztes** | A köztes játékos átöntheti a terhét a társába. Ha a társ ettől teljesen megrothad, a kapu kinyílik. Ha nem, a küszöb következik. |
+
+A táblázat azokra az esetekre vonatkozik, amikor mindkét játékos él. Amit nem dönt el, az a [nyitott kérdések](open-questions.md) között van.
 
 Ketten így sikerülhet az, ami egyedül nem. Az átöntés ugyanaz, amit a város tett az edényekkel.
 

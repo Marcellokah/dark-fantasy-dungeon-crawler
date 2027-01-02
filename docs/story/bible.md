@@ -9,7 +9,7 @@ A város félt a haláltól, ezért lefelé építkezve eltemette a Fekete napot
 Egyik befejezés sem tiszta győzelem. A játékos végig kételkedjen: amit gyógyítani jött, talán maga a gyógyulás.
 
 ## A világ szabályai
-- **A Fekete nap a halál.** Szabadulni akar. Szentnek adja ki magát, és leküldi a hőst: ez az első hazugság.
+- **A Fekete nap a halál.** Szabadulni akar. Szentnek adja ki magát, és leküldi a hőst: ez az első hazugság. **JAVASLAT:** először a város küldte le a hőst, edényként. Mióta elbukott, a nap hívja vissza.
 - **A rothadás** a visszaszivárgó halál. Nem tűnik el, csak átadható.
 - **Az edény** az az ember, akibe a város a rothadását töltötte, mielőtt leküldte. A bossok és a hősök is edények voltak.
 - **A hős** nem tud végleg meghalni, ezért ébred újra a tábortűznél. A nap minden halálakor visszaveszi belőle a rothadást, így minden futam tisztán indul.

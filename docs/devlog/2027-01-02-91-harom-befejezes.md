@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a projektgazda két befejezést kért, tisztát és rothadtat. A hős már régen elbukott, ezért a harmadik kimenetel sem kudarc, hanem az a hely, ahol mindig elakad. Ez indokolja az újrakezdett futamokat is.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az eredmény a PR review-jában van.
+**Mit vett észre a QA, és hogyan javítottuk:** a co-op szabály több esetet nem döntött el, például ha csak az egyik játékos él. Ezek nyitott kérdések lettek, mert a projektgazda döntései. Azt is pontosítottuk, hogy ki küldi le a hőst.
 
 **Ismert hiányok:** nincs eldöntve, mennyi alku kell a teljes rothadáshoz. A párharchoz és a rothadáshoz külön specifikáció kell. A négy hős múltja és a haldokló vándor még nincs megírva.
 

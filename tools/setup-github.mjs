@@ -3,7 +3,7 @@
 import { flag } from './lib/common.mjs';
 import { gh, REQUIRED } from './lib/gh.mjs';
 
-const labels = [['needs-human', 'D93F0B', 'Játszva vagy emberi döntéssel kell megítélni'], ['automation', '5319E7', 'A fejlesztési folyamat javítása'], ['story', '0E8A16', 'Forgatókönyv és világ']];
+const labels = [['needs-human', 'D93F0B', '3 javítókör után is hibás, fejlesztő döntése kell'], ['automation', '5319E7', 'A fejlesztési folyamat javítása'], ['story', '0E8A16', 'Forgatókönyv és világ']];
 const ruleset = {
   name: 'protect-main', target: 'branch', enforcement: 'active',
   conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },

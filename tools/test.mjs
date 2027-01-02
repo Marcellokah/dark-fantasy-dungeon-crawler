@@ -1,39 +1,47 @@
 #!/usr/bin/env node
 // Full game test run: import, then the resource check and every test file side by side
-// (each file in its own Godot process, at most 4 at once).
+// (each file in its own Godot process with its own user:// folder, at most 8 at once).
+// --suite res://tests/<file or folder>, --jobs <n> fewer at once, --no-import when nothing was added.
 // Exit 0 only when everything ran and passed.
-import { existsSync, readdirSync, rmSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GAME, option, runGodot } from './lib/common.mjs';
+import { GAME, option, runGodot, userDataEnv } from './lib/common.mjs';
 
 const suite = option('suite', 'res://tests');
+const jobs = Number(option('jobs', Math.max(1, Math.min(8, Math.floor(availableParallelism() / 2)))));
+if (!Number.isInteger(jobs) || jobs < 1) { console.log('RESULT: FAIL - --jobs must be a positive whole number'); process.exit(2); }
 const problems = [];
 const started = Date.now();
 
-const importRun = await runGodot(['--headless', '--path', GAME, '--import']);
+const importRun = process.argv.includes('--no-import') ? { code: 0, out: '' } : await runGodot(['--headless', '--path', GAME, '--import']);
 if (importRun.code !== 0) problems.push(`import failed (exit ${importRun.code}${importRun.timedOut ? ', timeout' : ''})`);
 
 rmSync(join(GAME, 'reports'), { recursive: true, force: true });
 const testFiles = suite.endsWith('.gd') ? [suite] : readdirSync(join(GAME, suite.replace('res://', '')), { recursive: true })
   .map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('_test.gd')).sort().map((f) => `${suite}/${f}`);
+// Two runs at once (another worktree, a broken copy) must not share saves and settings.
+const userData = mkdtempSync(join(tmpdir(), 'game-tests-'));
 async function runTests() {
   const results = [];
   const queue = testFiles.map((file, i) => [file, i]);
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const [file, i] = job;
+      const home = join(userData, String(i));
+      mkdirSync(home);
       results[i] = { file, ...await runGodot(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
-        '--ignoreHeadlessMode', '-c', '-a', file, '-rd', `res://reports/${i}`], { timeoutMs: 300_000 }) };
+        '--ignoreHeadlessMode', '-c', '-a', file, '-rd', `res://reports/${i}`], { timeoutMs: 300_000, env: userDataEnv(home) }) };
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2))) }, worker));
+  await Promise.all(Array.from({ length: jobs }, worker));
   return results;
 }
 const [check, units] = await Promise.all([
   runGodot(['--headless', '--path', GAME, '-s', 'res://tools/check_resources.gd']),
   runTests(),
 ]);
+rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
 
 const errorLines = (text) => text.split(/\r?\n/).filter((l) => /SCRIPT ERROR|Parse Error|^ERROR:|BROKEN res|FAILED|^\s+at: /.test(l)).slice(0, 40);
 

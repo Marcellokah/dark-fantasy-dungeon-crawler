@@ -1,0 +1,13 @@
+{
+  "issue": 49,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": ["QA-kör: átlagosan 6,3 perc, ebből kb. 200 s egyesével futó próbarontás"],
+  "repeated_manual_steps": [],
+  "human_corrections": ["túl sok időt vesz igénybe a QA"],
+  "rules_broken": [],
+  "skills_used": []
+}

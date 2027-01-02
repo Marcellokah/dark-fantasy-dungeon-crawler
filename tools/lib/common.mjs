@@ -32,11 +32,11 @@ export function findGodot() {
 }
 
 /** Runs Godot and captures its output. A hang is killed and reported as a failure. */
-export function runGodot(args, { timeoutMs = 120_000 } = {}) {
+export function runGodot(args, { timeoutMs = 120_000, env = {} } = {}) {
   const bin = findGodot();
   if (!bin) throw new Error(`Godot ${GODOT_VERSION} not found. Set GODOT_BIN or run: node tools/doctor.mjs`);
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { cwd: ROOT });
+    const p = spawn(bin, args, { cwd: ROOT, env: { ...process.env, ...env } });
     let out = '';
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; p.kill('SIGKILL'); }, timeoutMs);
@@ -49,6 +49,9 @@ export function runGodot(args, { timeoutMs = 120_000 } = {}) {
     });
   });
 }
+
+/** Where Godot keeps user:// (APPDATA on Windows, XDG_DATA_HOME on Linux). */
+export const userDataEnv = (dir) => ({ APPDATA: dir, XDG_DATA_HOME: dir });
 
 export function option(name, fallback = undefined) {
   const i = process.argv.indexOf(`--${name}`);

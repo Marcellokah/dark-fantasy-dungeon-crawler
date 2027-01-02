@@ -28,6 +28,14 @@
    node tools/doctor.mjs
    ```
 
+## Több session egyszerre
+A Claude asztali alkalmazásban:
+1. A repó állandó mappában legyen, ne felhőbe szinkronizált mappában (OneDrive): a Godot gyorsítótára ott hibázhat.
+2. Új session indításakor válaszd ki ezt a mappát, és kapcsold be a worktree lehetőséget. Így minden session saját mappát és ágat kap a `.claude/worktrees/` alatt, a gitbe ez nem kerül be.
+3. Sessiononként egy issue: `/build <issue>`. Olyanokat indíts egyszerre, amelyek nem függnek egymástól, és nem ugyanazt a jelenetfájlt módosítják.
+
+Friss mappában az első Godot-futás magától elvégzi az importálást. A tesztek több mappában is futhatnak egyszerre. A sebességmérés ne fusson más Godot-munka mellett.
+
 ## Egyszer, a GitHubon
 1. Repo létrehozása és a main feltöltése.
 2. A másik fejlesztő meghívása írási joggal. Az ő review-ja csak így számít.

@@ -31,8 +31,16 @@ export function findGodot() {
   return null;
 }
 
-/** Runs Godot and captures its output. A hang is killed and reported as a failure. */
-export function runGodot(args, { timeoutMs = 120_000 } = {}) {
+/**
+ * Runs Godot and captures its output. A hang is killed and reported as a failure.
+ * A fresh worktree has no import cache: without it scripts and textures do not load, so it is made first.
+ */
+export async function runGodot(args, options = {}) {
+  if (!args.includes('--import') && !existsSync(join(GAME, '.godot'))) await startGodot(['--headless', '--path', GAME, '--import']);
+  return startGodot(args, options);
+}
+
+function startGodot(args, { timeoutMs = 120_000 } = {}) {
   const bin = findGodot();
   if (!bin) throw new Error(`Godot ${GODOT_VERSION} not found. Set GODOT_BIN or run: node tools/doctor.mjs`);
   return new Promise((resolve, reject) => {

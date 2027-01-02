@@ -9,7 +9,7 @@ Feladat: $ARGUMENTS
 - Ha nincs issue, előbb hozz létre egyet (`gh issue create`, a `.github/ISSUE_TEMPLATE/task.md` szerkezetében), és mutasd meg. Kis feladatnál is, utólag nem jó.
 - Issue, specifikáció, `CLAUDE.md` elolvasása. Ha egy feltétel kétértelmű, most kérdezz, ne a végén.
 - Ha az issue a másik fejlesztőé, vagy nyitott PR ugyanazt a `.tscn` fájlt módosítja, állj meg és szólj.
-- `gh issue edit <n> --add-assignee @me`, majd friss mainről: `git fetch origin`, `git switch -c feat/<n>-<name> --no-track origin/main`. Ha `git branch -a --list "*/<n>-*"` már mutat ágat, egy másik session dolgozik rajta: állj meg és szólj.
+- `gh issue edit <n> --add-assignee @me`, majd `git fetch origin`. Ha `git branch -a --list "*/<n>-*"` már mutat ágat, egy másik session dolgozik rajta: állj meg és szólj. Ha nem, friss mainről: `git switch -c feat/<n>-<name> --no-track origin/main`.
 
 ## 2. Fejlesztés
 - Új rendszernél először az illő `godot-prompter:*` skill.

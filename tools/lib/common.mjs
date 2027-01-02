@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,7 +36,14 @@ export function findGodot() {
  * A fresh worktree has no import cache: without it scripts and textures do not load, so it is made first.
  */
 export async function runGodot(args, options = {}) {
-  if (!args.includes('--import') && !existsSync(join(GAME, '.godot'))) await startGodot(['--headless', '--path', GAME, '--import']);
+  if (!args.includes('--import') && !existsSync(join(GAME, '.godot'))) {
+    const made = await startGodot(['--headless', '--path', GAME, '--import']);
+    if (made.code !== 0) {
+      // A half-made cache would hide the problem from the next run.
+      rmSync(join(GAME, '.godot'), { recursive: true, force: true, maxRetries: 5 });
+      throw new Error(`The first import failed (exit ${made.code}${made.timedOut ? ', timeout' : ''}):\n${made.out.trim().slice(-2000)}`);
+    }
+  }
   return startGodot(args, options);
 }
 

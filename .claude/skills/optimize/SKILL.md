@@ -3,7 +3,7 @@ name: optimize
 description: A feladatnaplókból mintákat keres, és javaslatot tesz a fejlesztési automatizálás javítására. Akkor használd, ha a folyamat lassú, ismétlődő vagy hibázik, vagy ha legalább 10 új napló gyűlt össze.
 ---
 1. `node tools/automation-stats.mjs`, majd az előző jelentés: `docs/automation/optimize/`.
-2. **Visszamérés.** A korábban bevezetett javaslatok elérték a céljukat? Ha nem, javasold a visszavonásukat.
+2. **Visszamérés.** A korábban bevezetett javaslatok elérték a céljukat? A `trial breaks` sor mutatja, lefutott-e a fejlesztő próbarontása. Ha nem, javasold a visszavonásukat.
 3. **Minták.** Egy javaslathoz legalább 2 független napló kell. Egyetlen eset megfigyelés, nem javaslat.
 
 | Minta | Megoldás |

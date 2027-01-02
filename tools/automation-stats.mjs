@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Numbers behind /optimize. --all also includes logs that were already analysed.
-import { automationStats } from './lib/automation.mjs';
+import { automationStats, trialBreakSummary } from './lib/automation.mjs';
 import { flag } from './lib/common.mjs';
 
 const { logs, fresh } = automationStats();
@@ -8,6 +8,7 @@ const set = flag('all') ? logs : fresh;
 console.log(`logs: ${logs.length}, not analysed yet: ${fresh.length}, shown: ${set.length}`);
 if (!set.length) process.exit(0);
 console.log(`average fix rounds: ${(set.reduce((a, l) => a + l.fix_rounds, 0) / set.length).toFixed(2)}, stuck: ${set.filter((l) => l.result === 'stuck').length}`);
+console.log(trialBreakSummary(set));
 const causes = new Map();
 for (const l of set) for (const f of l.failures) causes.set(f.cause, [...(causes.get(f.cause) ?? []), `${l.file}: ${f.what}`]);
 for (const [cause, where] of [...causes].sort((a, b) => b[1].length - a[1].length)) console.log(`\n${cause} (${where.length})\n- ${where.join('\n- ')}`);

@@ -4,6 +4,10 @@ import { ROOT } from './common.mjs';
 
 export const CAUSES = ['logic', 'engine-api', 'spec-unclear', 'test-wrong', 'scene-setup', 'visual', 'performance', 'environment', 'docs', 'other'];
 export const OPTIMIZE_EVERY = 10;
+export const TRIAL_BREAKS = 'trial_breaks: { "total": 12, "missed": 3 } (missed: not caught at first), or one sentence why there were none';
+
+const isReason = (v) => typeof v === 'string' && v.trim().length >= 15;
+const isCount = (v) => Number.isInteger(v?.total) && Number.isInteger(v?.missed) && v.total >= 1 && v.missed >= 0 && v.missed <= v.total;
 
 /** Problems in one task log. Empty means valid. */
 export function validateLog(log) {
@@ -17,7 +21,20 @@ export function validateLog(log) {
     need(Array.isArray(log[key]), `${key}: array`);
   }
   for (const f of Array.isArray(log.failures) ? log.failures : []) need(CAUSES.includes(f.cause) && f.what, `failures: cause (${CAUSES.join(', ')}) and what`);
+  // Logs from before this field stay valid; check-docs asks for it in new ones.
+  if ('trial_breaks' in log) need(isReason(log.trial_breaks) || isCount(log.trial_breaks), TRIAL_BREAKS);
   return bad;
+}
+
+/** What the developers' own trial breaks showed, for /optimize. */
+export function trialBreakSummary(logs) {
+  const counted = logs.filter((l) => isCount(l.trial_breaks));
+  const sum = (key) => counted.reduce((a, l) => a + l.trial_breaks[key], 0);
+  const lines = [`trial breaks: ${sum('total')} in ${counted.length} logs, ${sum('missed')} missed at first`];
+  for (const l of logs) if (isReason(l.trial_breaks)) lines.push(`- ${l.file}: ${l.trial_breaks}`);
+  const none = logs.filter((l) => !('trial_breaks' in l)).map((l) => l.file);
+  if (none.length) lines.push(`not recorded: ${none.join(', ')}`);
+  return lines.join('\n');
 }
 
 export function readLogs(root = ROOT) {

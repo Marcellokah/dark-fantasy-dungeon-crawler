@@ -21,6 +21,13 @@
       "found_by": "qa",
       "cause": "logic",
       "what": "minor: a megszűnő játékos után a HUD befagyva a képen maradt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: a hud_bar.gd rajzoló hívásának átadott képernyőhelyet nem fogja meg teszt, Rect2(part)-tal is minden zöld",
+      "deferred_to": 43
     }
   ],
   "trial_breaks": {

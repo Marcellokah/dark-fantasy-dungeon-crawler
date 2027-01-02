@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { git, ROOT } from '../lib/common.mjs';
 import { PLUGIN, PLUGIN_FIX, pluginFix, pluginInstalled } from '../lib/plugin.mjs';
@@ -72,7 +72,7 @@ const TAIL = PLUGIN_FIX.slice('claude'.length);
 const windows = process.platform === 'win32';
 /** An empty computer; add() puts a file on it and returns its path. */
 function computer(run) {
-  const dir = mkdtempSync(join(tmpdir(), "it's "));
+  const dir = mkdtempSync(join(tmpdir(), "it's O’Brien "));
   const add = (path, age = 0) => {
     const file = join(dir, path);
     mkdirSync(join(file, '..'), { recursive: true });
@@ -82,7 +82,7 @@ function computer(run) {
   };
   try { return run({ dir, add }); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
-const quoted = (file) => (windows ? `& '${file.replaceAll("'", "''")}'` : `'${file.replaceAll("'", "'\\''")}'`) + TAIL;
+const quoted = (file) => (windows ? `& '${file.replaceAll("'", "''").replaceAll('’', '’’')}'` : `'${file.replaceAll("'", "'\\''")}'`) + TAIL;
 
 test('the short command is used when claude is on the PATH or nowhere', () => {
   computer(({ dir, add }) => {
@@ -92,6 +92,7 @@ test('the short command is used when claude is on the PATH or nowhere', () => {
     env.CLAUDE_CODE_EXECPATH = add('app/claude.exe');
     add(windows ? 'bin/claude.cmd' : 'bin/claude');
     assert.equal(pluginFix(env), PLUGIN_FIX, 'on the PATH');
+    assert.equal(pluginFix({ ...env, PATH: `"${env.PATH}"` }), PLUGIN_FIX, 'a quoted folder on the PATH');
   });
 });
 test('without claude on the PATH the copy inside the desktop app is used', () => {
@@ -123,4 +124,31 @@ test('the doctor and the session start print the command of this computer', () =
     assert.ok(run(ROOT, 'tools/doctor.mjs', dir, env).includes(`MISS Godot skills (plugin)  ->  ${wanted}`));
     assert.ok(hookIn(dir, env).includes(wanted));
   });
+});
+test('a version that disappears during the search is skipped', () => {
+  computer(({ dir, add }) => {
+    const env = { PATH: '', LOCALAPPDATA: dir };
+    const gone = join(dir, 'Claude-Data/claude_x/claude-code/2.1.11/dd');
+    mkdirSync(gone, { recursive: true });
+    // Listed in the folder, but there is nothing behind it any more.
+    symlinkSync(join(dir, 'nothing'), join(gone, 'claude.exe'), 'junction');
+    add('Claude-Data/stray-file.txt');
+    assert.equal(pluginFix(env), PLUGIN_FIX);
+    const left = add('Claude-Data/claude_x/claude-code/2.1.10/bb/claude.exe', 100);
+    assert.equal(pluginFix(env), quoted(left));
+  });
+});
+test('the doctor and the session start load on a Node that is too old', () => {
+  const seen = new Set();
+  const visit = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const text = readFileSync(file, 'utf8');
+    const fs = [...text.matchAll(/import \{([^}]*)\} from 'node:fs'/g)].flatMap(([, list]) => list.split(',').map((name) => name.trim()));
+    assert.ok(!fs.includes('globSync'), `${file}: globSync needs Node 22, without it the doctor cannot report the old version`);
+    for (const [, path] of text.matchAll(/from '(\.[^']+)'/g)) visit(join(dirname(file), path));
+  };
+  visit(join(ROOT, 'tools/doctor.mjs'));
+  visit(join(ROOT, '.claude/hooks/session-start.mjs'));
+  assert.ok(seen.size > 4, 'the imports were followed');
 });

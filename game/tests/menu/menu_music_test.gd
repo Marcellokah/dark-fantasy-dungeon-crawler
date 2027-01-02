@@ -191,9 +191,10 @@ func _open() -> void:
 	_menu.set_process(false)
 	_music = _menu.get_node("Music")
 	_player = _music.find_children("*", "AudioStreamPlayer", true, false)[0]
-	# The first picture comes late, because its time holds the loading.
-	assert_bool(_player.playing).is_false()
-	_menu._process(0.15)
+	# A short step before the first picture, and a long one that holds the time of drawing it.
+	for delta: float in [FRAME, 0.15]:
+		assert_bool(_player.playing).is_false()
+		_menu._process(delta)
 
 
 func _clean() -> void:

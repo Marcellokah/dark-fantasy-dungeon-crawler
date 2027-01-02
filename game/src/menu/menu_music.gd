@@ -3,8 +3,8 @@ extends Node
 ## The music at the campfire: it fades in, rests after its end, and dies away during the launch.
 ## MainMenu advances it, together with the launch.
 
-## WAITING until the first picture of the menu.
-enum State { WAITING, SILENT, PLAYING, RESTING, LEAVING }
+## LOADING until the first picture of the menu is being drawn, READY until it is seen.
+enum State { LOADING, READY, SILENT, PLAYING, RESTING, LEAVING }
 
 @export var track: AudioStream
 @export_range(-60.0, 6.0, 0.5) var volume_db: float = -6.0
@@ -12,7 +12,7 @@ enum State { WAITING, SILENT, PLAYING, RESTING, LEAVING }
 ## Seconds between the end of the track and its next start.
 @export_range(0.0, 120.0, 1.0) var rest_time: float = 20.0
 
-var state: State = State.WAITING
+var state: State = State.LOADING
 ## 0 is silence, 1 is the full volume.
 var loudness: float = 0.0
 var _rested: float = 0.0
@@ -26,10 +26,6 @@ func _ready() -> void:
 	_player.bus = GameSettings.MUSIC_BUS
 	_player.finished.connect(_on_track_finished)
 	add_child(_player)
-
-
-func _exit_tree() -> void:
-	_player.stop()
 
 
 func start() -> void:
@@ -51,8 +47,11 @@ func leave(seconds: float) -> void:
 
 func advance(delta: float) -> void:
 	match state:
-		State.WAITING:
-			# This time also holds the loading of the menu, which nobody has seen or heard.
+		State.LOADING:
+			# The first step comes before the first picture, and drawing that one can take long.
+			state = State.READY
+		State.READY:
+			# So the time of this step does not count either.
 			start()
 		State.PLAYING:
 			if loudness < 1.0:

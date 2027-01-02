@@ -2,7 +2,7 @@
   "issue": 117,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 1,
@@ -24,6 +24,20 @@
       "severity": "minor",
       "cause": "docs",
       "what": "a 001-es specifikáció Nem része listájában benne maradt a zene"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "severity": "major",
+      "cause": "engine-api",
+      "what": "a játék valódi indulásakor a zene még az első kép előtt elindult, így a beúszás rövidebb volt a megengedettnél"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "felesleges _exit_tree, amely nélkül is zöld volt a tesztje"
     }
   ],
   "trial_breaks": {

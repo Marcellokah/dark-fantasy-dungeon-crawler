@@ -11,10 +11,8 @@ signal quit_chosen
 signal selection_moved
 signal item_pressed
 
-const TITLE_FONT: FontFile = preload("res://assets/fonts/jacquard12/Jacquard12-Regular.ttf")
 const TEXT_FONT: FontFile = preload("res://assets/fonts/jersey10/Jersey10-Regular.ttf")
-## Both fonts are only sharp at whole multiples of these sizes.
-const TITLE_GRID: float = 21.0
+## The font is only sharp at whole multiples of this size.
 const TEXT_GRID: float = 56.0 / 3.0
 const NAMES: Dictionary[MenuModel.Item, String] = {
 	MenuModel.Item.CONTINUE: "Continue",
@@ -40,9 +38,10 @@ var _quiet: bool = true
 var _page_opened: int = 0
 var _swallowing: bool = false
 var _fade: Tween
+var _flame: MenuFlame = MenuFlame.new()
 
 @onready var _margin: MarginContainer = $Margin
-@onready var _title: Label = $Margin/Column/Title
+@onready var _title: CarvedTitle = $Margin/Column/Title
 @onready var _list: VBoxContainer = $Margin/Column/List
 @onready var _confirm: VBoxContainer = $Margin/Column/Confirm
 @onready var _cancel: Button = $Margin/Column/Confirm/Cancel
@@ -57,8 +56,7 @@ var _fade: Tween
 
 func _ready() -> void:
 	theme = _build_theme()
-	_title.add_theme_font_override(&"font", TITLE_FONT)
-	_title.add_theme_color_override(&"font_color", Color("d8d2c2"))
+	add_child(_flame)
 	_cancel.pressed.connect(show_list.bind(MenuModel.Item.NEW_GAME))
 	_overwrite.pressed.connect(func() -> void: new_game_confirmed.emit())
 	_volume.value_changed.connect(_on_volume_changed)
@@ -150,7 +148,7 @@ func _item_button(item: MenuModel.Item) -> Button:
 		_watch(result)
 		result.pressed.connect(_choose.bind(item))
 	else:
-		result.text += "  (sérült mentés)" if item == MenuModel.Item.CONTINUE else "  (hamarosan)"
+		result.text += "  (corrupted save)" if item == MenuModel.Item.CONTINUE else "  (coming soon)"
 		result.disabled = true
 		result.focus_mode = Control.FOCUS_NONE
 	return result
@@ -198,8 +196,8 @@ func _on_fullscreen_pressed() -> void:
 
 
 func _refresh_settings() -> void:
-	_volume_label.text = "Hangerő: %d%%" % _settings.volume
-	_fullscreen.text = "Teljes képernyő: %s" % ("be" if _settings.fullscreen else "ki")
+	_volume_label.text = "Volume: %d%%" % _settings.volume
+	_fullscreen.text = "Fullscreen: %s" % ("On" if _settings.fullscreen else "Off")
 
 
 ## Hovering selects too, so mouse, keyboard and gamepad share one highlight.
@@ -216,6 +214,12 @@ func _watch(control: Control) -> void:
 
 ## Only the selected item lights up, also when the mouse rests on another one.
 func _highlight(control: Control, on: bool) -> void:
+	# The slider has its name on a label above it.
+	var named: Control = _volume_label if control == _volume else control
+	if on:
+		_flame.mark(named)
+	else:
+		_flame.unmark(named)
 	if control == _volume:
 		_volume_label.add_theme_color_override(&"font_color", SELECTED if on else TEXT)
 		_volume.add_theme_stylebox_override(&"grabber_area", _filled_selected if on else _filled)
@@ -246,7 +250,8 @@ func _set_neighbors(control: Control, above: Control, below: Control) -> void:
 func _fit() -> void:
 	var unit: int = maxi(floori(minf(size.y / 360.0, size.x / 640.0) + 0.01), 1)
 	theme.default_font_size = roundi(TEXT_GRID * unit)
-	_title.add_theme_font_size_override(&"font_size", roundi(TITLE_GRID * unit * 2))
+	_title.fit(unit)
+	_flame.fit(unit)
 	_message.add_theme_font_size_override(&"font_size", roundi(TEXT_GRID * unit))
 	_margin.add_theme_constant_override(&"margin_left", 22 * unit)
 	_margin.add_theme_constant_override(&"margin_top", 20 * unit)

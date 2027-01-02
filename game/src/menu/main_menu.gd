@@ -73,7 +73,7 @@ func _on_continue() -> void:
 	if level.is_empty():
 		# The file broke after the menu opened.
 		screen.setup(save.status(), settings)
-		screen.show_message("A mentés nem tölthető be.")
+		screen.show_message("The save could not be loaded.")
 		return
 	_start(level, continue_flight)
 
@@ -83,7 +83,7 @@ func _on_new_game() -> void:
 		return
 	if save.create(first_level) != OK:
 		screen.show_list(MenuModel.Item.NEW_GAME)
-		screen.show_message("A mentés nem sikerült.")
+		screen.show_message("Saving failed.")
 		return
 	_start(save.level(), new_game_flight)
 
@@ -103,7 +103,7 @@ func _on_launch_finished() -> void:
 	launch = LaunchSequence.new()
 	launch.finished.connect(_on_launch_finished)
 	screen.setup(save.status(), settings)
-	screen.show_message("A pálya nem tölthető be.")
+	screen.show_message("The level could not be loaded.")
 
 
 func _on_volume_changed() -> void:
@@ -118,7 +118,7 @@ func _on_fullscreen_changed() -> void:
 
 func _save_settings() -> void:
 	if settings.save() != OK:
-		screen.show_message("A beállítások mentése nem sikerült.")
+		screen.show_message("The settings could not be saved.")
 
 
 func _open_level(level: String) -> bool:

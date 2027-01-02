@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/menu_world.tscn" id="2"]
 [ext_resource type="Script" path="res://src/menu/menu_audio.gd" id="3"]
 [ext_resource type="Script" path="res://src/menu/menu_screen.gd" id="4"]
+[ext_resource type="Script" path="res://src/menu/carved_title.gd" id="5"]
 
 [sub_resource type="Gradient" id="shade"]
 colors = PackedColorArray(0.01, 0.01, 0.03, 0.72, 0.01, 0.01, 0.03, 0)
@@ -48,8 +49,9 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Interface/Screen/Margin/Column"]
+[node name="Title" type="Control" parent="Interface/Screen/Margin/Column"]
 layout_mode = 2
+script = ExtResource("5")
 text = "Dungeon Crawler"
 
 [node name="Space" type="Control" parent="Interface/Screen/Margin/Column"]
@@ -68,17 +70,17 @@ mouse_filter = 2
 
 [node name="Question" type="Label" parent="Interface/Screen/Margin/Column/Confirm"]
 layout_mode = 2
-text = "Új játékot kezdesz?
-A régi mentésed elveszik."
+text = "Start a new game?
+Your current save will be lost."
 
 [node name="Cancel" type="Button" parent="Interface/Screen/Margin/Column/Confirm"]
 layout_mode = 2
-text = "Mégse"
+text = "Cancel"
 alignment = 0
 
 [node name="Overwrite" type="Button" parent="Interface/Screen/Margin/Column/Confirm"]
 layout_mode = 2
-text = "Új játék"
+text = "New Game"
 alignment = 0
 
 [node name="Options" type="VBoxContainer" parent="Interface/Screen/Margin/Column"]
@@ -100,7 +102,7 @@ alignment = 0
 
 [node name="Back" type="Button" parent="Interface/Screen/Margin/Column/Options"]
 layout_mode = 2
-text = "Vissza"
+text = "Back"
 alignment = 0
 
 [node name="Message" type="Label" parent="Interface/Screen/Margin/Column"]

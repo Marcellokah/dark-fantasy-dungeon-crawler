@@ -16,19 +16,19 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 |---|---|
 | Continue | Az egyetlen mentést folytatja. Mentés nélkül nem látszik. |
 | New Game | Új játékot kezd. Ha van mentés, előbb rákérdez a felülírásra. |
-| Join Friend | Szürke, „hamarosan” jelzéssel, nem választható. |
+| Join Friend | Szürke, „coming soon” jelzéssel, nem választható. |
 | Settings | Hangerő és teljes képernyő. |
 | Quit | Kilép a játékból. |
 
 - Induláskor a Continue van kijelölve, mentés nélkül a New Game.
 - Egérrel, billentyűzettel és kontrollerrel is végig kezelhető. A kijelölés a lista végén az elejére ugrik, és kihagyja a Join Friend pontot.
 - A menüpontok neve angol, ahogy az ötletben szerepelt.
-- A felülírás kérdésénél a „Mégse” az alapértelmezett.
+- A felülírás kérdésénél a „Cancel” az alapértelmezett.
 
 ### Mentés
 - Egy mentés van.
 - New Game a megerősítés után azonnal új mentést hoz létre. Amíg nincs megerősítve, a régi mentés nem változik.
-- A sérült mentést a játék nem törli. A Continue ilyenkor szürke, „sérült mentés” felirattal.
+- A sérült mentést a játék nem törli. A Continue ilyenkor szürke, „corrupted save” felirattal.
 - A mentés itt csak annyit tárol, amennyi az indításhoz kell: a formátum verzióját és a betöltendő pályát. A játékállás mentése külön feladat.
 
 ### Indítás
@@ -57,7 +57,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 4. Ha a játékos 5 látható pontnál a Continue-ról 4-szer lefelé lép, akkor a kijelölés sorrendje: New Game, Settings, Quit, Continue.
 5. Ha a Join Friend pontra kattint, akkor nem történik semmi, és a kijelölés sem változik.
 6. Ha nincs mentés, és a New Game pontot választja, akkor 1 mentés jön létre, és elindul az 5 másodperces repülés (±0,1 s).
-7. Ha van mentés, és a New Game pontot választja, akkor megjelenik a kérdés a „Mégse” kijelölésével. „Mégse” után a mentés bájtra azonos marad, és a repülés nem indul el.
+7. Ha van mentés, és a New Game pontot választja, akkor megjelenik a kérdés a „Cancel” kijelölésével. „Cancel” után a mentés bájtra azonos marad, és a repülés nem indul el.
 8. Ha a felülírást megerősíti, akkor továbbra is 1 mentés van, az új játék adataival.
 9. Ha a Continue pontot választja, akkor a 2 másodperces repülés (±0,1 s) után a mentésben szereplő pálya töltődik be. Kivétel a `main.tscn`: a harcterem elkészülte után az ilyen mentés a harctermet tölti be.
 10. Ha repülés közben megnyom egy gombot, akkor a sötétítés 0,1 másodpercen belül elkezdődik, és a pálya egyszer töltődik be.

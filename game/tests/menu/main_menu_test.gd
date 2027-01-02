@@ -32,7 +32,7 @@ func after_test() -> void:
 
 func test_without_save_four_items_are_visible() -> void:
 	_open()
-	assert_array(_visible_names()).is_equal(["New Game", "Join Friend  (hamarosan)", "Settings", "Quit"])
+	assert_array(_visible_names()).is_equal(["New Game", "Join Friend  (coming soon)", "Settings", "Quit"])
 	assert_int(_menu.screen.selected_item()).is_equal(ITEM.NEW_GAME)
 
 
@@ -47,7 +47,7 @@ func test_corrupt_save_disables_continue_and_stays_untouched() -> void:
 	_write("broken {")
 	_open()
 	assert_bool(_menu.screen.button(ITEM.CONTINUE).disabled).is_true()
-	assert_str(_visible_names()[0]).contains("sérült mentés")
+	assert_str(_visible_names()[0]).contains("corrupted save")
 	await _click(_menu.screen.button(ITEM.CONTINUE))
 	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
 	assert_str(FileAccess.get_file_as_string(SAVE)).is_equal("broken {")
@@ -91,7 +91,7 @@ func test_cancelled_overwrite_keeps_the_save() -> void:
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	assert_bool(_menu.screen.is_confirming()).is_true()
-	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Mégse")
+	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Cancel")
 	_key(KEY_ENTER)
 	assert_bool(_menu.screen.is_confirming()).is_false()
 	assert_array(FileAccess.get_file_as_bytes(SAVE)).is_equal(before)
@@ -315,7 +315,7 @@ func test_menu_comes_back_when_the_level_cannot_open() -> void:
 	_step(0.0)
 	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
 	assert_float((_menu.get_node("Interface/Fade") as ColorRect).color.a).is_equal(0.0)
-	assert_str(_message()).is_not_empty()
+	assert_str(_message()).is_equal("The level could not be loaded.")
 	# The save exists now, so Continue is offered and works again.
 	assert_int(_menu.screen.selected_item()).is_equal(ITEM.CONTINUE)
 	_key(KEY_ENTER)
@@ -327,7 +327,7 @@ func test_continue_explains_a_save_that_disappeared() -> void:
 	_open()
 	DirAccess.remove_absolute(SAVE)
 	_key(KEY_ENTER)
-	assert_str(_message()).is_not_empty()
+	assert_str(_message()).is_equal("The save could not be loaded.")
 	assert_int(_menu.launch.state).is_equal(LaunchSequence.State.IDLE)
 
 
@@ -353,6 +353,83 @@ func test_volume_works_at_once_and_leaves_the_window_alone() -> void:
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	assert_int(_window_changes).is_equal(1)
+
+
+func test_exactly_one_flame_burns_before_the_selected_item() -> void:
+	SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	for i: int in 5:
+		await _assert_one_flame(_menu.screen.button(_menu.screen.selected_item()))
+		_key(KEY_DOWN)
+	# Continue was visited twice, so New Game is selected now.
+	_key(KEY_ENTER)
+	for choice: String in ["Confirm/Cancel", "Confirm/Overwrite", "Confirm/Cancel"]:
+		await _assert_one_flame(_menu.screen.get_node("Margin/Column/" + choice))
+		_key(KEY_DOWN)
+	_key(KEY_ESCAPE)
+	await _assert_one_flame(_menu.screen.button(ITEM.NEW_GAME))
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	for choice: String in ["Options/VolumeLabel", "Options/Fullscreen", "Options/Back", "Options/VolumeLabel"]:
+		await _assert_one_flame(_menu.screen.get_node("Margin/Column/" + choice))
+		_key(KEY_DOWN)
+
+
+func test_every_text_is_the_agreed_english_one() -> void:
+	_write("broken {")
+	_open()
+	var texts: Array[String] = _all_texts()
+	assert_array(texts).contains_exactly_in_any_order(["Dungeon Crawler", "Continue  (corrupted save)", "New Game",
+		"Join Friend  (coming soon)", "Settings", "Quit", "Start a new game?\nYour current save will be lost.", "Cancel", "New Game", "Back"])
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_array(_all_texts()).contains(["Volume: 80%", "Fullscreen: On"])
+	_key(KEY_DOWN)
+	_key(KEY_ENTER)
+	assert_array(_all_texts()).contains(["Fullscreen: Off"])
+
+
+@warning_ignore("unused_parameter")
+func test_title_stays_on_the_pixel_grid_of_its_font(size: Vector2i, font_size: int, test_parameters: Array = [
+	[Vector2i(1280, 720), 84], [Vector2i(1920, 1080), 126], [Vector2i(2560, 1080), 126],
+]) -> void:
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	viewport.size = size
+	add_child(viewport)
+	_open(SAVE, viewport)
+	var title: CarvedTitle = _menu.screen.get_node("Margin/Column/Title")
+	assert_int(title.font_size()).is_equal(font_size)
+	assert_int(title.font_size() % CarvedTitle.GRID).is_equal(0)
+
+
+func test_error_messages_are_english() -> void:
+	_open("user://missing_folder/save.json")
+	_key(KEY_ENTER)
+	assert_str(_message()).is_equal("Saving failed.")
+	_menu.settings = GameSettings.new("user://missing_folder/settings.cfg")
+	_menu._save_settings()
+	assert_str(_message()).is_equal("The settings could not be saved.")
+
+
+func _all_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for control: Node in _menu.screen.find_children("*", "Control", true, false):
+		if &"text" in control and not str(control.get(&"text")).is_empty():
+			texts.append(str(control.get(&"text")))
+	return texts
+
+
+func _assert_one_flame(item: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var burning: Array[Node] = _menu.screen.find_children("*", "MenuFlame", true, false).filter(
+		func(flame: Node) -> bool: return (flame as Control).is_visible_in_tree())
+	assert_int(burning.size()).is_equal(1)
+	var flame_area: Rect2 = (burning[0] as Control).get_global_rect()
+	var item_area: Rect2 = item.get_global_rect()
+	assert_float(flame_area.position.x).is_greater_equal(0.0)
+	assert_float(flame_area.end.x).is_less(item_area.position.x)
+	assert_float(flame_area.get_center().y).override_failure_message("flame is not at %s" % item.name).is_equal_approx(item_area.get_center().y, 1.0)
 
 
 func _message() -> String:

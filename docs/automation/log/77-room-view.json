@@ -104,11 +104,25 @@
       "found_by": "developer",
       "cause": "performance",
       "what": "az átjáró új ellenőrzése a vermek generálását hétszer lassabbá tette; a lejtőket most alaprajzonként egyszer számolja ki"
+    },
+    {
+      "round": 3,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlog szerint a generátor kevesebb galériát dob el, mint a javítások előtt, pedig csak az 1. javításhoz képest"
+    },
+    {
+      "round": 3,
+      "found_by": "qa",
+      "cause": "performance",
+      "what": "egy szoba kiszámolása kb. kétszer lassabb lett, a sík termeké is (legfeljebb 0,28 s); a betöltési idő mérésekor nézzétek meg",
+      "deferred_to": 79
     }
   ],
   "ci_only_failures": [],
   "slow_steps": [
-    "tíz zóna képének elkészítése és átnézése minden látványváltozás után"
+    "tíz zóna képének elkészítése és átnézése minden látványváltozás után",
+    "a tízezer szobás teszt és a rontáspróbák terhelt gépen: egy teljes teszt 87 helyett 177–297 másodperc"
   ],
   "repeated_manual_steps": [
     "a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik",

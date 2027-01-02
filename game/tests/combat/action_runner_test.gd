@@ -32,11 +32,19 @@ func _assert_stamina(expected: float) -> void:
 	assert_float(_stamina.current).is_equal_approx(expected, 0.01)
 
 
+func _assert_times(action: CombatAction, windup: float, active: float, recovery: float) -> void:
+	assert_float(action.windup).is_equal_approx(windup, 0.0001)
+	assert_float(action.active).is_equal_approx(active, 0.0001)
+	assert_float(action.recovery).is_equal_approx(recovery, 0.0001)
+	assert_float(action.duration()).is_equal_approx(windup + active + recovery, 0.0001)
+
+
 func test_action_times_match_the_specification() -> void:
-	assert_float(LIGHT.duration()).is_equal_approx(0.75, 0.0001)
-	assert_float(HEAVY.duration()).is_equal_approx(1.4, 0.0001)
-	assert_float(ROLL.duration()).is_equal_approx(0.65, 0.0001)
-	assert_float(PARRY.duration()).is_equal_approx(0.7, 0.0001)
+	_assert_times(LIGHT, 0.3, 0.1, 0.35)
+	_assert_times(HEAVY, 0.65, 0.15, 0.6)
+	# No damage between 0.05 and 0.40 s, and parrying between 0.08 and 0.28 s.
+	_assert_times(ROLL, 0.05, 0.35, 0.25)
+	_assert_times(PARRY, 0.08, 0.2, 0.42)
 	assert_array([LIGHT.stamina_cost, HEAVY.stamina_cost, ROLL.stamina_cost, PARRY.stamina_cost]) \
 			.is_equal([18.0, 30.0, 22.0, 10.0])
 
@@ -242,3 +250,58 @@ func test_listeners_already_see_the_cancelling_action() -> void:
 	assert_array(seen).is_equal([ROLL])
 	_run(0.65)
 	assert_array(seen).is_equal([ROLL, null])
+
+
+func test_roll_also_cancels_a_heavy_attack() -> void:
+	_runner.request(HEAVY)
+	_run(0.3)
+	assert_bool(_runner.request(ROLL)).is_false()
+	_run(0.8)
+	assert_array(_log).is_equal(["start heavy"])
+	assert_bool(_runner.request(ROLL)).is_true()
+	assert_object(_runner.current).is_same(ROLL)
+
+
+func test_only_a_roll_cuts_recovery_short() -> void:
+	_runner.request(LIGHT)
+	_run(LIGHT_RECOVERY_START + 0.2)
+	assert_bool(_runner.request(PARRY)).is_false()
+	assert_object(_runner.current).is_same(LIGHT)
+
+
+func test_an_immediate_roll_forgets_the_remembered_press() -> void:
+	_runner.request(LIGHT)
+	_run(0.56)
+	_runner.request(LIGHT)
+	_run(0.02)
+	assert_bool(_runner.request(ROLL)).is_true()
+	_run(1.5)
+	assert_array(_log).is_equal(["start light", "finish light", "start roll", "finish roll"])
+
+
+func test_a_press_is_remembered_for_exactly_the_buffer_time(
+		pressed_at: float, starts: int, test_parameters: Array = [[0.549, 1], [0.55, 2]]) -> void:
+	_runner.request(LIGHT)
+	_runner.advance(pressed_at)
+	_runner.request(LIGHT)
+	_runner.advance(0.3)
+	assert_int(_log.count("start light")).is_equal(starts)
+
+
+func test_interrupting_while_an_action_is_cancelled_starts_nothing() -> void:
+	_runner.finished.connect(func(_done: CombatAction) -> void: _runner.interrupt())
+	_runner.request(LIGHT)
+	_run(LIGHT_RECOVERY_START + 0.2)
+	assert_bool(_runner.request(ROLL)).is_false()
+	assert_bool(_runner.is_busy()).is_false()
+	assert_array(_log).is_equal(["start light", "finish light"])
+
+
+func test_interrupting_while_a_remembered_roll_takes_over_starts_nothing() -> void:
+	_runner.finished.connect(func(_done: CombatAction) -> void: _runner.interrupt())
+	_runner.request(LIGHT)
+	_run(LIGHT_RECOVERY_START + 0.1)
+	_runner.request(ROLL)
+	_run(0.5)
+	assert_bool(_runner.is_busy()).is_false()
+	assert_array(_log).is_equal(["start light", "finish light"])

@@ -78,7 +78,7 @@ func advance(delta: float) -> void:
 		_next = null
 		if next != null and _start(next):
 			continue
-		if change_at >= current.duration() - TIME_SLACK:
+		if current != null and elapsed >= current.duration() - TIME_SLACK:
 			_finish()
 	if _stamina != null:
 		_stamina.advance(left)
@@ -97,6 +97,9 @@ func _start(action: CombatAction) -> bool:
 	# Reported last, so a listener already sees the new action and cannot start a third one.
 	if cancelled != null:
 		finished.emit(cancelled)
+		# A listener may have interrupted the new action.
+		if current != action:
+			return false
 	started.emit(action)
 	return true
 

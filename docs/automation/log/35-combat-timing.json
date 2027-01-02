@@ -2,8 +2,45 @@
   "issue": 35,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a nehéz ütés megszakítására nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a fázisok hosszát nem ellenőrizte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a megjegyzett gomb törlésére és a 0,2 másodperces határra nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "megakadás közben indulhat-e művelet"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "0 állóképességnél megjegyezze-e a gombot"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "jelzés közbeni megszakítás után az új művelet elindultnak látszott"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [

@@ -2,8 +2,27 @@
   "issue": 95,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "test-wrong",
+      "what": "a teszt a valódi repóban futtatta a hookot, és elnyelte az olvasatlan patch notes sorokat"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a javító parancs hatókörét és a Windows kis- és nagybetűit nem védte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "üres projectPath az aktuális mappának számított"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

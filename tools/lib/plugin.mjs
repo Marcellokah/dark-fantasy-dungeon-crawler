@@ -23,5 +23,5 @@ export function pluginInstalled({ root = ROOT, file = installList() } = {}) {
   }
   if (!Array.isArray(entries)) return false;
   return entries.some((e) => e?.scope === 'user' || e?.scope === 'managed'
-    || (typeof e?.projectPath === 'string' && samePath(e.projectPath, root)));
+    || (typeof e?.projectPath === 'string' && e.projectPath && samePath(e.projectPath, root)));
 }

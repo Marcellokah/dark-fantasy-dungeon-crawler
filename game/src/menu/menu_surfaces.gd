@@ -2,7 +2,7 @@ class_name MenuSurfaces
 extends RefCounted
 ## Paints every surface of the menu once, and hands out builders that share these textures.
 
-enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD }
+enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS }
 
 var _textures: Dictionary[Surface, ImageTexture] = {}
 
@@ -19,6 +19,7 @@ func _init(look: MenuLook) -> void:
 	_textures[Surface.CLOTH] = painter.blotches(look.cloth)
 	_textures[Surface.LEATHER] = painter.blotches(look.leather)
 	_textures[Surface.GOLD] = painter.blotches(look.gold)
+	_textures[Surface.GRASS] = painter.blotches(look.growth)
 
 
 func picture(surface: Surface) -> Image:

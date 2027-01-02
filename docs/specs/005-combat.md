@@ -109,7 +109,7 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 ### A terem, halál és győzelem
 - A harctér Marcell Benőtt romok mintatermére épül (003-as specifikáció), külön jelenetben, hogy az övé ne változzon. Amíg az nincs a mainben, egyszerű próbaterem helyettesíti.
 - A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt.
-- A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol.
+- A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol. A sávok kinézete és elhalványulása a [010](010-hud.md)-ben van.
 - Halálkor „YOU DIED” felirat, 3 másodperc múlva a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
 - Győzelemkor „VICTORY” felirat, és Enterrel, kontrolleren az A gombbal újrakezdhető.
 - Egy menet egyszer ér véget. Ha a játékos kilép a menübe, a várakozó újraindítás elmarad.
@@ -201,7 +201,7 @@ Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet m
 | #40 | kamera és célkövetés | 11, 12, 38 | nincs | `combat_camera.tscn` |
 | #41 | a paladin mozgása, irányítása és mozdulatai | 18, 37, 40, 41, 42 | #37, #40 | `paladin.tscn` |
 | #42 | a kardos csontváz modellje és viselkedése | 15 | #37, #38 | `skeleton_swordsman.tscn` |
-| #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 18, 19, 31, 32, 33, 34, 39 | #40, #41, #42 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
+| #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 18, 19, 31, 32, 33, 34, 39, valamint a [010](010-hud.md) 19. | #40, #41, #42, #126 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
 | #44 | a találatok súlya (megakadás, szikra, hangok) | emberi próba, valamint a [009](009-audio.md) 3, 5, 6, 18 | #43, #118, #119, #120 | `duel_hall.tscn` |
 
 Sorrend, egy soron belül párhuzamosan:

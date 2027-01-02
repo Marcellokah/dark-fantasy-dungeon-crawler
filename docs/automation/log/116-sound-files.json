@@ -9,35 +9,35 @@
       "found_by": "qa",
       "severity": "major",
       "cause": "other",
-      "summary": "a kripta alaphangjában ütemes csöppenés szólt"
+      "what": "a kripta alaphangjában ütemes csöppenés szólt"
     },
     {
       "round": 1,
       "found_by": "reviewer",
       "severity": "major",
       "cause": "test-wrong",
-      "summary": "a licenclista swing_* mintája elfedte a hiányzó swing_big_* sort"
+      "what": "a licenclista swing_* mintája elfedte a hiányzó swing_big_* sort"
     },
     {
       "round": 1,
       "found_by": "qa, reviewer",
       "severity": "minor",
       "cause": "test-wrong",
-      "summary": "nagybetűs kiterjesztésű hangfájl kimaradt az ellenőrzésből"
+      "what": "nagybetűs kiterjesztésű hangfájl kimaradt az ellenőrzésből"
     },
     {
       "round": 1,
       "found_by": "qa, reviewer",
       "severity": "minor",
       "cause": "other",
-      "summary": "borítókép maradt a menüzene fájljában"
+      "what": "borítókép maradt a menüzene fájljában"
     },
     {
       "round": 1,
       "found_by": "qa",
       "severity": "minor",
       "cause": "other",
-      "summary": "a nyögések előtt 0,1 másodperc csend volt"
+      "what": "a nyögések előtt 0,1 másodperc csend volt"
     }
   ],
   "trial_breaks": {

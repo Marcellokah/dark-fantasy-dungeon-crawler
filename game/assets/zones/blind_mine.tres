@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ZoneLook" format=3]
+
+[ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
+[ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
+[ext_resource type="Script" path="res://src/zones/features/mine_feature.gd" id="mine"]
+[ext_resource type="Script" path="res://src/zones/features/crystal_feature.gd" id="crystal"]
+
+[sub_resource type="Resource" id="feature_1"]
+script = ExtResource("mine")
+
+[sub_resource type="Resource" id="feature_2"]
+script = ExtResource("crystal")
+
+[resource]
+script = ExtResource("1")
+title = "Vak bánya"
+wall = PackedColorArray(0.27059, 0.26275, 0.29804, 1, 0.2, 0.19608, 0.22745, 1, 0.14118, 0.13725, 0.16471, 1, 0.0902, 0.08627, 0.1098, 1)
+floor_tones = PackedColorArray(0.24314, 0.23529, 0.26667, 1, 0.18039, 0.17647, 0.20392, 1, 0.12941, 0.12549, 0.14902, 1, 0.08235, 0.07843, 0.10196, 1)
+trim = PackedColorArray(0.41569, 0.30588, 0.20392, 1, 0.30196, 0.21961, 0.14902, 1, 0.2, 0.1451, 0.10196, 1, 0.07059, 0.05098, 0.03922, 1)
+dirt = PackedColorArray(0.16471, 0.14902, 0.13333, 1, 0.12157, 0.1098, 0.10196, 1, 0.08627, 0.07843, 0.07451, 1)
+mortar = Color(0.03529, 0.03137, 0.04706, 1)
+carving = PackedStringArray("...##...", "..#..#..", ".#.##.#.", "#.#..#.#", "#.#..#.#", ".#.##.#.", "..#..#..", "...##...")
+wetness = 0.25
+wall_rows = Vector2i(18, 30)
+wall_widths = Vector2i(20, 42)
+wear = 1.0
+tombs = false
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2")])
+growth = PackedColorArray(0.23529, 0.18039, 0.3451, 1, 0.16863, 0.12941, 0.25882, 1, 0.11373, 0.0902, 0.18039, 1)
+growth_cover = 0.14
+strands = PackedColorArray(0.22745, 0.18824, 0.14902, 1)
+leaves = PackedColorArray(0.17255, 0.14118, 0.1098, 1)
+leaf_rate = 0.02
+hanging_rate = 0.12
+torch_color = Color(1, 0.81176, 0.54118, 1)
+torch_spacing = 0
+candle_groups = 0
+reflections = false
+ambient_color = Color(0.22745, 0.20392, 0.31373, 1)
+ambient_energy = 0.14
+fog_color = Color(0.00784, 0.00392, 0.01569, 1)
+fog_density = 0.03
+haze_density = 0.010
+corner_shadow = 1.2
+shaft_color = Color(0.50196, 0.43922, 0.6902, 1)
+shaft_energy = 0.0

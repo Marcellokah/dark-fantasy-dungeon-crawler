@@ -1,7 +1,10 @@
 extends GdUnitTestSuite
 ## Spec 003: the data of a zone and the textures painted from it.
 
-const LOOKS: Array[String] = ["overgrown_ruins", "gothic_crypt", "bone_chapel"]
+const LOOKS: Array[String] = [
+	"overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library",
+	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "white_hall",
+]
 
 
 func test_shipped_looks_have_no_mistakes() -> void:
@@ -62,3 +65,20 @@ func _load(id: String) -> ZoneLook:
 
 func _floor(painter: SurfacePainter, look: ZoneLook) -> Image:
 	return painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 20, 0).get_image()
+
+
+func test_empty_feature_is_named() -> void:
+	var look: ZoneLook = _load("bone_chapel").duplicate()
+	look.features = [null]
+	assert_array(look.problems()).contains_exactly(["features has an empty entry"])
+
+
+func test_flawless_zone_has_no_cracks_on_its_floor() -> void:
+	var look: ZoneLook = _load("white_hall")
+	var image: Image = _floor(SurfacePainter.new(look), look)
+	var mortar: int = 0
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			mortar += 1 if image.get_pixel(x, y).to_html() == look.mortar.to_html() else 0
+	# Only the joints between slabs are left.
+	assert_float(mortar / float(image.get_width() * image.get_height())).is_less(0.13)

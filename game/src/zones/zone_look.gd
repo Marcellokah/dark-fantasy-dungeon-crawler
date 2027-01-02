@@ -17,6 +17,15 @@ const MAX_CHANDELIERS: int = 3
 ## 0 is dry, 1 mirrors the torches.
 @export_range(0.0, 1.0) var wetness: float = 0.0
 @export var texture_seed: int = 41
+## Height and width range of wall pieces in texels. Low and wide ones read as planks.
+@export var wall_rows: Vector2i = Vector2i(9, 15)
+@export var wall_widths: Vector2i = Vector2i(12, 28)
+## 1 is cracked, stained and littered, 0 is flawless.
+@export_range(0.0, 1.0) var wear: float = 1.0
+@export_group("Objects")
+@export var tombs: bool = true
+## What only this zone has: water, furnaces, ice and so on.
+@export var features: Array[ZoneFeature] = []
 @export_group("Growth")
 ## Moss, rust or dried blood on the stones.
 @export var growth: PackedColorArray = []
@@ -25,6 +34,7 @@ const MAX_CHANDELIERS: int = 3
 @export var strands: PackedColorArray = []
 @export var leaves: PackedColorArray = []
 @export_range(0.0, 1.0) var leaf_rate: float = 0.3
+@export_range(0.0, 1.0) var hanging_rate: float = 0.75
 @export_group("Light")
 @export var torch_color: Color = Color.WHITE
 ## Every n-th pillar pair holds a torch. 0 means no torches.
@@ -33,6 +43,8 @@ const MAX_CHANDELIERS: int = 3
 @export var candle_energy: float = 1.1
 ## Candle wheels hanging over the middle of the hall.
 @export_range(0, MAX_CHANDELIERS) var chandeliers: int = 0
+## Mirrors the picture on wet surfaces. Costs speed.
+@export var reflections: bool = false
 @export var ambient_color: Color = Color.WHITE
 @export var ambient_energy: float = 0.5
 @export var fog_color: Color = Color.BLACK
@@ -63,6 +75,8 @@ func problems() -> Array[String]:
 	for i: int in carving.size():
 		if carving[i].length() != CARVING_SIZE:
 			found.append("carving row %d needs %d characters, has %d" % [i + 1, CARVING_SIZE, carving[i].length()])
+	if features.has(null):
+		found.append("features has an empty entry")
 	if chandeliers < 0 or chandeliers > MAX_CHANDELIERS:
 		found.append("chandeliers must be 0 to %d, is %d" % [MAX_CHANDELIERS, chandeliers])
 	return found

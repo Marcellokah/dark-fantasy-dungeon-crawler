@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ZoneLook" format=3]
+
+[ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
+[ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
+[ext_resource type="Script" path="res://src/zones/features/water_feature.gd" id="water"]
+[ext_resource type="Script" path="res://src/zones/features/grate_feature.gd" id="grate"]
+
+[sub_resource type="Resource" id="feature_1"]
+script = ExtResource("water")
+walkway_half_width = 2.5
+
+[sub_resource type="Resource" id="feature_2"]
+script = ExtResource("grate")
+spacing = 2
+
+[resource]
+script = ExtResource("1")
+title = "Elsüllyedt csatornák"
+wall = PackedColorArray(0.34902, 0.41176, 0.35294, 1, 0.26667, 0.32549, 0.27843, 1, 0.19608, 0.24314, 0.21176, 1, 0.13725, 0.17255, 0.15294, 1)
+floor_tones = PackedColorArray(0.29412, 0.33333, 0.28235, 1, 0.22745, 0.26275, 0.22353, 1, 0.16471, 0.19216, 0.16863, 1, 0.11373, 0.13725, 0.12549, 1)
+trim = PackedColorArray(0.56078, 0.41569, 0.26667, 1, 0.41961, 0.28627, 0.18824, 1, 0.28627, 0.18824, 0.12157, 1, 0.10196, 0.10196, 0.07843, 1)
+dirt = PackedColorArray(0.22745, 0.22745, 0.15686, 1, 0.16863, 0.17255, 0.12157, 1, 0.12157, 0.12941, 0.09412, 1)
+mortar = Color(0.05098, 0.07843, 0.06667, 1)
+carving = PackedStringArray("........", ".##..##.", "#..##..#", "........", ".##..##.", "#..##..#", "........", "########")
+wetness = 0.80
+wall_rows = Vector2i(9, 15)
+wall_widths = Vector2i(12, 28)
+wear = 1.0
+tombs = false
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2")])
+growth = PackedColorArray(0.37255, 0.47843, 0.22745, 1, 0.26667, 0.36078, 0.17255, 1, 0.18039, 0.25882, 0.12549, 1)
+growth_cover = 0.34
+strands = PackedColorArray(0.23529, 0.32157, 0.18824, 1, 0.17255, 0.24314, 0.14902, 1)
+leaves = PackedColorArray(0.3098, 0.41961, 0.20392, 1)
+leaf_rate = 0.15
+hanging_rate = 0.60
+torch_color = Color(0.94902, 0.87843, 0.62745, 1)
+torch_spacing = 1
+candle_groups = 0
+reflections = true
+ambient_color = Color(0.33725, 0.47059, 0.41569, 1)
+ambient_energy = 0.85
+fog_color = Color(0.01961, 0.04314, 0.03529, 1)
+fog_density = 0.03
+haze_density = 0.014
+corner_shadow = 1.2
+shaft_color = Color(0.62353, 0.78431, 0.65882, 1)
+shaft_energy = 12.0

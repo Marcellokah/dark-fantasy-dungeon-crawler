@@ -1,16 +1,25 @@
 extends GdUnitTestSuite
-## Spec 003: the three sample halls load, differ, and can be walked through by two players.
+## Spec 003: the sample halls load, differ, and can be walked through by two players.
 
-const SCENES: Array[String] = ["overgrown_ruins", "gothic_crypt", "bone_chapel"]
+const SCENES: Array[String] = [
+	"overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library",
+	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "white_hall",
+]
 
 
 func test_every_hall_builds_with_its_own_look() -> void:
 	var titles: Dictionary[String, bool] = {}
+	var walls: Dictionary[String, bool] = {}
+	var carvings: Dictionary[String, bool] = {}
 	for id: String in SCENES:
 		var hall: ZoneHall = _open(id)
 		titles[hall.look.title] = true
+		walls[str(hall.look.wall)] = true
+		carvings[str(hall.look.carving)] = true
 		assert_int(hall.find_children("*", "StaticBody3D", true, false).size()).is_greater(10)
-	assert_int(titles.size()).is_equal(3)
+	assert_int(titles.size()).is_equal(SCENES.size())
+	assert_int(walls.size()).is_equal(SCENES.size())
+	assert_int(carvings.size()).is_equal(SCENES.size())
 
 
 func test_light_sources_follow_the_zone() -> void:
@@ -114,6 +123,12 @@ func test_air_follows_the_zone_data() -> void:
 	assert_float(air.fog_density).is_equal_approx(0.123, 0.0001)
 	assert_float(air.volumetric_fog_density).is_equal_approx(0.045, 0.0001)
 	assert_bool(air.ssao_enabled).is_false()
+	hall = auto_free(ZoneHall.new())
+	hall.look = (load("res://assets/zones/gothic_crypt.tres") as ZoneLook).duplicate()
+	hall.look.corner_shadow = 0.7
+	add_child(hall)
+	air = (hall.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
+	assert_float(air.ssao_intensity).is_equal_approx(0.7, 0.0001)
 
 
 func test_side_walls_stop_the_player() -> void:

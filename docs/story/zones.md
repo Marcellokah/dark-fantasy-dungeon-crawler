@@ -32,4 +32,4 @@ Minden zónának saját színei, saját faragása, saját fényforrása és egy 
 - **JAVASLAT:** a Fehér csarnok titkos befejezés, külön feltétellel nyílik.
 
 ## Sorrend
-Először az 1., a 4. és a 7. zóna készül el, így mindhárom mélységből lesz egy. A látványuk: [003](../specs/003-zone-look.md). A többi egyesével jön. Az egyedi veszélyek, az ellenfelek és a bossok külön specifikációt kapnak.
+Először az 1., a 4. és a 7. zóna látványa készült el: [003](../specs/003-zone-look.md). Utána a másik hété: [004](../specs/004-remaining-zones.md), ennek részletei `JAVASLAT` jelölésűek. Az egyedi veszélyek, az ellenfelek és a bossok külön specifikációt kapnak.

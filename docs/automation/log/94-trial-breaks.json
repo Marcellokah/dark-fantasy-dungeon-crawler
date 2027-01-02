@@ -2,8 +2,27 @@
   "issue": 94,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "spec-unclear",
+      "what": "a csak képen mérhető feltételre nem volt kivétel"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "spec-unclear",
+      "what": "a listából kivett rontásnak nem maradt nyoma"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a jelentés négy állítása pontatlan volt"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

@@ -14,7 +14,7 @@ Feladat: $ARGUMENTS
 ## 2. Fejlesztés
 - Új rendszernél először az illő `godot-prompter:*` skill.
 - Előbb a teszt a feltételekből, aztán a kód. Végül `node tools/test.mjs`.
-- Ha játékkód változott, próbáld ki a saját tesztjeidet, mielőtt a QA indul: feltételenként legalább egy szándékos hiba, főleg határértékre, bekötésre és véletlenre (két sorsolás ne függjön egymástól). `node tools/mutate.mjs <lista.json>`, a lista a rendszer ideiglenes mappájába kerüljön. `SURVIVED`: írj rá tesztet. `INVALID`: javítsd a rontást. Addig ismételd, amíg minden `CAUGHT`. Kivétel csak olyan rontás, amely a működésen nem változtat: ezt vedd ki a listából. A QA-nak ne add át a listát, ő sajátot készít.
+- Ha játékkód változott, próbáld ki a saját tesztjeidet, mielőtt a QA indul: minden géppel tesztelhető feltételhez legalább egy szándékos hiba, főleg határértékre, bekötésre és véletlenre (két sorsolás ne függjön egymástól). `node tools/mutate.mjs <lista.json>` (a formátum a script elején), a lista a rendszer ideiglenes mappájába kerüljön. `SURVIVED`: írj rá tesztet. `INVALID`: javítsd a rontást. Addig ismételd, amíg minden `CAUGHT`. Kivétel csak olyan rontás, amely a működésen nem változtat: ezt vedd ki a listából, és a devlogba írd le egy mondatban, mi volt és miért ártalmatlan. Ami csak képen látszik, ahhoz rontás helyett képernyőkép készül, és a devlog megírja, hogy nincs rá teszt. A QA-nak ne add át a listát, ő sajátot készít.
 - Írd meg a devlog bejegyzést és a feladatnaplót a sablonokból. A devlog végén angol patch notes: 1–3 sor a játékos szemével. Csak belső változásnál `Internal`. Történet, látvány és egyensúly mindig kapjon jelölést.
 - Commit. Ez a kör eleji commit (`ROUND`).
 

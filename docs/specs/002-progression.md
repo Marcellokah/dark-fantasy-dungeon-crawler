@@ -30,11 +30,14 @@ Az XP és a bossanyag a megszerzésekor azonnal mentődik.
 | Normál ellenfél (szobánként kb. 5) | 10 | 10 | – | – | – |
 | Normál szoba | – | – | – | 1 (nem vérmoha) | 1: 70% páncél, 30% rúna |
 | Elit (a szobájában még 3 normál) | 50 | 50 | 1 | 2 (nem vérmoha) | 1 rúna és 1 legalább szokatlan páncél |
-| Boss | 150 | 100 | 3 | – | 1 rúna és 1 legalább ritka páncél |
+| Boss az 1. és 2. területen | 150 | 100 | 3 | – | 1 rúna és 1 legalább ritka páncél |
+| Az utolsó boss | 150 | – | 5 | – | – |
+
+Az utolsó boss azért ad több bossanyagot, mert a tárgy és a parázs a futam végén úgyis elveszne.
 
 A vérmoha ezen felül, külön szabály szerint terem (lásd: Növények és buffok).
 
-Egy teljes futam 1290 XP és 12 bossanyag. Az „átlagos futam” a számításokban a 2. terület első pihenőjéig tart: 580 XP és 4 bossanyag.
+Egy teljes futam 1290 XP és 14 bossanyag. Az „átlagos futam” a számításokban a 2. terület első pihenőjéig tart: 580 XP és 4 bossanyag.
 
 ### Karakterek
 Négy karakter, mind elérhető az elejétől (**JAVASLAT**). Mindegyiknek 3 fegyvere és 4 skillje van. A nevek, a skillek és az alapértékek mind **JAVASLAT**.
@@ -77,6 +80,7 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 - Helyek: sisak, mellvért, nadrág, cipő, fegyver. A fegyveren 3 rúnahely van (**JAVASLAT**). A fegyver nem húzható le.
 - A tárgy a helyére húzással kerül fel. Húzás közben a jó hely kiemelve látszik (**JAVASLAT**). Rossz helyre ejtve a tárgy visszakerül oda, ahonnan elindult.
 - Foglalt helyre húzva a régi tárgy a rácsba kerül. Ha nem fér el, a csere nem történik meg, és erről jelzés látszik.
+- Ha egy tárgy nem fér el a rácsban, nem vehető fel: a földön marad, és erről jelzés látszik.
 - Az ablakból kihúzott tárgy a földre esik, a társ felveheti.
 - A játék nyitott inventory mellett sem áll meg. **JAVASLAT:** közben lassan lehet sétálni, a gurulás bezárja az ablakot, támadni nem lehet.
 - **JAVASLAT:** a rács 10×4 mező. Mellvért és nadrág 2×3, sisak és cipő 2×2, rúna 1×1. A növények külön erszényben vannak, korlát nélkül.
@@ -90,15 +94,18 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 | Ritka | 12% | 2 |
 | Legendás | 3% | 2 és egy egyedi hatás |
 
+- A „legalább szokatlan” és a „legalább ritka” tárgynál a megengedett ritkaságok eredeti arányai maradnak. Legalább szokatlan: 62,5% szokatlan, 30% ritka, 7,5% legendás. Legalább ritka: 80% ritka, 20% legendás.
 - Alap védelem: sisak 6, mellvért 12, nadrág 8, cipő 4. Területenként ×1, ×1,5 és ×2.
 - Kapott sebzés: `sebzés × 100 / (100 + védelem)`. Teljes közönséges készlettel az 1. területen 23%, a 3. területen 37,5% a csökkentés.
 - Kevés, nagy tulajdonság: például +8% sebzés, +10% élet, −10% visszatöltési idő. Nincs +1%.
 - A rúna a fegyver működését módosítja: például a harmadik ütés gyújt, vagy a hárítás után erősebb a következő ütés.
 - Az azonos értékre ható százalékok összeadódnak.
-- Ha a legnagyobb élet változik, a jelenlegi élet száma nem nő, legfeljebb az új maximumra csökken. Így páncélcserével nem lehet gyógyulni.
+- A skillek visszatöltési ideje étellel és páncéllal együtt legfeljebb 40%-kal csökkenhet.
+- Ha páncél változtatja a legnagyobb életet, a jelenlegi élet száma nem nő, legfeljebb az új maximumra csökken. Így páncélcserével nem lehet gyógyulni.
+- Ha étel vagy parázsból vett fejlesztés növeli a legnagyobb életet, a jelenlegi élet is ugyanannyival nő. Amikor az étel hatása lejár, a jelenlegi élet legfeljebb az új maximumra csökken.
 
 ### Növények és buffok
-- Gyógyulni csak főzött itallal lehet, a pihenőszoba magától nem gyógyít.
+- Igazán gyógyulni csak főzött itallal lehet, a pihenőszoba magától nem gyógyít. Az életet adó étel és fejlesztés csak annyit gyógyít, amennyivel a maximumot növeli.
 - A vérmoha ritka, nem terem minden szobában, mert attól túl könnyű lenne a játék. Gyógyital csak ebből készül.
 - **JAVASLAT:** területenként az 5 harci szobából 2 véletlen szobában van 1–1 vérmoha. Ez területenként 1, egy teljes futamban összesen 3 gyógyital. Ha vérmohából ételt készít, ennél kevesebb.
 - **JAVASLAT:** a hiányzó vérmoha helyett nem terem más növény, így a buffokból sem lesz több.
@@ -123,9 +130,11 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 
 ### Két játékos
 - A hálózat külön feladat, de a szabályok már erre készülnek.
-- A tárgy, a növény és a parázs közös: azé, aki felveszi. Mindegyik átadható a földre dobással.
-- **JAVASLAT:** két játékosnál kétszer annyi növény, tárgy és parázs esik, hogy a gyógyítás mindkettőnek elég legyen.
-- **JAVASLAT:** az XP és a bossanyag mindkettőnek teljes értékben jár, mert ezek tartósak.
+- A páncél, a rúna és a növény közös: azé, aki felveszi. Mindegyik átadható a földre dobással.
+- **JAVASLAT:** két játékosnál kétszer annyi növény és tárgy esik, hogy a gyógyítás mindkettőnek elég legyen.
+- Ami a fejlődést adja (parázs, XP, bossanyag), azt mindkét játékos teljes értékben megkapja, bárki veszi fel. Ezekből nem esik dupla mennyiség.
+- A futam akkor ér véget, ha mindkét játékos a földön van vagy meghalt. Egyedül játszva a halál azonnal a futam vége.
+- A társ életbüntetéssel feléleszthető. A részletei a harc specifikációjába kerülnek.
 
 ### Angol nevek
 A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md)). A specifikáció magyarul írja le a szabályokat, a játékban ezek a nevek jelennek meg. A nevek mind **JAVASLAT**.
@@ -173,6 +182,13 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 20. Ha 15 harci szoba növényei generálódnak egy játékosnak, akkor pontosan 6 vérmoha van, területenként 2 különböző szobában, és 18 más növény. Két játékosnál 12 és 36, a vérmoha ugyanúgy területenként 2 szobában.
 21. Ha új futam indul, akkor az övön 0 ital, az erszényben 0 növény van.
 22. Ha egy karakter, fegyver, skill, tárgy, növény vagy valuta neve megjelenik, akkor az „Angol nevek” táblázat angol neve látszik. Magyar szöveg egyik képernyőn sincs.
+23. Ha 50/100 élete van, és vérmohából készült ételt eszik, akkor 65/115 lesz. Ha helyette parázsból vesz +8% életet, akkor 58/108. Ha az étel hatása 110/115 életnél jár le, akkor 100/100 lesz.
+24. Ha egy skill visszatöltési ideje 10 másodperc, és 4 páncél meg 1 étel egyenként −10%-ot ad, akkor 6 másodperc lesz, nem 5.
+25. Ha a rács tele van, és a játékos felvenne egy tárgyat, akkor a tárgy a földön marad, a rács nem változik, és megjelenik a jelzés.
+26. Ha 10 000 „legalább ritka” tárgy készül rögzített véletlenmaggal, akkor 80% ritka és 20% legendás. 10 000 „legalább szokatlan” tárgynál 62,5% szokatlan, 30% ritka és 7,5% legendás. Az eltérés legfeljebb ±1,5 százalékpont.
+27. Ha az utolsó boss meghal, akkor 150 XP és 5 bossanyag jár érte, parázs és tárgy nem. Egy teljes futam összesen 1290 XP és 14 bossanyag.
+28. Ha két játékosnál egy 100 parázst adó boss meghal, akkor mindkét játékos parazsa 100-zal nő.
+29. Ha két játékosból az egyik meghalt vagy a földön van, akkor a futam folytatódik. Ha mindkettő, akkor véget ér.
 
 ## Emberi próba
 - Nehéz döntés-e, hogy mit főzz, vagy mindig ugyanazt választod?
@@ -188,7 +204,8 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 - Pályagenerálás, szobák, ellenfelek és bossok tervezése.
 - A harc alapjai: mozgás, ütés, gurulás, célkövetés. Ezek kellenek a skillek és rúnák előtt.
 - A skillek és rúnák végleges listája és animációi.
-- Hálózat, a társ felélesztése.
+- Hálózat.
+- A társ felélesztésének részletei: idő, életbüntetés, megszakítás. A harc specifikációjába kerülnek. Kiinduló javaslat a [20-as PR megjegyzésében](https://github.com/Marcellokah/dark-fantasy-dungeon-crawler/pull/20#issuecomment-8305588968).
 - Futam közbeni kilépés és folytatás.
 - A Hub kinézete és története, valamint a nevek kánonná tétele. Ehhez `/story` kell.
 - Kereskedő, küldetés, tárgykészítés a főzésen kívül.
@@ -196,15 +213,15 @@ A játékban minden szöveg angol ([007](../decisions/007-angol-jatekszoveg.md))
 ## Feladatok
 | Issue | Feladat | Feltételek | Ettől függ | Jelenet |
 |---|---|---|---|---|
-| #9 | Értékek, módosítók és sebzésképlet | 11, 12 | nincs | – |
+| #9 | Értékek, módosítók és sebzésképlet | 11, 12, 24 | nincs | – |
 | #10 | Karakterek adatai, XP, szint és skillpontok | 2, 3, 4, 5, 22 | #9 | – |
 | #11 | Bossanyag, fegyverek feloldása és szintje | 6, 7 | #9 | – |
-| #12 | Tárgyak, ritkaság és véletlen generálás | 19, 22 | #9 | – |
-| #13 | Inventory-rács és felszerelés logikája | 8, 9, 10 | #12 | – |
-| #14 | Növények, főzés, ételek és italok | 14, 15, 16, 22 | #9 | – |
+| #12 | Tárgyak, ritkaság és véletlen generálás | 19, 22, 26 | #9 | – |
+| #13 | Inventory-rács és felszerelés logikája | 8, 9, 10, 25 | #12 | – |
+| #14 | Növények, főzés, ételek és italok | 14, 15, 16, 22, 23 | #9 | – |
 | #15 | Tartós fejlődés mentése | 1 | #10, #11 | – |
-| #16 | Futam: jutalmak, vérmoha, parázs és halál | 1, 17, 18, 20, 21 | #13, #14, #15 | – |
-| #17 | Inventory-képernyő | 8, 13, 22 | #13 | `inventory_screen.tscn` |
+| #16 | Futam: jutalmak, vérmoha, parázs és halál | 1, 17, 18, 20, 21, 23, 27, 28, 29 | #13, #14, #15 | – |
+| #17 | Inventory-képernyő | 8, 13, 22, 25 | #13 | `inventory_screen.tscn` |
 | #18 | Pihenőszoba képernyője | 14, 15, 17, 22 | #16 | `rest_screen.tscn` |
 | #19 | Hub képernyője: karakter, fegyver és skillek | 4, 6, 22 | #15 | `hub_screen.tscn` |
 

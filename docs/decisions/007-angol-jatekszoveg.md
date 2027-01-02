@@ -1,5 +1,5 @@
 # 007: Angol szöveg a játékban
-Dátum: 2027-01-02 · Döntötte: Danifeka, a másik fejlesztő jóváhagyására vár
+Dátum: 2027-01-02 · Döntötte: Danifeka és Marcellokah
 
 **Helyzet:** a főmenü angol, a progresszió specifikációja viszont magyar neveket adott a skilleknek, fegyvereknek és növényeknek.
 

@@ -39,9 +39,10 @@ func start(stream: AudioStream, pitch: float) -> void:
 	player.call(&"play")
 
 
+## Also true while the game is paused, because the sound goes on afterwards. A player that has ended is freed.
 func is_playing() -> bool:
 	var player: Node = node()
-	return player != null and not player.is_queued_for_deletion() and player.get(&"playing")
+	return player != null and not player.is_queued_for_deletion()
 
 
 func stop() -> void:
@@ -57,8 +58,16 @@ func fade_out(seconds: float) -> void:
 	if player == null or not is_playing():
 		return
 	var tween: Tween = player.create_tween()
-	tween.tween_property(player, ^"volume_linear", 0.0, seconds)
+	tween.tween_method(_set_share.bind(float(player.get(&"volume_linear"))), 1.0, 0.0, seconds)
 	tween.tween_callback(stop)
+
+
+## Share of the full volume. A near sound is held down by max_db alone, so that has to fall too.
+func _set_share(share: float, full: float) -> void:
+	var volume: float = linear_to_db(maxf(share * full, 0.00001))
+	node().set(&"volume_db", volume)
+	if _in_world != null:
+		_in_world.max_db = volume
 
 
 ## The player node, or null when the sound is over.

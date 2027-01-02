@@ -6,6 +6,10 @@ var _camera: Camera3D
 var _sounds: SoundSet
 
 
+func after_test() -> void:
+	get_tree().paused = false
+
+
 func before_test() -> void:
 	# Away from zero, so a distance measured from the origin would be noticed.
 	_camera = auto_free(Camera3D.new())
@@ -124,6 +128,53 @@ func test_fading_ends_in_silence() -> void:
 	assert_bool(voice.is_playing()).is_false()
 
 
+## A near sound is limited by max_db, so its volume alone would not be heard falling.
+func test_fading_gets_steadily_quieter_near_and_far() -> void:
+	_sounds.volume_db = -6.0
+	var near: AudioStreamPlayer3D = _fade(_pool.play_at(_sounds, _at(1)))
+	var own: AudioStreamPlayer = _fade(_pool.play_own(_sounds))
+	var full: float = db_to_linear(-6.0)
+	var last: float = full
+	for i: int in 3:
+		await get_tree().create_timer(0.2).timeout
+		assert_float(near.volume_linear).is_less(last - 0.02)
+		assert_float(near.volume_linear).is_between(full * (0.6 - i * 0.2), full * (0.85 - i * 0.2))
+		assert_float(db_to_linear(near.max_db)).is_equal_approx(near.volume_linear, 0.001)
+		assert_float(own.volume_linear).is_equal_approx(near.volume_linear, 0.05)
+		last = near.volume_linear
+
+
+func test_a_pause_does_not_make_the_pool_forget() -> void:
+	# A sound of the scene, such as a menu sound, may also start during the pause.
+	for i: int in 32:
+		_pool.play_at(_sounds, _at(10))
+	get_tree().paused = true
+	await get_tree().process_frame
+	for i: int in 10:
+		_pool.play_own(_sounds)
+	assert_int(_pool.active_voices().size()).is_equal(32)
+	_pool.stop_all()
+	get_tree().paused = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_pool.get_child_count()).is_equal(0)
+
+
+func test_the_ear_may_be_somewhere_else_than_the_camera() -> void:
+	var ear: AudioListener3D = auto_free(AudioListener3D.new())
+	add_child(ear)
+	ear.global_position = _at(50)
+	ear.make_current()
+	assert_object(_pool.play_at(_sounds, _at(1))).is_null()
+	assert_object(_pool.play_at(_sounds, _at(49))).is_not_null()
+
+
+func test_an_empty_variant_is_silent() -> void:
+	_sounds.variants = [null]
+	assert_object(_pool.play_own(_sounds)).is_null()
+	assert_int(_pool.get_child_count()).is_equal(0)
+
+
 func test_stop_all_ends_every_sound() -> void:
 	var voices: Array[SoundVoice] = [_pool.play_own(_sounds), _pool.play_at(_sounds, _at(2))]
 	_pool.stop_all()
@@ -137,6 +188,7 @@ func test_the_dirt_is_only_on_the_sounds_of_the_world() -> void:
 	assert_int(AudioServer.get_bus_effect_count(world)).is_equal(2)
 	assert_object(AudioServer.get_bus_effect(world, 0)).is_instanceof(AudioEffectDistortion)
 	assert_object(AudioServer.get_bus_effect(world, 1)).is_instanceof(AudioEffectLowPassFilter)
+	assert_bool(AudioServer.is_bus_effect_enabled(world, 0) and AudioServer.is_bus_effect_enabled(world, 1)).is_true()
 	for bus: StringName in [&"Master", &"Music", &"Effects"]:
 		assert_int(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(bus))).is_equal(0)
 
@@ -144,6 +196,11 @@ func test_the_dirt_is_only_on_the_sounds_of_the_world() -> void:
 func test_the_game_has_one_pool_with_room_for_32() -> void:
 	var sounds: SoundPool = get_tree().root.get_node("Sounds")
 	assert_int(sounds.limit).is_equal(32)
+
+
+func _fade(voice: SoundVoice) -> Node:
+	voice.fade_out(1.0)
+	return voice.node()
 
 
 func _at(distance: float) -> Vector3:

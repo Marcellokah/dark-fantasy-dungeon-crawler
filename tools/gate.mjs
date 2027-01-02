@@ -2,7 +2,7 @@
 // CI only: evaluates a PR through the GitHub API and posts the "human-gate" status.
 import { appendFileSync } from 'node:fs';
 import { issueProblem } from './lib/issue.mjs';
-import { classify, isApproved } from './lib/risk.mjs';
+import { classify, gateDecision, isApproved } from './lib/risk.mjs';
 
 const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR, GITHUB_SERVER_URL, GITHUB_RUN_ID, GITHUB_STEP_SUMMARY } = process.env;
 async function api(path, { missingOk = false, ...init } = {}) {
@@ -29,12 +29,11 @@ const risk = classify(files, pr.labels.map((l) => l.name));
 if (files.length !== pr.changed_files) { risk.level = 'human'; risk.reasons.push('incomplete file list'); }
 const approved = isApproved(reviews, pr.user.login, pr.head.sha);
 const noIssue = await issueProblem(pr.title, (number) => api(`issues/${number}`, { missingOk: true }));
-const ok = !noIssue && (risk.level === 'auto' || approved);
-const description = noIssue ?? (risk.level === 'auto' ? 'Low risk: no human review needed' : approved ? 'Approved by the other developer' : `Needs the other developer: ${risk.reasons[0]}`);
+const { state, description } = gateDecision({ risk, approved, noIssue });
 await api(`statuses/${pr.head.sha}`, {
   method: 'POST',
-  body: JSON.stringify({ state: ok ? 'success' : noIssue ? 'failure' : 'pending', context: 'human-gate', description: description.slice(0, 140), target_url: `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` }),
+  body: JSON.stringify({ state, context: 'human-gate', description: description.slice(0, 140), target_url: `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` }),
 });
-const text = `## human-gate: ${ok ? 'OK' : noIssue ? 'FAIL' : 'waiting'}\n${description}\n\n${risk.reasons.map((r) => `- ${r}`).join('\n')}\n`;
+const text = `## human-gate: ${state}\n${description}\n\n${risk.reasons.map((r) => `- ${r}`).join('\n')}\n`;
 console.log(text);
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, text);

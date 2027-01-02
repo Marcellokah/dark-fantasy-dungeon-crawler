@@ -2,8 +2,33 @@
   "issue": 63,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az indítás és a kamera összekötésének törlését egy teszt sem fogta meg (a reviewer is jelezte)"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a kamera két ködlapon átrepül, és a köd egyetlen képkocka alatt eltűnik"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "performance",
+      "what": "a menü betöltése a #61 óta kb. 0,14 másodperccel lassabb, és a devlog nem említette"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a tűz fényerejét, a láng színét és a sötétítést egy teszt sem védte"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [

@@ -18,15 +18,21 @@ const VALLEY: float = -46.0
 ## The gate is fully black up to this distance in meters, and takes the whole fog from the next one on.
 @export var gate_black_until: float = 90.0
 @export var gate_fogged_from: float = 170.0
+## A sheet of fog thins out from this distance in meters, and is gone where the camera crosses it.
+@export var sheet_fade_distance: float = 24.0
 
 ## Draws every form of the landscape: a changed order of calls changes the shapes.
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _surfaces: MenuSurfaces
 ## The black lining of the hall behind the gate, where the launch flight ends.
 var gate_darkness: MeshInstance3D
+## The density of every sheet of fog, seen from far.
+var _sheets: Dictionary[MeshInstance3D, float] = {}
 
 
 func _ready() -> void:
+	# After the camera, so the sheets follow its place in the same frame.
+	process_priority = 1
 	_rng.seed = 7
 	_surfaces = MenuSurfaces.shared(look)
 	_build_environment()
@@ -37,6 +43,16 @@ func _ready() -> void:
 	_build_cathedral()
 	_build_fog()
 	_build_air()
+
+
+func _process(_delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	for sheet: MeshInstance3D in _sheets:
+		var away: float = absf(sheet.to_local(camera.global_position).z)
+		var material: ShaderMaterial = sheet.get_active_material(0)
+		material.set_shader_parameter(&"density", _sheets[sheet] * smoothstep(0.0, sheet_fade_distance, away))
 
 
 func _build_environment() -> void:
@@ -364,6 +380,7 @@ func _build_fog() -> void:
 		node.position = Vector3(10, sheet.z + sheet.y * 0.5, sheet.x)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+		_sheets[node] = sheet.w
 
 
 ## Ground mist at the camp, and ash that drifts through the air.

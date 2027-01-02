@@ -58,6 +58,21 @@ func test_fire_throws_sparks_and_smokes() -> void:
 	assert_float(motion.spread).is_less_equal(30.0)
 
 
+func test_fire_lights_the_camp() -> void:
+	var fire: Campfire = _open(self).get_node("World/Campfire")
+	var lights: Array[Node] = fire.find_children("*", "OmniLight3D", true, false)
+	assert_int(lights.size()).is_equal(1)
+	var light: OmniLight3D = lights[0]
+	assert_bool(light.is_visible_in_tree()).is_true()
+	assert_float(light.omni_range).is_greater_equal(8.0)
+	# Even its weakest flicker is bright.
+	var weakest: float = INF
+	for i: int in 200:
+		fire._process(0.05)
+		weakest = minf(weakest, light.light_energy)
+	assert_float(weakest).is_greater(3.0)
+
+
 func test_ash_drifts_over_the_whole_cliff() -> void:
 	var backdrop: Node = _open(self).get_node("World/Backdrop")
 	var clouds: Array[Node] = backdrop.find_children("*", "GPUParticles3D", true, false)
@@ -99,6 +114,45 @@ func test_light_and_air_are_never_blue() -> void:
 	assert_int(sheets).is_equal(6)
 	for color: Color in colors:
 		assert_float(color.b).override_failure_message("%s is blue" % color.to_html(false)).is_less_equal(color.g * 1.1)
+
+
+func test_fog_sheets_thin_out_before_the_camera_crosses_them() -> void:
+	var menu: MainMenu = _open(self)
+	# The launch would put the camera back to the campfire.
+	menu.set_process(false)
+	var camera: MenuCamera = menu.get_node("World/Camera")
+	var sheets: Dictionary[MeshInstance3D, float] = {}
+	for node: Node in menu.get_node("World/Backdrop").find_children("*", "MeshInstance3D", true, false):
+		var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if material != null and material.shader.resource_path.ends_with("fog_sheet.gdshader"):
+			sheets[node as MeshInstance3D] = 0.0
+	await _process_nodes()
+	# Whole at the campfire.
+	var whole: Dictionary[MeshInstance3D, float] = {}
+	for sheet: MeshInstance3D in sheets:
+		whole[sheet] = _density(sheet)
+		sheets[sheet] = whole[sheet]
+	assert_array(whole.values().map(func(density: float) -> float: return snappedf(density, 0.001))).is_equal([0.4, 0.55, 0.6, 0.6, 0.65, 0.6])
+	var wrong: PackedStringArray = []
+	var crossed: int = 0
+	var last_z: float = camera.global_position.z
+	# As many frames as a New Game flight has at 30 FPS.
+	for i: int in range(1, 151):
+		camera.flight = i / 150.0
+		await _process_nodes()
+		var z: float = camera.global_position.z
+		for sheet: MeshInstance3D in sheets:
+			var part: float = _density(sheet) / whole[sheet]
+			if absf(part - sheets[sheet] / whole[sheet]) > 0.15:
+				wrong.append("sheet %.0f jumps at %.2f" % [sheet.position.z, camera.flight])
+			if (last_z - sheet.position.z) * (z - sheet.position.z) <= 0.0:
+				crossed += 1
+				if part > 0.03:
+					wrong.append("sheet %.0f is %.2f dense when crossed" % [sheet.position.z, part])
+			sheets[sheet] = _density(sheet)
+		last_z = z
+	assert_int(crossed).is_equal(4)
+	assert_array(wrong).is_empty()
 
 
 func test_cliff_tree_and_gear_are_painted() -> void:
@@ -214,6 +268,16 @@ func test_distant_things_wear_their_own_stone(from: Vector3, to: Vector3, surfac
 		return
 	var expected: Image = MenuSurfaces.new(backdrop.look).picture(surface)
 	assert_bool(material.albedo_texture.get_image().get_data() == expected.get_data()).is_true()
+
+
+func _density(sheet: MeshInstance3D) -> float:
+	return (sheet.get_active_material(0) as ShaderMaterial).get_shader_parameter(&"density")
+
+
+func _process_nodes() -> void:
+	# The signal comes before the nodes are processed, so the second one proves that they were.
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 ## The nearest solid surface between two points: {"mesh", "distance"}, or empty.

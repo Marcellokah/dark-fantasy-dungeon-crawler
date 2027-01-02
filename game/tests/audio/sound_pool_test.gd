@@ -97,6 +97,23 @@ func test_variants_and_pitch_change_from_sound_to_sound() -> void:
 	assert_int(pitches.size()).is_greater(6)
 
 
+## A sound that was left out must not count as the last one heard.
+func test_no_variant_repeats_when_sounds_are_left_out() -> void:
+	_pool.limit = 3
+	var other: SoundSet = SoundSet.new()
+	other.variants = [_long_stream()]
+	_pool.play_at(other, _at(1))
+	_pool.play_at(other, _at(1))
+	var last: AudioStream = null
+	for i: int in 200:
+		var voice: SoundVoice = _pool.play_at(_sounds, _at(4))
+		var stream: AudioStream = (voice.node() as AudioStreamPlayer3D).stream
+		assert_bool(stream == last).is_false()
+		last = stream
+		assert_object(_pool.play_at(_sounds, _at(9))).is_null()
+		voice.stop()
+
+
 func test_a_set_without_variants_is_silent() -> void:
 	assert_object(_pool.play_own(SoundSet.new())).is_null()
 	assert_object(_pool.play_at(SoundSet.new(), _at(1))).is_null()
@@ -170,9 +187,15 @@ func test_the_ear_may_be_somewhere_else_than_the_camera() -> void:
 
 
 func test_an_empty_variant_is_silent() -> void:
-	_sounds.variants = [null]
-	assert_object(_pool.play_own(_sounds)).is_null()
-	assert_int(_pool.get_child_count()).is_equal(0)
+	_pool.limit = 1
+	var playing: SoundVoice = _pool.play_own(_sounds)
+	var broken: SoundSet = SoundSet.new()
+	for variants: Array[AudioStream] in [[null] as Array[AudioStream], [_long_stream(), null] as Array[AudioStream]]:
+		broken.variants = variants
+		assert_object(_pool.play_own(broken)).is_null()
+	assert_int(_pool.get_child_count()).is_equal(1)
+	# It did not push out another sound either.
+	assert_bool(playing.is_playing()).is_true()
 
 
 func test_stop_all_ends_every_sound() -> void:

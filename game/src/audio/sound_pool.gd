@@ -34,17 +34,18 @@ func stop_all() -> void:
 
 
 func _start(sounds: SoundSet, place: Vector3, own: bool) -> SoundVoice:
-	if sounds.variants.is_empty():
+	# An empty place in the list would give a player that never ends.
+	if sounds.variants.is_empty() or sounds.variants.has(null):
+		push_warning("A sound has no variants or an empty one: %s" % sounds.resource_path)
 		return null
 	var ear: Vector3 = _ear()
 	if not own and ear.distance_to(place) >= sounds.max_distance:
 		return null
-	var stream: AudioStream = sounds.variants[picker.next_variant(sounds)]
-	# An empty place in the list would give a player that never ends.
-	if stream == null or not _make_room(ear, place, own):
+	if not _make_room(ear, place, own):
 		return null
 	var voice: SoundVoice = SoundVoice.new(self, sounds, place, own)
-	voice.start(stream, picker.next_pitch(sounds))
+	# Only now, because a sound that is left out must not count as the last one heard.
+	voice.start(sounds.variants[picker.next_variant(sounds)], picker.next_pitch(sounds))
 	_voices.append(voice)
 	return voice
 

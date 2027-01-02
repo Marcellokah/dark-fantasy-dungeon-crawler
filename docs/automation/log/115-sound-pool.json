@@ -2,7 +2,7 @@
   "issue": 115,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 1,
@@ -45,10 +45,17 @@
       "severity": "minor",
       "cause": "logic",
       "what": "üres változatnál a lejátszó node sosem szabadult fel"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "severity": "major",
+      "cause": "logic",
+      "what": "az előző javítás miatt teli lejátszónál ugyanaz a változat kétszer egymás után szólhatott"
     }
   ],
   "trial_breaks": {
-    "total": 23,
+    "total": 25,
     "missed": 1
   },
   "ci_only_failures": [],

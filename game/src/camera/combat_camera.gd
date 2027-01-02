@@ -6,6 +6,10 @@ extends Camera3D
 ## The new target, or null.
 signal lock_changed(target: Node3D)
 
+## Walls this close to the margin count as touched, because the physics queries
+## do not agree on walls exactly at the margin.
+const TOUCH_TOLERANCE: float = 0.01
+
 @export var lock_rules: LockRules = LockRules.new()
 ## Walls and floors. Characters must not be on these layers.
 @export_flags_3d_physics var wall_mask: int = 1
@@ -16,6 +20,9 @@ signal lock_changed(target: Node3D)
 @export_range(0.0, 5.0, 0.05, "suffix:m") var pivot_height: float = 1.6
 ## Keeps this much space to walls.
 @export_range(0.05, 1.0, 0.05, "suffix:m") var wall_margin: float = 0.25
+## Used instead where there is no room for that, as with the player's back to a wall.
+## Any smaller and the corners of the near plane would reach into the wall.
+@export_range(0.08, 1.0, 0.01, "suffix:m") var tight_wall_margin: float = 0.1
 ## Goes back this fast once a wall is out of the way. Comes closer at once.
 @export_range(0.1, 50.0, 0.1, "suffix:m/s") var return_speed: float = 6.0
 ## Pushed closer than this, the player's model would fill the picture, so it is hidden.
@@ -62,7 +69,8 @@ var _wall_shape: SphereShape3D = SphereShape3D.new()
 
 func _ready() -> void:
 	top_level = true
-	# Follows the interpolated player every frame by itself.
+	# Moves every frame, so it must not be interpolated itself. With physics interpolation
+	# turned on for the scene tree it follows the interpolated position of the player.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# After the player has moved.
 	process_priority = 10
@@ -209,10 +217,17 @@ func _sees(enemy: Node3D) -> bool:
 func _free_share(from: Vector3, to: Vector3) -> float:
 	if from.is_equal_approx(to):
 		return 1.0
-	_wall_shape.radius = wall_margin
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = _wall_shape
 	query.transform = Transform3D(Basis.IDENTITY, from)
-	query.motion = to - from
 	query.collision_mask = wall_mask
-	return get_world_3d().direct_space_state.cast_motion(query)[0]
+	for margin: float in [wall_margin, tight_wall_margin]:
+		_wall_shape.radius = margin + TOUCH_TOLERANCE
+		query.motion = Vector3.ZERO
+		# cast_motion ignores walls that the shape touches at the start, and would go through them.
+		if space.intersect_shape(query, 1).is_empty():
+			_wall_shape.radius = margin
+			query.motion = to - from
+			return space.cast_motion(query)[0]
+	return 0.0

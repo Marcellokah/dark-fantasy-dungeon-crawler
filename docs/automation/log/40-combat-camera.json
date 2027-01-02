@@ -2,14 +2,49 @@
   "issue": 40,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "a kamera átment a falon, ha a játékos 0,25 m-nél közelebb volt hozzá"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a tesztek nem védték a célkövetés és a nézet frissítésének bekötését"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "scene-setup",
+      "what": "fizikai interpoláció nélkül a játékos remeg a képen 60 FPS fölött"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "nagy szintkülönbségnél a követett ellenfél kicsúszhat a képből"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nem volt teszt alacsony akadályra és a célkövetés közben felszabadított játékosra"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": [],
+  "slow_steps": [
+    "QA-kör mutációkkal és képekkel: 4-5 perc"
+  ],
   "repeated_manual_steps": [
     "képernyőképhez ideiglenes jelenetet kellett írni és törölni, mert a kamera magában nem mutat semmit"
   ],
   "human_corrections": [],
   "rules_broken": [],
-  "skills_used": ["godot-prompter:camera-system"]
+  "skills_used": [
+    "godot-prompter:camera-system"
+  ]
 }

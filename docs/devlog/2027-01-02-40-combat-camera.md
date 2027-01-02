@@ -13,10 +13,14 @@ Dátum: 2027-01-02
 - Ha a fal 1 méternél közelebb szorítja, a játékos alakja eltűnik (`JAVASLAT`), különben kitöltené a képet.
 - Célkövetés közben az egér és a jobb kar nem forgat (`JAVASLAT`).
 
-**Mit vett észre a QA, és hogyan javítottuk:** folyamatban.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör nem ment át.
+- Ha a játékos 25 centinél közelebb volt a falhoz, vagy a mennyezet nagyon alacsony volt, a kamera átment rajta. Ilyenkor most kisebb helyet hagy a falnál, és ha az sem fér el, a fejnél marad.
+- A tesztek nem vették volna észre, ha a célkövetés frissítése kimarad a játékból. Most valódi képkockákkal is ellenőrizzük.
 
 **Ismert hiányok:**
 - A játékban még nem látszik, a paladin (#41) és a harcterem (#43) köti be. Az egeret is a harcterem fogja be.
+- 60 FPS fölött a játékos remeghet a képen, amíg a fizikai interpoláció nincs bekapcsolva. A harcteremben (#43) kell bekapcsolni, mert az egész projektre állítva a menü kameráját is érintené.
+- Célkövetésnél a kamera dőlése állandó. 4 méteres szintkülönbségnél a közeli ellenfél kicsúszhat a képből, sík teremben nem.
 - Több ellenfélnél a legközelebbire kapcsol. Célváltás később lesz.
 - A kamera sebességei (egér, kar, követés) becslések, játék közben kell beállítani.
 

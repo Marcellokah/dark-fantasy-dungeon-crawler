@@ -9,8 +9,6 @@ enum Problem { NONE, UNKNOWN_WEAPON, ALREADY_UNLOCKED, LOCKED, MAX_LEVEL, NOT_EN
 
 ## The StatSheet source of the weapon level bonus.
 const DAMAGE_SOURCE: StringName = &"weapon_level"
-## Larger JSON numbers are no longer exact.
-const _MAX_SAVED_NUMBER: int = 9007199254740992
 
 ## Boss essence still to spend.
 var essence: int:
@@ -30,7 +28,7 @@ func _init(rules: WeaponRules) -> void:
 
 
 func gain_essence(amount: int) -> void:
-	var gained: int = mini(amount, _MAX_SAVED_NUMBER - _essence)
+	var gained: int = mini(amount, SavedNumber.MAXIMUM - _essence)
 	if gained > 0:
 		_essence += gained
 		changed.emit()
@@ -97,7 +95,7 @@ func to_dict() -> Dictionary[String, Variant]:
 
 ## Rebuilds saved progress, or returns null when the data is damaged or impossible under the rules.
 static func from_dict(data: Dictionary, rules: WeaponRules) -> WeaponCollection:
-	var saved_essence: int = _whole_number(data.get("essence"))
+	var saved_essence: int = SavedNumber.whole(data.get("essence"))
 	var saved_levels: Variant = data.get("levels")
 	if saved_essence < 0 or not saved_levels is Dictionary:
 		return null
@@ -106,7 +104,7 @@ static func from_dict(data: Dictionary, rules: WeaponRules) -> WeaponCollection:
 	for key: Variant in saved_levels:
 		if not (key is String or key is StringName) or rules.slot(StringName(key)) < 0:
 			return null
-		var saved_level: int = _whole_number(saved_levels[key])
+		var saved_level: int = SavedNumber.whole(saved_levels[key])
 		if saved_level < 1 or saved_level > rules.max_level():
 			return null
 		result._levels[StringName(key)] = saved_level
@@ -124,12 +122,3 @@ func _buy(weapon: StringName, problem: Problem) -> bool:
 	_levels[weapon] = level(weapon) + 1
 	changed.emit()
 	return true
-
-
-## JSON turns every number into a float. Negative for anything that is not a whole number from 0 up.
-static func _whole_number(value: Variant) -> int:
-	if value is int:
-		return value if value <= _MAX_SAVED_NUMBER else -1
-	if value is float and value >= 0.0 and value <= float(_MAX_SAVED_NUMBER) and value == floorf(value):
-		return int(value)
-	return -1

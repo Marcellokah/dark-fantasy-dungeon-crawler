@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a #94 bevezette a próbarontást, de utána nem lehetett megmondani, hogy lefutott-e. Így az sem dönthető el, hogy használ-e. A régi naplók érvényesek maradnak.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a review után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** a naplók leírása és mintája nem ismerte az új mezőt, a hibaüzenet pedig nem mondta meg, milyen hosszú indoklás kell. Három részletre nem volt teszt: a statisztika kiírására, a tört számra és a hibás naplóra. Az elemzés 15 későbbre hagyott hibát írt, valójában 22 volt.
 
 **Ismert hiányok:** a számot a fejlesztő írja be, a valódiságát semmi nem ellenőrzi. A nyitott PR-eknek is pótolniuk kell a mezőt a következő ellenőrzésükhöz.
 

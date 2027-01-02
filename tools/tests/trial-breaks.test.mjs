@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ const why = 'csak a kép változott, erre nincs géppel írható teszt';
 
 test('the result of the trial breaks is numbers or a reason', () => {
   for (const good of [{ total: 12, missed: 3 }, { total: 1, missed: 1 }, { total: 5, missed: 0 }, why]) assert.deepEqual(validateLog({ ...log, trial_breaks: good }), [], JSON.stringify(good));
-  for (const bad of [{ total: 0, missed: 0 }, { total: 2, missed: 3 }, { total: 2, missed: -1 }, { total: 2 }, { total: 1.5, missed: 1 }, { total: '2', missed: 0 }, '', 'nem volt', '               ', null, 7, [], true]) {
+  for (const bad of [{ total: 0, missed: 0 }, { total: 2, missed: 3 }, { total: 2, missed: -1 }, { total: 2 }, { total: 1.5, missed: 1 }, { total: 2, missed: 0.5 }, { total: '2', missed: 0 }, '', 'nem volt', '               ', null, 7, [], true]) {
     assert.match(validateLog({ ...log, trial_breaks: bad }).join(), /trial_breaks/, JSON.stringify(bad));
   }
 });
@@ -59,5 +59,21 @@ test('check-docs --base refuses the pull request', () => {
   assert.match(bad.stdout, /12-a\.json.*trial_breaks.*"total".*"missed"/);
   const good = run({ trial_breaks: { total: 4, missed: 1 } });
   assert.equal(good.status, 0, good.stdout);
+  // A log that cannot be read is reported, not a crash.
+  for (const broken of ['{', 'null']) {
+    put('docs/automation/log/12-a.json', broken);
+    const r = spawnSync(process.execPath, ['tools/check-docs.mjs', '--base', 'main'], { cwd: root, encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /^RESULT: FAIL[^]*12-a\.json/, broken + r.stderr);
+  }
+  put('docs/automation/log/12-a.json', JSON.stringify({ ...log, trial_breaks: { total: 4, missed: 1 } }));
+  put('docs/automation/log/13-b.json', JSON.stringify({ ...log, issue: 13 }));
+  const stats = spawnSync(process.execPath, ['tools/automation-stats.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.match(stats.stdout, /trial breaks: 4 in 1 logs, 1 missed at first[^]*not recorded: 13-b\.json/);
   rmSync(root, { recursive: true, force: true });
+});
+test('the example in the log guide is valid and complete', () => {
+  const sample = JSON.parse(readFileSync(join(ROOT, 'docs/automation/log/README.md'), 'utf8').match(/```json\n([^]*?)```/)[1]);
+  assert.deepEqual(validateLog(sample), []);
+  assert.ok('trial_breaks' in sample);
 });

@@ -124,3 +124,12 @@ func test_listeners_end_up_with_the_final_health() -> void:
 	_health.add_and_grow(&"food", [StatModifier.percent(MAX_HEALTH, 0.5)])
 	_sheet.remove(&"food")
 	assert_int(seen[-1]).is_equal(100)
+
+
+func test_refilling_gives_all_health_back_and_tells_it() -> void:
+	var seen: Array[int] = []
+	_health.hit(70.0)
+	_health.changed.connect(func() -> void: seen.append(_health.current))
+	_health.refill()
+	_assert_health(100, 100)
+	assert_array(seen).is_equal([100])

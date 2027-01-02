@@ -4,7 +4,7 @@ import { ROOT } from './common.mjs';
 
 export const CAUSES = ['logic', 'engine-api', 'spec-unclear', 'test-wrong', 'scene-setup', 'visual', 'performance', 'environment', 'docs', 'other'];
 export const OPTIMIZE_EVERY = 10;
-export const TRIAL_BREAKS = 'trial_breaks: { "total": 12, "missed": 3 } (missed: not caught at first), or one sentence why there were none';
+export const TRIAL_BREAKS = 'trial_breaks: { "total": 12, "missed": 3 } (missed: not caught at first), or a reason of at least 15 characters why there were none';
 
 const isReason = (v) => typeof v === 'string' && v.trim().length >= 15;
 const isCount = (v) => Number.isInteger(v?.total) && Number.isInteger(v?.missed) && v.total >= 1 && v.missed >= 0 && v.missed <= v.total;

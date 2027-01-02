@@ -5,6 +5,18 @@
   "fix_rounds": 2,
   "failures": [
     {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "az összefésülésben eldobott main-javítás új review nélkül átment"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a devlog kivételének tesztje nem módosított devlogot"
+    },
+    {
       "round": 2,
       "found_by": "reviewer",
       "cause": "logic",

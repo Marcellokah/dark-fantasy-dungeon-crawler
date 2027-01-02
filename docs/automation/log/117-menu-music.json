@@ -41,7 +41,7 @@
     }
   ],
   "trial_breaks": {
-    "total": 12,
+    "total": 13,
     "missed": 0
   },
   "ci_only_failures": [],

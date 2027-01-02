@@ -58,7 +58,7 @@ Kézi jóváhagyás nem kell. Minden PR-t a `qa` és a `reviewer` agent néz át
 | a 3. kör után is FAIL | `needs-human` címke: a másik fejlesztő jóváhagyja, vagy bármelyikőtök leveszi a címkét, és új review készül |
 | a másik fejlesztő változtatást kér | a PR megáll, amíg fel nem oldja |
 
-Az eredményt a `tools/review.mjs` írja a PR-be, az átnézett commithoz kötve. Új commit után új review kell. A review a fejlesztő gépén fut, a GitHub az eredményét ellenőrzi, a futását nem. Meglévő teszt módosítását külön indokolni kell.
+Az eredményt a `tools/review.mjs` írja a PR-be, az átnézett commithoz kötve. Új commit után új review kell, kivéve ha csak a main frissült bele, és a PR saját fájljai nem változtak: ilyenkor a GitHubon futó teljes teszt ellenőrzi az együttest. A review a fejlesztő gépén fut, a GitHub az eredményét ellenőrzi, a futását nem. Meglévő teszt módosítását külön indokolni kell.
 
 Minden PR-nek három kötelező ellenőrzése van:
 

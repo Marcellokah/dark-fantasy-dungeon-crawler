@@ -24,6 +24,27 @@ export function nextStep({ qa, reviewer, rounds, weakened = [], testsReason }) {
 /** Files changed after the reviewed commit that the review should have seen. */
 export const lateChanges = (paths) => paths.filter((p) => !/^docs\/(devlog\/.+\.md|automation\/log\/.+\.json)$/.test(p));
 
+const names = (text) => text.split('\0').map((l) => l.trim()).filter(Boolean);
+
+/**
+ * Files that need a new review at head. A file that only came in from main does not:
+ * it is exactly main's version, and the PR had not touched it before the review.
+ * git(args) returns the output of a git command.
+ */
+export function unreviewed(git, { reviewed, head, main }) {
+  const changed = lateChanges(names(git(['diff', '--name-only', '--no-renames', '-z', reviewed, head])));
+  if (!changed.length) return [];
+  const before = git(['merge-base', main, reviewed]).trim();
+  const now = git(['merge-base', main, head]).trim();
+  // The log also knows files the PR added and removed again: a merge can bring those back.
+  const own = new Set([
+    ...names(git(['diff', '--name-only', '--no-renames', '-z', before, reviewed])),
+    ...names(git(['log', '--format=', '--name-only', '--no-renames', '-z', `${before}..${reviewed}`])),
+  ]);
+  const notMain = new Set(names(git(['diff', '--name-only', '--no-renames', '-z', now, head])));
+  return changed.filter((p) => own.has(p) || notMain.has(p));
+}
+
 /** The human-gate status. reviews are in the order GitHub lists them, oldest first. */
 export function gateDecision({ reviews, labels, noIssue, author, headSha }) {
   if (noIssue) return { state: 'failure', description: noIssue };

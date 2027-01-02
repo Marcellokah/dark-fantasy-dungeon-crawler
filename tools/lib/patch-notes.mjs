@@ -11,8 +11,9 @@ const DEVLOG = 'docs/devlog';
 function showsChange(text) {
   const numbers = (part) => [...part.matchAll(/[−-]?\d+(?:[.,]\d+)?/g)].map(([n]) => Number(n.replace('−', '-').replace(',', '.')));
   return text.split(/[,;]\s/).some((pair) => {
-    const [before, after] = pair.slice(pair.lastIndexOf(': ') + 1).split('→').map(numbers);
-    return before.length > 0 && after?.length > 0 && before.join() !== after.join();
+    const [left, right = ''] = pair.split('→');
+    const [before, after] = [left.slice(left.lastIndexOf(': ') + 1), right].map(numbers);
+    return before.length > 0 && after.length > 0 && before.join() !== after.join();
   });
 }
 

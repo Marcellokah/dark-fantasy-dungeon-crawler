@@ -36,7 +36,7 @@ test('notes have a known type and a text', () => {
 });
 test('a balance note shows the old and the new value', () => {
   for (const good of ['Greathammer damage: 40 → 46', 'Dodge cost: 25% → 20%', 'Speed 1.5 → 1.25 m/s', 'Armour −5 → +3', 'Stamina cost: 25 per swing → 20 per swing', 'Combo x2 → x3', '40 stamina points → 46',
-    'Damage 10–12 → 12–14', 'Regen 20 per 10 s → 10 per 10 s', 'Crit ×1.5 → ×2', 'Price $40 → $46', 'Souls 1 → 1 000', 'Damage 40 → 40, range 3 → 5', 'Cost 1,5 → 1,25', 'Armour 5 → −5']) assert.deepEqual(problems(`- Changed [balance]: ${good}`), [], good);
+    'Damage 10–12 → 12–14', 'Regen 20 per 10 s → 10 per 10 s', 'Crit ×1.5 → ×2', 'Price $40 → $46', 'Souls 1 → 1 000', 'Damage 40 → 40, range 3 → 5', 'Cost 1,5 → 1,25', 'Armour 5 → −5', 'Damage 40 → 46. Reason: too weak', 'Stage 2: damage 40 → 46: fewer hits']) assert.deepEqual(problems(`- Changed [balance]: ${good}`), [], good);
   for (const bad of ['Greathammer hits harder', 'Damage 40', 'Damage → 46', 'Damage 40 to 46', 'Damage 40 → 40', 'Damage: 40 → 40.0', 'Damage 40 → more']) for (const type of ['Changed', 'Fixed', 'Internal']) assert.match(problems(`- ${type} [balance]: ${bad}`)[0] ?? '', /old and new value/, `${type} ${bad}`);
   assert.deepEqual(problems('- New [balance]: Bloodmoss heals 40%.'), [], 'a new thing has no old value');
 });

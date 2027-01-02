@@ -11,6 +11,7 @@ Dátum: 2027-01-02
 - A GitHubot olvasó részt alig védte teszt. A pótlék most megjegyzi, amit beírtak, és hibát is tud adni.
 - Az `automerge` hibás naplóból és lezárt PR-nél is írt volna. Most előbb ellenőriz.
 - Ugyanazt a naplót egy futásban kétszer is beírta volna.
+- A 2. kör után a `/build` parancsa a feladat felelősét és állapotát is mutatja, és a törölt napló tesztje valóban törlést vizsgál.
 
 **Ismert hiányok:** ha egy naplóban átírják a hiba szövegét, az új szöveg is bekerül a régi mellé. A 74-es előtti naplók átadott hibáit nem írtuk be utólag.
 

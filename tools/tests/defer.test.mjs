@@ -138,7 +138,9 @@ test('automerge does nothing when something is wrong', (t) => {
 test('automerge passes over a deleted log', (t) => {
   const p = pullRequest(t);
   rmSync(join(p.root, p.old));
-  p.commit(log(74));
+  // Different enough, or git would call it a rename of the deleted one.
+  p.commit({ ...log(74), slow_steps: ['lassú lépés '.repeat(100)] });
+  assert.match(git(['diff', '--name-status', '-M', 'origin/main'], { cwd: p.root }), /^D\t.*70-old/m);
   const r = p.run(...merge);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.deepEqual([r.comments.length, r.merges.length], [0, 1]);

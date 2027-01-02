@@ -2,7 +2,7 @@
   "issue": 108,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 1,
@@ -45,6 +45,18 @@
       "found_by": "qa",
       "cause": "logic",
       "what": "ugyanazt a naplót egy futásban kétszer írta be"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "environment",
+      "what": "a /build új parancsa nem mutatta a feladat felelősét és állapotát"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a törölt napló tesztje átnevezést vizsgált törlés helyett"
     }
   ],
   "ci_only_failures": [],

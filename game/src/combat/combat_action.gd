@@ -21,6 +21,12 @@ enum Guard { NONE, EVADE, PARRY }
 ## Whether the guard works from the first moment to the last, not only in the active part.
 @export var guards_throughout: bool = false
 
+@export_group("Movement")
+## A strike steps this far forward during its windup, a roll covers it from start to end.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var travel: float = 0.0
+## Moves in the direction of the input instead of stepping forward. This makes it a roll.
+@export var travels_throughout: bool = false
+
 @export_group("Strike")
 ## Zero means that it is not a strike.
 @export_range(0.0, 10000.0) var damage: float = 0.0

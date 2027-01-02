@@ -1,0 +1,56 @@
+{
+  "issue": 76,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a visszatérés után kintről megsebzett ellenfél nem gyógyult vissza"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "spec-unclear",
+      "what": "a players paraméter megjegyzése nem mondta ki, hogy csak az élő játékosok számítanak"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a megjegyzés szerint az első csoport mindig egészben látszik, pedig ketté is válhat"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a refill() changed jelét egy teszt sem figyelte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a csapda akkor is jelzett, ha a rejtőzők már halottak voltak"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "egyetlen ellenfélnél is készültek jelek, pedig senki nem rejtőzött"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter:state-machine skillt csak a kód elkészülte után olvastam el; a megoldás megfelelt neki"
+  ],
+  "skills_used": [
+    "godot-prompter:state-machine"
+  ]
+}

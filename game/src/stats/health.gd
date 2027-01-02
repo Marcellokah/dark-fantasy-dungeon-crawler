@@ -43,6 +43,12 @@ func hit(raw: float) -> int:
 	return lost
 
 
+## Back to the maximum at once.
+func refill() -> void:
+	current = maximum()
+	changed.emit()
+
+
 func _fit_to_maximum() -> void:
 	current = mini(current, maximum())
 	changed.emit()

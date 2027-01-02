@@ -17,7 +17,9 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 - Művelet az ütés, a döfés, a gurulás és a hárítás. Egyszerre egy fut.
 - Ha a játékos legfeljebb 0,2 másodperccel azelőtt nyom gombot, hogy az új művelet elindulhatna, akkor az a lehető legkorábban elindul. A korábban nyomott gomb elvész. Több közül az utolsó számít, sebződéskor törlődik.
 - **Mozgás:** művelet és tántorgás közben a mozgás gombja nem mozgat. A könnyű ütés 0,6, a nehéz 1,0 métert visz előre az előkészület alatt, de az ellenféltől 1 méterre megáll. A döfés és a hárítás nem visz előre.
-- **Fordulás:** ütésnél csak az előkészület alatt, másodpercenként legfeljebb 360 fokkal. Célkövetésnél a célpont felé, nélküle a mozgás gombjának irányába; ha az nincs nyomva, az irány nem változik. A találati idő kezdetétől a művelet végéig nem fordul.
+- **Fordulás:** ütésnél csak az előkészület alatt, másodpercenként legfeljebb 360 fokkal. Célkövetésnél a célpont felé, nélküle a mozgás gombjának irányába; ha az nincs nyomva, az irány nem változik. A találati idő kezdetétől a művelet végéig nem fordul. Hárításnál ugyanez a szabály.
+- Szabadon mozogva másodpercenként 720 fokkal fordul: célkövetés nélkül a mozgás irányába, felemelt pajzzsal is.
+- Célkövetésnél az előre gomb a célpont felé visz, nem a kamera irányába (`JAVASLAT`).
 - A pajzs nem művelet: addig van fent, amíg a gombot nyomva tartja. Művelet és tántorgás közben lent van, utána magától visszaemelkedik.
 
 ### Egy pillanatban történő események
@@ -48,6 +50,8 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 
 ### Gurulás
 - 0,65 másodperc, 4 méter, a mozgás irányába. Ha a játékos áll, hátrafelé.
+- Célkövetés nélkül a gurulás irányába néz utána. Célkövetésnél, vagy ha hátrafelé gurul, az iránya nem változik (`JAVASLAT`).
+- A játékos és az ellenfél nem megy át egymáson, gurulva sem (`JAVASLAT`).
 - A 0,05. és a 0,40. másodperc között sebezhetetlen.
 
 ### Pajzs és hárítás

@@ -3,6 +3,8 @@ extends GPUParticles3D
 ## Particles in the style of the game: glowing cubes, or blocky puffs of smoke and steam.
 
 const SPARK: Shader = preload("res://src/visual/spark.gdshader")
+## How far swirling air can carry a particle in a second, in metres. Measured.
+const SWIRL_REACH: float = 0.7
 const PUFF: Shader = preload("res://src/visual/puff.gdshader")
 
 var _motion: ParticleProcessMaterial = ParticleProcessMaterial.new()
@@ -62,6 +64,8 @@ func fly(direction: Vector3, speed: float, spread: float, pull: Vector3 = Vector
 		_motion.turbulence_influence_max = 0.2
 	# Everything the particles can reach, so the engine never hides them too early.
 	var way: float = speed * lifetime + 0.5 * pull.length() * lifetime * lifetime + 1.0
+	if turbulence > 0.0:
+		way += SWIRL_REACH * lifetime
 	var reach: Vector3 = _motion.emission_box_extents + Vector3.ONE * way
 	visibility_aabb = AABB(-reach, reach * 2.0)
 	return self

@@ -1,4 +1,4 @@
-# 008: Festett, koszos pixelstílus
+# 009: Festett, koszos pixelstílus
 Dátum: 2027-01-02 · Döntötte: a projektgazda
 
 **Helyzet:** a [004](004-pixelart.md) Hytale-szerű látványa túl tiszta és túl kidolgozott lett. A projektgazda a Deep Dish Dungeon hangulatát kereste, kockákból és pixelekből.

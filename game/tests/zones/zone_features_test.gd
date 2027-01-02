@@ -80,6 +80,7 @@ func test_only_the_black_sun_lights_its_hall() -> void:
 	assert_array(lights).is_not_empty()
 	for light: Light3D in lights:
 		assert_float(light.position.distance_to(sun.position)).is_less(3.0)
+		assert_float(light.light_energy).is_less_equal(4.0)
 	# The hall it replaced was so bright that it hurt the eyes.
 	for tones: PackedColorArray in [hall.look.wall, hall.look.floor_tones]:
 		for tone: Color in tones:
@@ -94,6 +95,11 @@ func test_every_zone_has_living_air() -> void:
 		assert_int(mist.size()).override_failure_message("no mist in %s" % id).is_equal(1)
 		assert_float(((mist[0] as FogVolume).material as ShaderMaterial).get_shader_parameter(&"density")).is_equal_approx(hall.look.mist_density, 0.001)
 		assert_float(hall.look.mist_density).is_greater(0.2)
+		assert_bool(((mist[0] as FogVolume).material as ShaderMaterial).get_shader_parameter(&"color") == hall.look.mist_color).is_true()
+		assert_float((mist[0] as FogVolume).size.x).is_greater_equal(ZoneHall.HALF_WIDTH * 2.0)
+		assert_float((mist[0] as FogVolume).size.z).is_greater_equal(ZoneHall.NEAR - ZoneHall.FAR)
+		for cloud: ParticleCloud in _clouds(hall):
+			assert_bool(cloud.emitting).is_true()
 		# Something floats through the whole hall, not only beside the fires.
 		var wide: Array[ParticleCloud] = _clouds(hall).filter(func(cloud: ParticleCloud) -> bool: return cloud.visibility_aabb.size.z > ZoneHall.NEAR - ZoneHall.FAR)
 		assert_array(wide).override_failure_message("still air in %s" % id).is_not_empty()
@@ -117,6 +123,13 @@ func test_every_fire_throws_sparks_and_smoke() -> void:
 				assert_bool(_has_cloud_near(hall, light.position, shader)).override_failure_message("%s at %s" % [id, light.position]).is_true()
 
 
+func test_every_cauldron_steams() -> void:
+	var hall: ZoneHall = _open("hungry_kitchens")
+	for bay: int in ZoneHall.BAYS:
+		var side: int = 1 if bay % 2 == 0 else -1
+		assert_bool(_has_cloud_near(hall, Vector3(side * 6.0, 1.4, ZoneHall.bay_z(bay)), ParticleCloud.PUFF)).is_true()
+
+
 func test_falling_water_splashes() -> void:
 	var hall: ZoneHall = _open("sunken_canals")
 	var outlets: int = 0
@@ -136,6 +149,12 @@ func test_particles_are_never_hidden_too_early() -> void:
 	# Half of the area, 3 m/s for 2 s, and 4 m from the pull.
 	assert_float(cloud.visibility_aabb.end.y).is_greater_equal(1.0 + 6.0 + 4.0)
 	assert_float(cloud.visibility_aabb.position.z).is_less_equal(-3.0 - 6.0 - 4.0)
+	# Swirling air carried particles up to 2.7 m out of the box in 4.5 s.
+	var calm: ParticleCloud = auto_free(ParticleCloud.puffs(Color.WHITE, 1.0, 1.0, 10, 4.5, Vector3.ONE))
+	var swirling: ParticleCloud = auto_free(ParticleCloud.puffs(Color.WHITE, 1.0, 1.0, 10, 4.5, Vector3.ONE))
+	calm.fly(Vector3.UP, 0.7, 14.0)
+	swirling.fly(Vector3.UP, 0.7, 14.0, Vector3.ZERO, 0.5)
+	assert_float(swirling.visibility_aabb.end.x - calm.visibility_aabb.end.x).is_greater(2.7)
 
 
 func test_mine_has_many_weak_crystals() -> void:

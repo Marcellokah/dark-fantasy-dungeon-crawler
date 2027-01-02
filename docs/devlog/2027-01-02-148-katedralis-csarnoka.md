@@ -11,7 +11,9 @@ Dátum: 2027-01-02
 - **JAVASLAT:** tizenkét gyertya ég alapból, emléktárgyanként öttel több. Minden láng 28 fokban az akna felé hajlik.
 - **JAVASLAT:** az aknából hideg, kékes fény és pára jön. Az oltár csupasz kő, kialudt gyertyákkal, hogy ne hasonlítson a mélység véroltárára.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés eredménye ide kerül.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör mindkét oldalról PASS volt, de a QA próbarontásai teszthiányokat találtak. Nem derült volna ki, ha a kamera nincs bekötve, ha a kampók egymásra csúsznak, ha a moraj elnémul, vagy ha át lehet sétálni egy oszlopon vagy az oltáron. Mindegyikre készült teszt. Fejlesztés közben az egyperces bejárás terhelt gépen néha elakadt egy sarkon. Az első javítása után viszont már nem vette észre, ha hiányzik az akna egyik pereme, ezért egy külön teszt félméterenként megnyomja a peremet és a falakat.
+
+**Eldöntendő:** a kapuhoz legközelebbi négy kampó szabadon látszik a kapuból, de az induló képen nincs rajta, csak ha a játékos oldalra fordul. Ha mind a tíznek rögtön látszania kell, a kampókat át kell rendezni.
 
 **Teljesítmény:** mind a 62 gyertyával, 1920×1080-ban, AMD Radeon 680M-en, 2700 képkockán át mérve 80 FPS, a GPU-idő közepe 10,5 ms. A kamera közben a kapunál állt. Az izzó kovácstűz és az égő oltár még nincs kész, ezért a mérést a #151-ben meg kell ismételni.
 

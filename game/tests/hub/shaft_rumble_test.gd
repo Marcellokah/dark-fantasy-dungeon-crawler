@@ -27,3 +27,17 @@ func test_it_plays_as_an_effect() -> void:
 	add_child(rumble)
 	assert_str(String(rumble.bus)).is_equal(String(GameSettings.EFFECTS_BUS))
 	assert_float(rumble.stream.get_length()).is_greater(1.0)
+
+
+func test_every_rumble_can_be_heard() -> void:
+	var rumble: ShaftRumble = auto_free(ShaftRumble.new())
+	add_child(rumble)
+	rumble.set_process(false)
+	assert_bool(rumble.playing).is_false()
+	rumble.advance(rumble.longest_wait + 0.1)
+	assert_bool(rumble.playing).is_true()
+	var data: PackedByteArray = (rumble.stream as AudioStreamWAV).data
+	var loudest: int = 0
+	for i: int in data.size() / 2:
+		loudest = maxi(loudest, absi(data.decode_s16(i * 2)))
+	assert_int(loudest).is_greater(3000)

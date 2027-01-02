@@ -29,6 +29,22 @@ func test_the_hero_starts_at_the_gate_and_looks_at_the_shaft() -> void:
 	assert_bool(_hub.player.is_on_floor()).is_true()
 
 
+func test_the_hero_starts_wherever_the_marker_stands() -> void:
+	(_hub.get_node("Hall/Spawn1") as Marker3D).position = Vector3(1.0, 0, -2.0)
+	await _open()
+	assert_vector(_hub.player.global_position).is_equal_approx(Vector3(1.0, 0, -2.0), Vector3.ONE * 0.05)
+
+
+func test_the_camera_follows_the_hero_from_behind() -> void:
+	await _open()
+	assert_object(_hub.camera.player).is_same(_hub.player)
+	assert_bool(_hub.camera.current).is_true()
+	# Behind is towards the gate, and the hero is in the middle of the picture.
+	assert_float(_hub.camera.global_position.z).is_greater(1.0)
+	assert_float(_hub.camera.global_position.x).is_equal_approx(0.0, 0.05)
+	assert_float(-_hub.camera.global_basis.z.z).is_less(-0.9)
+
+
 func test_the_way_to_the_lift_is_straight_free_and_twenty_metres() -> void:
 	await _open()
 	for x: float in [-1.0, 0.0, 1.0]:
@@ -58,6 +74,15 @@ func test_everything_is_near_the_way_and_visible_from_the_gate() -> void:
 		# A station may be hit itself, but nothing may stand before it.
 		var clear: bool = hit.is_empty() or (hit["position"] as Vector3).distance_to(at) < 0.5
 		assert_bool(clear).override_failure_message("%s is hidden by something at %s" % [key, hit.get("position")]).is_true()
+
+
+func test_every_hook_has_its_own_place_on_the_wall() -> void:
+	for index: int in HubHall.hook_count():
+		var at: Vector3 = HubHall.hook_position(index)
+		assert_float(at.x * (-1.0 if index % 2 == 0 else 1.0)).is_between(HubHall.SIDE - 0.5, HubHall.SIDE)
+		for other: int in index:
+			# The ledge with the candles below a hook is 1.125 m long.
+			assert_float(at.distance_to(HubHall.hook_position(other))).override_failure_message("hooks %d and %d overlap" % [index, other]).is_greater(1.125)
 
 
 func test_the_kneeling_places_look_at_the_way() -> void:
@@ -140,6 +165,23 @@ func test_the_rim_and_the_walls_have_no_gap() -> void:
 			if to.y >= HubHall.GATE or to.y <= HubHall.END:
 				gaps.append("end wall at %s" % from)
 	assert_array(gaps).is_empty()
+
+
+func test_nobody_walks_through_the_furniture() -> void:
+	await _open()
+	# From x and z, pushed to the left or right, the hero has to stop before this x.
+	var ways: Array[Array] = [
+		[Vector2(-4.0, -4.6), -1.0, 5.0, "anvil"], [Vector2(-5.2, -3.6), -1.0, 6.0, "hearth"], [Vector2(-5.5, -2.8), -1.0, 6.69, "crate"],
+		[Vector2(5.0, -4.6), 1.0, 6.125, "altar"], [Vector2(-2.5, -9.4), -1.0, 4.05, "dummy"],
+	]
+	for side: float in [-1.0, 1.0]:
+		for z: float in HubHall.PILLARS:
+			ways.append([Vector2(side * 2.5, z), side, 3.675, "pillar"])
+	for stand: Vector3 in HubHall.STANDS:
+		ways.append([Vector2(signf(stand.x) * 1.5, stand.z), signf(stand.x), absf(stand.x) - 0.15, "candle stand"])
+	for way: Array in ways:
+		var stopped: float = absf(_push(way[0], Vector2(way[1], 0)).x)
+		assert_float(stopped).override_failure_message("%s at %s does not stop the hero" % [way[3], way[0]]).is_less(way[2])
 
 
 ## Where the hero ends up after being shoved three metres.

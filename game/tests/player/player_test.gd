@@ -28,15 +28,17 @@ func after_test() -> void:
 	for event: InputEvent in _held.duplicate():
 		_release(event)
 	Engine.physics_ticks_per_second = 60
+	await _wait_for_new_ticks()
 
 
-func _add_block(at: Vector3, size: Vector3) -> void:
+func _add_block(at: Vector3, size: Vector3, layer: int = 1) -> void:
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	(shape.shape as BoxShape3D).size = size
 	var body: StaticBody3D = StaticBody3D.new()
 	body.add_child(shape)
 	body.position = at
+	body.collision_layer = layer
 	_world.add_child(body)
 
 
@@ -53,6 +55,12 @@ func _add_enemy(at: Vector3) -> EnemyBrain:
 func _wait(steps: int) -> void:
 	for i: int in steps:
 		await get_tree().physics_frame
+
+
+## A new tick rate only counts from the next frame, and a slow frame still runs several old steps.
+func _wait_for_new_ticks() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _key(code: Key) -> InputEvent:
@@ -139,6 +147,7 @@ func test_runs_over_real_ground(ticks: int, sprint: bool, expected: float, test_
 	[30, false, 4.5], [60, false, 4.5], [144, false, 4.5], [30, true, 6.5], [144, true, 6.5],
 ]) -> void:
 	Engine.physics_ticks_per_second = ticks
+	await _wait_for_new_ticks()
 	_press(_key(KEY_W))
 	if sprint:
 		_press(_key(KEY_SHIFT))
@@ -247,3 +256,89 @@ func test_the_camera_sees_the_place_after_moving() -> void:
 	await get_tree().process_frame
 	_camera.update_view(0.01)
 	assert_float(_camera.global_position.z - _player.global_position.z).is_equal_approx(4.0 * cos(deg_to_rad(_camera.pitch)), 0.05)
+
+
+func test_base_values_match_the_specification() -> void:
+	assert_int(_player.health.current).is_equal(120)
+	assert_float(_player.stamina.current).is_equal(100.0)
+	_player.set_physics_process(false)
+	_player.stamina.spend(50.0)
+	_player.runner.advance(1.6)
+	assert_float(_player.stamina.current).is_equal_approx(90.0, 0.01)
+	_player.defender.receive(18.0, Vector3.FORWARD)
+	assert_int(_player.health.current).is_equal(102)
+
+
+func test_characters_stop_a_roll() -> void:
+	_add_block(Vector3(0, 1, 2.5), Vector3(10, 4, 1), 2)
+	_press(_key(KEY_SPACE))
+	await _wait(50)
+	assert_float(_player.global_position.z).is_between(1.5, 1.75)
+
+
+func test_opening_the_menu_forgets_the_remembered_button() -> void:
+	_press(_key(KEY_F))
+	await _wait(36)
+	assert_str(_player.runner.current.id).is_equal(&"parry")
+	_press(_key(KEY_SPACE))
+	await _wait(2)
+	_player.input_enabled = false
+	# The running action still goes on to its end.
+	assert_str(_player.runner.current.id).is_equal(&"parry")
+	var start: Vector3 = _player.global_position
+	await _wait(20)
+	assert_object(_player.runner.current).is_null()
+	assert_str(_player.runner.last.id).is_equal(&"parry")
+	assert_vector(_player.global_position).is_equal_approx(start, Vector3.ONE * 0.001)
+
+
+func test_only_the_living_turn_to_the_locked_enemy(dead: bool, test_parameters: Array = [[true], [false]]) -> void:
+	_add_enemy(Vector3(5, 0, 0))
+	_camera.toggle_lock()
+	assert_object(_camera.locked_target()).is_not_null()
+	if dead:
+		_player.defender.receive(500.0, Vector3.RIGHT)
+	else:
+		_player.input_enabled = false
+	await _wait(60)
+	var front: Vector3 = Vector3.FORWARD if dead else Vector3.RIGHT
+	assert_float((-_player.global_basis.z).dot(front)).is_greater(0.999)
+
+
+func test_a_turned_parent_changes_nothing() -> void:
+	_world.rotation_degrees.y = 90.0
+	_press(_key(KEY_W))
+	await _wait(30)
+	var start: Vector3 = _player.global_position
+	for i: int in 10:
+		await _wait(1)
+		assert_float((-_player.global_basis.z).dot(Vector3.FORWARD)).is_greater(0.999)
+	assert_float(_player.global_position.z - start.z).is_equal_approx(-0.75, 0.05)
+	assert_float(_player.global_position.x).is_equal_approx(start.x, 0.01)
+
+
+func test_the_menu_does_not_restart_a_sprint() -> void:
+	var sprint: InputEvent = _key(KEY_SHIFT)
+	_press(_key(KEY_W))
+	_press(sprint)
+	await _wait(3)
+	assert_bool(_player.stamina.is_sprinting()).is_true()
+	_player.stamina.spend(99.0)
+	await _wait(10)
+	assert_bool(_player.stamina.is_sprinting()).is_false()
+	_player.input_enabled = false
+	await _wait(50)
+	_player.input_enabled = true
+	await _wait(3)
+	assert_float(_player.stamina.current).is_greater(1.0)
+	assert_bool(_player.stamina.is_sprinting()).is_false()
+	# Pressing it again counts, also while the menu is open.
+	_player.input_enabled = false
+	_release(sprint)
+	await _wait(3)
+	_press(sprint)
+	await _wait(3)
+	assert_bool(_player.stamina.is_sprinting()).is_false()
+	_player.input_enabled = true
+	await _wait(3)
+	assert_bool(_player.stamina.is_sprinting()).is_true()

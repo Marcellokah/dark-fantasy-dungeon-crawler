@@ -31,9 +31,9 @@ const DEAD: Dictionary[StringName, Vector3] = {
 	&"leg_right": Vector3(4, 0, 10), &"leg_left": Vector3(16, 0, -8), &"shin_left": Vector3(-26, 0, 0),
 }
 const TUCK: Dictionary[StringName, Vector3] = {
-	&"shift": Vector3(0, -0.36, 0), &"torso": Vector3(-50, 0, 0), &"head": Vector3(-35, 0, 0),
-	&"arm_right": Vector3(60, 0, 8), &"forearm_right": Vector3(70, 0, 0), &"sword": Vector3(-60, 0, 0),
-	&"arm_left": Vector3(60, 0, -8), &"forearm_left": Vector3(70, -30, 0),
+	&"shift": Vector3(0, -0.36, 0), &"torso": Vector3(-50, 0, 0), &"head": Vector3(-55, 0, 0),
+	&"arm_right": Vector3(30, 0, 8), &"forearm_right": Vector3(70, 0, 0), &"sword": Vector3(-60, 0, 0),
+	&"arm_left": Vector3(30, 0, -8), &"forearm_left": Vector3(70, -30, 0),
 	&"leg_right": Vector3(95, 0, 4), &"shin_right": Vector3(-120, 0, 0),
 	&"leg_left": Vector3(105, 0, -4), &"shin_left": Vector3(-120, 0, 0),
 }

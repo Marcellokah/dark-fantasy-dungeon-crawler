@@ -21,7 +21,11 @@ const GRAVITY_SETTING: String = "physics/3d/default_gravity"
 @export_range(0.0, 10000.0) var defence: float = 0.0
 
 ## Turn off while a menu is open. A running action still goes on to its end.
-var input_enabled: bool = true
+var input_enabled: bool = true:
+	set(enabled):
+		input_enabled = enabled
+		if not enabled and runner != null:
+			runner.forget_request()
 var health: Health
 var stamina: Stamina
 var runner: ActionRunner
@@ -80,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	_find_targets()
 	_read_input()
 	var way: Vector3 = motion.advance(delta)
-	rotation.y = atan2(-defender.facing.x, -defender.facing.z)
+	global_rotation.y = atan2(-defender.facing.x, -defender.facing.z)
 	velocity = Vector3(way.x / delta, velocity.y, way.z / delta)
 	if not is_on_floor():
 		velocity.y -= float(ProjectSettings.get_setting(GRAVITY_SETTING)) * delta
@@ -98,13 +102,15 @@ func _find_targets() -> void:
 		if not _opponents[node].is_dead():
 			motion.obstacles.append(offset)
 	var locked: Node3D = _camera.locked_target() if is_instance_valid(_camera) else null
-	motion.target = _flat(locked.global_position - global_position) if locked != null else Vector3.ZERO
+	# The dead do not turn.
+	motion.target = _flat(locked.global_position - global_position) if locked != null and not _dead else Vector3.ZERO
 
 
 func _read_input() -> void:
 	var active: bool = input_enabled and not _dead
 	stamina.shield_held = active and Input.is_action_pressed(&"block")
-	stamina.sprint_held = active and Input.is_action_pressed(&"sprint")
+	# Also while a menu is open, otherwise closing it would look like a new press. Without a wish there is no sprint.
+	stamina.sprint_held = Input.is_action_pressed(&"sprint")
 	motion.wish = _wished_direction() if active else Vector3.ZERO
 	if not active:
 		return

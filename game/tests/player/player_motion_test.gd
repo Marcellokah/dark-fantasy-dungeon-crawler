@@ -201,3 +201,57 @@ func test_a_roll_out_of_a_recovery_keeps_its_distance(fps: int, test_parameters:
 	_motion.wish = Vector3.ZERO
 	_run(0.8, fps)
 	assert_float(_at.x).is_equal_approx(4.0, 0.1)
+
+
+func test_the_windup_turns_to_the_target(action: CombatAction, expected: float, test_parameters: Array = [
+	[MOVES.lights[0], 90.0], [MOVES.heavy, 90.0], [PARRY, 28.8],
+]) -> void:
+	_motion.target = RIGHT * 9.0
+	# The input points elsewhere and must not count.
+	_motion.wish = Vector3.LEFT
+	_runner.request(action)
+	_motion.advance(action.windup)
+	assert_float(rad_to_deg(FRONT.signed_angle_to(_defender.facing, Vector3.DOWN))).is_equal_approx(expected, 0.5)
+
+
+func test_standing_still_does_not_cost_sprint_stamina() -> void:
+	_stamina.sprint_held = true
+	_run(1.0)
+	assert_float(_stamina.current).is_equal(100.0)
+
+
+func test_runs_when_there_is_no_stamina_for_the_held_shield() -> void:
+	_stamina.spend(100.0)
+	_stamina.shield_held = true
+	_motion.wish = FRONT
+	# Before the stamina refills.
+	_run(0.5)
+	assert_float(_at.length()).is_equal_approx(2.25, 0.01)
+
+
+func test_the_height_of_an_enemy_does_not_matter_for_a_step() -> void:
+	_motion.obstacles = [FRONT * 1.5 + Vector3.UP * 3.0]
+	_runner.request(MOVES.heavy)
+	_at += _motion.advance(0.65)
+	assert_float(-_at.z).is_equal_approx(0.5, 0.001)
+
+
+func test_a_long_step_turns_to_where_the_target_is_after_moving() -> void:
+	_motion.target = FRONT
+	_motion.wish = RIGHT
+	_runner.request(ROLL)
+	_motion.advance(0.55)
+	# The last 0.1 seconds of the roll, then walking.
+	_motion.advance(0.25)
+	var rolled: float = 4.0 * 0.1 / 0.65
+	assert_float(rad_to_deg(_defender.facing.signed_angle_to(FRONT, Vector3.DOWN))).is_equal_approx(rad_to_deg(atan(rolled)), 0.1)
+
+
+func test_a_long_step_stops_before_an_enemy_after_moving() -> void:
+	_motion.wish = FRONT
+	_runner.request(ROLL)
+	_motion.advance(0.55)
+	_runner.request(MOVES.lights[0])
+	_motion.obstacles = [FRONT * 1.7]
+	# The last 0.1 seconds of the roll, then half of the step of the attack.
+	assert_float(-_motion.advance(0.25).z).is_equal_approx(0.7, 0.001)

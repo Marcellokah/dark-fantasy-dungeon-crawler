@@ -108,6 +108,11 @@ func request(action: CombatAction) -> bool:
 	return false
 
 
+## Drops the remembered button. The running action goes on.
+func forget_request() -> void:
+	_next = null
+
+
 ## Ends the action at once, for example when the character is hit. Forgets the remembered button.
 func interrupt() -> void:
 	_change += 1

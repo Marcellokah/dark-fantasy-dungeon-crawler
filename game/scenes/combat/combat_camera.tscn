@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/camera/combat_camera.gd" id="1"]
+
+[node name="CombatCamera" type="Camera3D"]
+script = ExtResource("1")
+current = true
+fov = 65.0
+near = 0.05

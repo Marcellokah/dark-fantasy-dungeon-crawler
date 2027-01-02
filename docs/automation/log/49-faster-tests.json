@@ -2,12 +2,35 @@
   "issue": 49,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "futás közbeni parse error miatt az elkapott rontás érvénytelennek látszott"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "kétféle betűvel írt fájlnév után a másolat rontott maradt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a külön mentésmappa átadását nem védte teszt"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": ["QA-kör: átlagosan 6,3 perc, ebből kb. 200 s egyesével futó próbarontás"],
+  "slow_steps": [
+    "QA-kör: átlagosan 6,3 perc, ebből kb. 200 s egyesével futó próbarontás"
+  ],
   "repeated_manual_steps": [],
-  "human_corrections": ["túl sok időt vesz igénybe a QA"],
+  "human_corrections": [
+    "túl sok időt vesz igénybe a QA"
+  ],
   "rules_broken": [],
   "skills_used": []
 }

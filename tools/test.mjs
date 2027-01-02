@@ -3,10 +3,10 @@
 // (each file in its own Godot process with its own user:// folder, at most 8 at once).
 // --suite res://tests/<file or folder>, --jobs <n> fewer at once, --no-import when nothing was added.
 // Exit 0 only when everything ran and passed.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GAME, option, runGodot, userDataEnv } from './lib/common.mjs';
+import { GAME, option, runGodot, runWithOwnUserData } from './lib/common.mjs';
 
 const suite = option('suite', 'res://tests');
 const jobs = Number(option('jobs', Math.max(1, Math.min(8, Math.floor(availableParallelism() / 2)))));
@@ -28,10 +28,8 @@ async function runTests() {
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const [file, i] = job;
-      const home = join(userData, String(i));
-      mkdirSync(home);
-      results[i] = { file, ...await runGodot(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
-        '--ignoreHeadlessMode', '-c', '-a', file, '-rd', `res://reports/${i}`], { timeoutMs: 300_000, env: userDataEnv(home) }) };
+      results[i] = { file, ...await runWithOwnUserData(['--headless', '--path', GAME, '-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd',
+        '--ignoreHeadlessMode', '-c', '-a', file, '-rd', `res://reports/${i}`], join(userData, String(i)), { timeoutMs: 300_000 }) };
     }
   };
   await Promise.all(Array.from({ length: jobs }, worker));

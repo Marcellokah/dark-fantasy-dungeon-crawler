@@ -12,6 +12,7 @@ export function listProblems(list) {
     names.add(m?.name);
     if (!Array.isArray(m?.edits) || !m.edits.length) { problems.push(`${at}: edits is missing`); return; }
     for (const e of m.edits) {
+      if (!e || typeof e !== 'object') { problems.push(`${at}: an edit must be an object`); continue; }
       if (typeof e.file !== 'string' || !e.file.startsWith('game/') || /(^|[\\/])\.\.([\\/]|$)/.test(e.file)) problems.push(`${at}: file must be inside game/`);
       if (typeof e.find !== 'string' || !e.find || typeof e.replace !== 'string') problems.push(`${at}: find and replace must be texts`);
       else if (e.find === e.replace) problems.push(`${at}: replace is the same as find`);
@@ -30,7 +31,7 @@ export function breakText(text, { file, find, replace }) {
 
 /** CAUGHT only when a test really failed: code that does not load proves nothing about the tests. */
 export function judge({ code, out }) {
-  if (/Parse Error|Compile Error|Failed to load script/i.test(out)) return { verdict: 'INVALID', detail: 'the broken code does not load' };
+  if (/Parse Error:|Compile Error:|Failed to load script/.test(out)) return { verdict: 'INVALID', detail: 'the broken code does not load' };
   if (/did not finish/.test(out)) return { verdict: 'INVALID', detail: 'the tests did not finish' };
   const sum = out.match(/^tests: (\d+) in .*errors: (\d+), failures: (\d+)/m);
   if (!sum || sum[1] === '0') return { verdict: 'INVALID', detail: 'no test ran' };

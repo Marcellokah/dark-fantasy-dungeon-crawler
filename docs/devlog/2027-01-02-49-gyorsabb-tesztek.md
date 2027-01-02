@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a mérés szerint egy átlagos QA-kör 6,3 perc, ebből kb. 200 másodperc próbarontás volt, egyesével. Nyolc rontás 96 helyett 40 másodperc, a teljes teszt 21 helyett kb. 17. Ellenőrzést nem hagytunk el.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a QA-kör után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** egy futás közbeni „parse error” üzenet miatt az elkapott rontás érvénytelennek látszott. Ha egy lista ugyanazt a fájlt kétféle kis- és nagybetűvel írta, a másolat rontott maradt. A külön mentésmappa átadását nem védte teszt. Mind javítva.
 
 **Ismert hiányok:** a rontásokat továbbra is a QA találja ki, az eszköz csak futtatja őket. Új fájlt vagy képet nem tud hozzáadni.
 

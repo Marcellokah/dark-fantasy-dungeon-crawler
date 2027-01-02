@@ -5,7 +5,7 @@
 //    "edits": [{ "file": "game/src/combat/stamina.gd", "find": "exact text, once in the file", "replace": "broken text" }] }]
 // suite is optional (default: every test). Exit 0 only when every break was CAUGHT.
 import { spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GAME, ROOT } from './lib/common.mjs';
@@ -53,7 +53,8 @@ try {
       let result;
       try {
         for (const e of edits) {
-          const path = join(copy, e.file);
+          // One key for one file, also when Windows lets the same file be written in two ways.
+          const path = realpathSync.native(join(copy, e.file));
           const text = readFileSync(path, 'utf8');
           if (!originals.has(path)) originals.set(path, text);
           writeFileSync(path, breakText(text, e));

@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,6 +52,12 @@ export function runGodot(args, { timeoutMs = 120_000, env = {} } = {}) {
 
 /** Where Godot keeps user:// (APPDATA on Windows, XDG_DATA_HOME on Linux). */
 export const userDataEnv = (dir) => ({ APPDATA: dir, XDG_DATA_HOME: dir });
+
+/** Runs Godot with a user:// folder of its own, so saves and settings of two runs never meet. */
+export function runWithOwnUserData(args, dir, options = {}) {
+  mkdirSync(dir, { recursive: true });
+  return runGodot(args, { ...options, env: userDataEnv(dir) });
+}
 
 export function option(name, fallback = undefined) {
   const i = process.argv.indexOf(`--${name}`);

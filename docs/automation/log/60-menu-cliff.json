@@ -21,10 +21,30 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a völgy ködlapjainak színe kimaradt a „sosem kék” tesztből"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a füst egy része lesüllyed a talajra, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a ködlapok hiányzó színét a teszt nem veszi észre, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a füst tesztje nem a füst anyagának színét nézi, a #62-re marad"
     }
   ],
   "ci_only_failures": [],
-  "slow_steps": [],
+  "slow_steps": [
+    "két teljes QA-kör, körönként kb. 5 perc"
+  ],
   "repeated_manual_steps": [
     "külön szkript kellett annak igazolására, hogy a táj formái nem változtak",
     "a kép színét és fényességét külön szkripttel kellett mérni, közös eszköz nincs rá"

@@ -1,0 +1,13 @@
+{
+  "issue": 71,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": ["13 szándékos hiba próbája: 2,5 perc"],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

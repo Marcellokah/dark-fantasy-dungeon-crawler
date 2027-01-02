@@ -125,6 +125,56 @@ func test_offers_do_not_depend_on_earlier_questions() -> void:
 			assert_str(_text(_doors(_run(run_seed)).offers(1, room, ELITES))).is_equal(all[room])
 
 
+func test_rooms_and_areas_have_their_own_offers() -> void:
+	var neighbours: Dictionary[String, bool] = {}
+	var areas: Dictionary[String, bool] = {}
+	var hard: Dictionary[String, bool] = {}
+	var elites: Dictionary[String, bool] = {}
+	for run_seed: int in 2000:
+		var run: RunPlan = _run(run_seed)
+		var plan: DoorPlan = _doors(run)
+		# Rooms 0 and 1 are normal in every order.
+		var here: String = _item_and_plant(plan.offers(0, 0)[0])
+		neighbours[here + _item_and_plant(plan.offers(0, 1)[0])] = true
+		areas[here + _item_and_plant(plan.offers(1, 0)[0])] = true
+		if run.rooms(0) == run.rooms(1):
+			hard["%s %s" % [plan.hard_rooms(0), plan.hard_rooms(1)]] = true
+			var elite_room: int = run.rooms(0).find(ELITE)
+			elites[plan.offers(0, elite_room, ELITES)[0].elite + plan.offers(1, elite_room, ELITES)[0].elite] = true
+	# Two items and four plants: 8 offers, so 64 combinations.
+	assert_int(neighbours.size()).is_equal(64)
+	assert_int(areas.size()).is_equal(64)
+	assert_int(elites.size()).is_equal(9)
+	assert_array(hard.keys()).contains(["[1] [3]", "[3] [1]", "[1] [2]", "[2] [1]"])
+
+
+func test_the_hard_mark_says_nothing_about_the_item() -> void:
+	var hard: int = 0
+	var armor: int = 0
+	for run_seed: int in 8000:
+		var run: RunPlan = _run(run_seed)
+		var plan: DoorPlan = _doors(run)
+		for room: int in plan.hard_rooms(0):
+			for door: DoorOffer in plan.offers(0, room):
+				if door.hard:
+					hard += 1
+					armor += 1 if door.item == DoorOffer.Item.ARMOR else 0
+	assert_float(float(armor) / hard).is_equal_approx(0.7, 0.02)
+
+
+func test_an_equal_door_can_change_to_any_other_plant() -> void:
+	var changes: Dictionary[String, bool] = {}
+	for run_seed: int in 3000:
+		var run: RunPlan = _run(run_seed)
+		var random: RandomNumberGenerator = run.room_random(0, 1, 1, &"offer")
+		var armor: bool = random.randf() < RULES.armor_share
+		var plant: StringName = PLANTS[random.randi_range(0, 3)]
+		var doors: Array[DoorOffer] = _doors(run).offers(0, 1)
+		if armor == (doors[0].item == DoorOffer.Item.ARMOR) and plant == doors[0].plant:
+			changes["%s %s" % [plant, doors[1].plant]] = true
+	assert_int(changes.size()).is_equal(12)
+
+
 func _run(run_seed: int) -> RunPlan:
 	return RunPlan.new(RUN_RULES, run_seed)
 
@@ -147,3 +197,7 @@ func _text(doors: Array[DoorOffer]) -> String:
 	for door: DoorOffer in doors:
 		text += "%d %d %s %s %s;" % [door.room, door.item, door.plant, door.hard, door.elite]
 	return text
+
+
+func _item_and_plant(door: DoorOffer) -> String:
+	return "%d%s " % [door.item, door.plant]

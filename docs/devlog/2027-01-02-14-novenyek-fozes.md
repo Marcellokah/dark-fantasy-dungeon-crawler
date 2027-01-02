@@ -15,7 +15,7 @@ Dátum: 2027-01-02
 - **JAVASLAT:** ugyanannak a növénynek az étele és az itala összeadódik (hamugyökér: +35% sebzés).
 - **JAVASLAT:** a ködfűből készült étel csak a legnagyobb állóképességet növeli, a jelenlegit nem, az magától feltöltődik.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a független QA még nem futott le.
+**Mit vett észre a QA, és hogyan javítottuk:** a QA és az átnézés elsőre átengedte. Egy apróság a #16-ra maradt: ivás közben semmi nem méri, hogy a gyógyulás megáll a maximumnál (a végén igen). A 23. feltétel parázsos része (58/108) a #16-ban készül el.
 
 **Próbarontások:** 48 szándékos hibából egyet nem vettek észre elsőre a tesztek: más fajta ital elfogyása elvihette a kiválasztást. Erre a teszt ki lett egészítve. Egy további rontás ártalmatlannak bizonyult, ezért kikerült a listából: ha az `advance()` nem nézi meg újra, hogy tart-e még az ivás, a megszakított ital akkor sem hat, mert üres italt az öv nem ad ki.
 

@@ -7,7 +7,7 @@ Feladat: $ARGUMENTS
 
 ## 1. Előkészítés
 - Ha nincs issue, előbb hozz létre egyet (`gh issue create`, a `.github/ISSUE_TEMPLATE/task.md` szerkezetében), és mutasd meg. Kis feladatnál is, utólag nem jó.
-- Issue, specifikáció, `CLAUDE.md` elolvasása. Ha egy feltétel kétértelmű, most kérdezz, ne a végén.
+- Issue a megjegyzéseivel együtt (`gh issue view <n> --comments`), specifikáció, `CLAUDE.md` elolvasása. Az ide hagyott korábbi hibák is a feladat részei. Ha egy feltétel kétértelmű, most kérdezz, ne a végén.
 - Ha az issue a másik fejlesztőé, vagy nyitott PR ugyanazt a `.tscn` fájlt módosítja, állj meg és szólj.
 - `gh issue edit <n> --add-assignee @me`, majd `git fetch origin`. Ha `git branch -a --list "*/<n>-*"` már mutat ágat, egy másik session dolgozik rajta: állj meg és szólj. Ha nem, friss mainről: `git switch -c feat/<n>-<name> --no-track origin/main`.
 
@@ -34,7 +34,7 @@ Megállsz, ha a 3. kör után is FAIL. Ilyenkor a napló `result` értéke `stuc
 
 ## 5. PR
 - `node tools/check-docs.mjs --base main`.
-- Zárd le a naplót: lassú lépések, ismételt kézi lépések, emberi javítások, megszegett szabályok, használt skillek. Őszintén, mert ebből dolgozik az `/optimize`.
+- Zárd le a naplót: lassú lépések, ismételt kézi lépések, emberi javítások, megszegett szabályok, használt skillek. Őszintén, mert ebből dolgozik az `/optimize`. Ha egy kisebb hiba későbbi feladatra marad, a bejegyzése `"deferred_to": <issue>` mezőt kap. Az `automerge` ezt beírja abba az issue-ba.
 - Push, majd PR a sablonnal. A cím vége `(#<n>)`, a leírás eleje `Closes #<n>`. Amit játszva kell megítélni, az az „Emberi próba” részbe kerül, a merge-et nem állítja meg.
 - CI: `gh run list --workflow ci --commit <HEAD teljes azonosítója>` (push után pár másodpercig üres lehet, próbáld újra), majd `gh run watch <futás> --exit-status`. A `gh pr checks --watch` itt örökké várna, mert a `human-gate` a review-ra vár. CI-hiba is javítási kör, és a `ci_only_failures` listába is bekerül.
 - Review rögzítése: `node tools/review.mjs <PR> --qa PASS --reviewer PASS --rounds <körök> --report .qa/review.md --reviewed <átnézett commit>`. A fájlban a két agent valódi válasza legyen, röviden. Ha a 3. kör után is hibás, a valódi `FAIL` eredményt add meg: a script ekkor tesz `needs-human` címkét. Az átnézett commit után csak a devlog és a napló változhat, másnál új QA-kör kell. Kivétel: ha csak a main frissült bele, a régi `--reviewed` committal rögzítsd újra, a script ellenőrzi, hogy a PR saját fájljai nem változtak. A maint csak ütközésnél vagy szükség esetén fésüld bele.

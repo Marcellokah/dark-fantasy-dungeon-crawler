@@ -56,13 +56,15 @@
       "round": 2,
       "found_by": "reviewer",
       "cause": "logic",
-      "what": "minor, a #77-re marad: az ellenőrző nem nevezi meg a lejtőn álló tárgyat"
+      "what": "minor, a #77-re marad: az ellenőrző nem nevezi meg a lejtőn álló tárgyat",
+      "deferred_to": 77
     },
     {
       "round": 2,
       "found_by": "qa",
       "cause": "test-wrong",
-      "what": "minor, a #77-re marad: a rálátás-szűrő második átlóját nem fogja meg teszt"
+      "what": "minor, a #77-re marad: a rálátás-szűrő második átlóját nem fogja meg teszt",
+      "deferred_to": 77
     }
   ],
   "ci_only_failures": [],

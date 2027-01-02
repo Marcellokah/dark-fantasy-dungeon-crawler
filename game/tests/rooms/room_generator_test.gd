@@ -25,6 +25,10 @@ func test_ten_thousand_rooms() -> void:
 		for spot: Vector2i in _fights(run):
 			var room: GeneratedRoom = _generate(generator, run, spot, run_seed)
 			var problems: Array[String] = generator.problems(room)
+			# Beside a slope a block would change where one can walk up.
+			for block: Rect2i in room.layout.blocks:
+				if not room.layout.is_level(block.grow(1)):
+					problems.append("the object at %s touches a slope" % block.position)
 			mutex.lock()
 			made.append(Vector2i(spot.x, room.layout.shape))
 			if room.is_fallback:
@@ -142,6 +146,19 @@ func test_the_check_names_the_broken_rule() -> void:
 	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
 		room.layout.wall_up(Rect2i(8, 4, 12, 1))
 	)).contains(["the landmark cannot be seen from the entrance"])
+	assert_array(_problems_after(func(room: GeneratedRoom) -> void:
+		room.layout.carve(Rect2i(13, 10, 1, 2), 1)
+	)).contains_exactly(["the object at (13, 10) stands on a slope"])
+
+
+func test_cover_on_either_diagonal_hides_the_landmark() -> void:
+	var block: Rect2 = Rect2(4, 4, 2, 2)
+	# Each line cuts one corner, so it crosses only one of the diagonals.
+	for line: PackedVector2Array in [PackedVector2Array([Vector2(3, 5), Vector2(5, 3)]), PackedVector2Array([Vector2(5, 3), Vector2(7, 5)]),
+			PackedVector2Array([Vector2(3, 5), Vector2(5, 7)]), PackedVector2Array([Vector2(5, 7), Vector2(7, 5)])]:
+		var inward: Vector2 = (block.get_center() - (line[0] + line[1]) * 0.5) * 0.2
+		assert_bool(RoomFurnisher.hides(block, line[0] + inward, line[1] + inward)).is_true()
+	assert_bool(RoomFurnisher.hides(block, Vector2(0, 0), Vector2(3, 9))).is_false()
 
 
 ## The simple room with a lone enemy and a pair, changed by hand.

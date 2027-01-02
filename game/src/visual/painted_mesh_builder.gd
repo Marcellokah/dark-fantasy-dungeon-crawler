@@ -20,6 +20,14 @@ func _init(texture: Texture2D, density: float = WORLD_DENSITY) -> void:
 	_density = density
 
 
+func texture() -> Texture2D:
+	return _texture
+
+
+func is_empty() -> bool:
+	return _vertices.is_empty()
+
+
 ## fitted starts the texture at the corner of each face, for carved pieces.
 func box(size: Vector3, center: Vector3, light: float = 1.0, fitted: bool = false) -> void:
 	for axis: int in 3:

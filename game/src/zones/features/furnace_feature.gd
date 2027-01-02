@@ -17,7 +17,18 @@ func build(hall: ZoneHall) -> void:
 		_cauldron(hall, Vector3(-side * 6.0, 0, ZoneHall.bay_z(bay)))
 
 
-func _furnace(hall: ZoneHall, side: int, z: float) -> void:
+func has_piece() -> bool:
+	return true
+
+
+func build_piece(niche: ZoneBuilder, index: int) -> void:
+	if index % 2 == 0:
+		_furnace(niche, -1, 0.0)
+	else:
+		_cauldron(niche, Vector3(-6.0, 0, 0))
+
+
+func _furnace(hall: ZoneBuilder, side: int, z: float) -> void:
 	var x: float = side * 6.3
 	var front: float = x - side * 0.7
 	# Two legs and a lintel leave the mouth open.
@@ -36,7 +47,7 @@ func _furnace(hall: ZoneHall, side: int, z: float) -> void:
 	hall.solid(Vector3(1.4, 5, 2.75), Vector3(x, 2.5, z))
 
 
-func _cauldron(hall: ZoneHall, at: Vector3) -> void:
+func _cauldron(hall: ZoneBuilder, at: Vector3) -> void:
 	# Shared soot and polish come from one painted texture.
 	var metal: PaintedMeshBuilder = PaintedMeshBuilder.new(hall.painter.blotches(copper))
 	var layers: Array[Vector2] = [Vector2(0.9, 0.3), Vector2(1.25, 0.3), Vector2(1.35, 0.35), Vector2(1.2, 0.15)]

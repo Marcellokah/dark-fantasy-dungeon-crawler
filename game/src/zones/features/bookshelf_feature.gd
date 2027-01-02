@@ -20,11 +20,7 @@ func build(hall: ZoneHall) -> void:
 		for side: int in [-1, 1]:
 			var z: float = ZoneHall.bay_z(bay)
 			var x: float = side * (ZoneHall.HALF_WIDTH - 0.35)
-			shelves.box(Vector3(0.6, 4.0, 4.0), Vector3(x, 2.0, z), 1.0, true)
-			for end: int in [-1, 1]:
-				hall.glow_box(Vector3(0.75, 4.2, 0.14), Vector3(x, 2.1, z + end * 2.05), wood[0], 0.0, Basis.IDENTITY, true)
-			hall.glow_box(Vector3(0.8, 0.16, 4.3), Vector3(x, 4.08, z), wood[0], 0.0)
-			hall.solid(Vector3(0.7, 5, 4.2), Vector3(x, 2.5, z))
+			_shelf(hall, shelves, x, z)
 			if index % burning_every == 0:
 				_burn(hall, side, z)
 			index += 1
@@ -38,7 +34,27 @@ func build(hall: ZoneHall) -> void:
 			hall.glow_box(Vector3(0.22, 0.018, 0.06), at + turn * Vector3(0, 0, 0.15), ember, 3.0, turn)
 
 
-func _burn(hall: ZoneHall, side: int, z: float) -> void:
+func has_piece() -> bool:
+	return true
+
+
+func build_piece(niche: ZoneBuilder, index: int) -> void:
+	var shelves: PaintedMeshBuilder = PaintedMeshBuilder.new(niche.painter.books(covers, wood))
+	_shelf(niche, shelves, -(ZoneHall.HALF_WIDTH - 0.35), 0.0)
+	niche.add_child(shelves.build())
+	if index % burning_every == 0:
+		_burn(niche, -1, 0.0)
+
+
+func _shelf(hall: ZoneBuilder, shelves: PaintedMeshBuilder, x: float, z: float) -> void:
+	shelves.box(Vector3(0.6, 4.0, 4.0), Vector3(x, 2.0, z), 1.0, true)
+	for end: int in [-1, 1]:
+		hall.glow_box(Vector3(0.75, 4.2, 0.14), Vector3(x, 2.1, z + end * 2.05), wood[0], 0.0, Basis.IDENTITY, true)
+	hall.glow_box(Vector3(0.8, 0.16, 4.3), Vector3(x, 4.08, z), wood[0], 0.0)
+	hall.solid(Vector3(0.7, 5, 4.2), Vector3(x, 2.5, z))
+
+
+func _burn(hall: ZoneBuilder, side: int, z: float) -> void:
 	var front: float = side * (ZoneHall.HALF_WIDTH - 0.68)
 	for i: int in 9:
 		var row: int = hall.rng.randi_range(0, 4)

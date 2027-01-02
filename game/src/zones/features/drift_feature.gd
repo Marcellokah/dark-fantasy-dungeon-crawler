@@ -15,8 +15,11 @@ extends ZoneFeature
 
 
 func build(hall: ZoneHall) -> void:
-	var area: Vector3 = Vector3(ZoneHall.HALF_WIDTH * 2.0 - 1.0, 6.0, ZoneHall.NEAR - ZoneHall.FAR)
+	build_air(hall, Vector3(ZoneHall.HALF_WIDTH * 2.0 - 1.0, 6.0, ZoneHall.NEAR - ZoneHall.FAR), Vector3.UP * 3.0)
+
+
+func build_air(hall: ZoneBuilder, area: Vector3, center: Vector3) -> void:
 	var drift: ParticleCloud = ParticleCloud.sparks(color, glow, Vector3(size, size * stretch, size), amount, lifetime, area)
 	drift.fly(direction, speed, 25.0 if turbulence > 0.0 else 2.0, Vector3.ZERO, turbulence)
-	drift.position.y = 3.0
+	drift.position = center
 	hall.add_child(drift)

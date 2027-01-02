@@ -11,6 +11,30 @@ const GALLERY: RoomLayout.Shape = RoomLayout.Shape.GALLERY
 const PIT: RoomLayout.Shape = RoomLayout.Shape.PIT
 
 
+func test_slopes_follow_every_change_of_the_floor() -> void:
+	var layout: RoomLayout = LayoutBuilder.plain(PIT, Vector2i(24, 35))
+	assert_bool(layout.climbs(Vector2i(5, 9), Vector2i.LEFT)).is_false()
+	layout.carve(Rect2i(0, 0, 5, 35), 1)
+	assert_bool(layout.climbs(Vector2i(5, 9), Vector2i.LEFT)).is_true()
+	layout.mirror()
+	assert_bool(layout.climbs(Vector2i(5, 9), Vector2i.LEFT)).is_false()
+	assert_bool(layout.climbs(Vector2i(18, 9), Vector2i.RIGHT)).is_true()
+	layout.block(Rect2i(19, 9, 1, 1))
+	assert_bool(layout.climbs(Vector2i(18, 9), Vector2i.RIGHT)).is_false()
+
+
+## The foot of a ramp can only be left ahead, so it does not belong to the passage beside it.
+func test_the_foot_of_a_ramp_narrows_the_passage() -> void:
+	for free: int in [4, 5]:
+		var layout: RoomLayout = LayoutBuilder.plain(RoomLayout.Shape.GALLERY, Vector2i(24, 35))
+		layout.carve(Rect2i(0, 10, 4, 15), 2)
+		layout.carve(Rect2i(4, 15, 1, 4), 1)
+		layout.wall_up(Rect2i(5 + free, 15, 19 - free, 4))
+		var problems: Array[String] = LayoutCheck.problems(layout, RULES)
+		assert_bool(problems.any(func(text: String) -> bool: return text.begins_with("no passage of 4 metres"))) \
+			.override_failure_message("%d free: %s" % [free, problems]).is_equal(free == 4)
+
+
 func test_shapes_of_a_thousand_runs() -> void:
 	var seen: Array[Dictionary] = [{}, {}, {}]
 	for run_seed: int in 1000:

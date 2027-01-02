@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/rooms/room_view.gd" id="1"]
+[ext_resource type="Resource" path="res://assets/zones/gothic_crypt.tres" id="2"]
+[ext_resource type="Script" path="res://src/visual/pixel_screen.gd" id="3"]
+
+[node name="Room" type="Node3D"]
+script = ExtResource("1")
+look = ExtResource("2")
+
+[node name="Preview" type="Node3D" parent="."]
+
+[node name="PixelScreen" type="CanvasLayer" parent="Preview"]
+script = ExtResource("3")
+
+[node name="Camera" type="Camera3D" parent="Preview"]
+position = Vector3(0, 1.75, -1.5)
+fov = 68.0

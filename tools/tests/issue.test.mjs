@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ROOT } from '../lib/common.mjs';
 import { docProblems, missingDocs } from '../lib/docs.mjs';
 import { issueProblem } from '../lib/issue.mjs';
-import { gateDecision } from '../lib/risk.mjs';
+import { reviewBody } from '../lib/review.mjs';
 
 const issues = { 7: {}, 9: { pull_request: {} } };
 const find = async (number) => issues[number] ?? null;
@@ -51,26 +51,15 @@ test('a task log names the same issue as its file', () => {
   assert.match(docProblems(root).join(), /12-a\.json: issue is 0/);
   rmSync(root, { recursive: true });
 });
-test('the gate needs an issue even when approved or low risk', () => {
-  const low = { level: 'auto', reasons: [] };
-  const high = { level: 'human', reasons: ['scene changed'] };
-  const state = (risk, approved, noIssue) => gateDecision({ risk, approved, noIssue }).state;
-  assert.equal(state(low, false, null), 'success');
-  assert.equal(state(high, true, null), 'success');
-  assert.equal(state(high, false, null), 'pending');
-  for (const risk of [low, high]) for (const approved of [true, false]) assert.equal(state(risk, approved, 'no issue'), 'failure');
-  assert.equal(gateDecision({ risk: high, approved: true, noIssue: 'no issue' }).description, 'no issue');
-  assert.match(gateDecision({ risk: high, approved: false, noIssue: null }).description, /scene changed/);
-});
-test('gate.mjs posts a failure for an approved PR without an issue', () => {
-  const run = (title) => {
-    const pr = { title, labels: [], changed_files: 1, user: { login: 'a' }, head: { sha: 'abc' } };
-    const answers = { pr, files: [{ filename: 'tools/gate.mjs', status: 'modified' }], reviews: [{ user: { login: 'b' }, state: 'APPROVED', commit_id: 'abc', author_association: 'COLLABORATOR' }] };
+test('gate.mjs posts a failure for a reviewed PR without an issue', () => {
+  const run = (title, labels = []) => {
+    const pr = { title, labels: labels.map((name) => ({ name })), user: { login: 'a' }, head: { sha: 'abc' } };
+    const answers = { pr, reviews: [{ user: { login: 'b' }, state: 'COMMENTED', body: reviewBody('pass', 'x'), commit_id: 'abc', author_association: 'COLLABORATOR' }] };
     const mock = `const a = ${JSON.stringify(answers)};
       globalThis.fetch = async (url, init = {}) => {
         if (init.method === 'POST') { console.log('POSTED ' + JSON.parse(init.body).state); return new Response('{}'); }
         if (url.includes('/issues/')) return url.endsWith('/7') ? new Response('{}') : new Response('', { status: 404 });
-        const list = url.includes('/files') ? a.files : url.includes('/reviews') ? a.reviews : null;
+        const list = url.includes('/reviews') ? a.reviews : null;
         return new Response(JSON.stringify(list ? (/[?&]page=([2-9])/.test(url) ? [] : list) : a.pr));
       };`;
     const env = { ...process.env, GH_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', PR: '1', GITHUB_SERVER_URL: 'https://example.test', GITHUB_RUN_ID: '1', GITHUB_STEP_SUMMARY: '' };
@@ -78,6 +67,7 @@ test('gate.mjs posts a failure for an approved PR without an issue', () => {
     return /POSTED (\w+)/.exec(result.stdout)?.[1] ?? result.stderr;
   };
   assert.equal(run('feat: a (#7)'), 'success');
+  assert.equal(run('feat: a (#7)', ['needs-human']), 'pending');
   assert.equal(run('feat: a'), 'failure');
   assert.equal(run('feat: a (#8)'), 'failure');
 });

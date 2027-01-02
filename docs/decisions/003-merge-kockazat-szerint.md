@@ -1,5 +1,5 @@
 # 003: Merge kockázat szerint
-Dátum: 2027-01-01 · Döntötte: a projektgazda
+Dátum: 2027-01-01 · Döntötte: a projektgazda · Felváltja: [008](008-automatikus-review.md)
 
 **Döntés:** Az alacsony kockázatú változás zöld ellenőrzések után magától bekerül. A játékélményt, látványt, történetet vagy automatizálást érintő változáshoz ember kell.
 

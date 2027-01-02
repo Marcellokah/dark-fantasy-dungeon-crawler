@@ -9,31 +9,10 @@ import { git } from '../lib/common.mjs';
 import { localChanges } from '../lib/diff.mjs';
 import { docProblems, missingDocs } from '../lib/docs.mjs';
 import { missingProtection, REQUIRED } from '../lib/gh.mjs';
-import { classify, isApproved, weakenedTests } from '../lib/risk.mjs';
+import { isApproved, weakenedTests } from '../lib/risk.mjs';
 
-const src = (patch, extra = {}) => ({ path: 'game/src/a.gd', status: 'modified', patch, ...extra });
 const spec = (patch, extra = {}) => ({ path: 'game/tests/a_test.gd', status: 'modified', patch, ...extra });
-const level = (...files) => classify(files).level;
 
-test('small code change with a new test merges automatically', () => {
-  assert.equal(level(src('+\tx = 1'), spec('+func test_x() -> void:\n+\tassert_int(1).is_equal(1)')), 'auto');
-});
-test('everything outside the allowlist needs a human', () => {
-  for (const path of ['.claude/settings.json', '.github/workflows/ci.yml', 'tools/risk.mjs', 'CLAUDE.md', 'README.md', 'game/project.godot', 'game/scenes/a.tscn',
-    'game/src/a.tres', 'game/addons/x/a.gd', 'game/tools/a.gd', 'docs/story/bible.md', 'docs/specs/001.md', 'unknown.txt']) {
-    assert.equal(level({ path, status: 'modified', patch: '+a' }), 'human', path);
-  }
-});
-test('risky code changes need a human', () => {
-  assert.equal(level(src('-@export var damage: float = 10.0\n+@export var damage: float = 99.0')), 'human');
-  assert.equal(level(src('-const SPEED: float = 4.0')), 'human');
-  assert.equal(level(src('-x', { status: 'removed' })), 'human');
-  assert.equal(level(src(Array(401).fill('+x').join('\n'))), 'human');
-  assert.equal(level(src(undefined)), 'human');
-  assert.equal(level(src('+a', { status: 'renamed', previous: 'tools/a.gd' })), 'human');
-  assert.equal(level(), 'human');
-  assert.equal(classify([src('+a')], ['needs-human']).level, 'human');
-});
 test('weakened tests are detected', () => {
   assert.equal(weakenedTests([spec('-func test_a() -> void:')]).length, 1);
   assert.equal(weakenedTests([spec('-\tassert_int(a).is_equal(1)\n+\tassert_int(a).is_equal(2)')]).length, 1);

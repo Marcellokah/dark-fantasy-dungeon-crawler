@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { ROOT } from '../lib/common.mjs';
 import { docProblems, missingDocs } from '../lib/docs.mjs';
 import { issueProblem } from '../lib/issue.mjs';
+import { reviewBody } from '../lib/review.mjs';
 
 const issues = { 7: {}, 9: { pull_request: {} } };
 const find = async (number) => issues[number] ?? null;
@@ -50,10 +51,10 @@ test('a task log names the same issue as its file', () => {
   assert.match(docProblems(root).join(), /12-a\.json: issue is 0/);
   rmSync(root, { recursive: true });
 });
-test('gate.mjs posts a failure for an approved PR without an issue', () => {
+test('gate.mjs posts a failure for a reviewed PR without an issue', () => {
   const run = (title) => {
     const pr = { title, labels: [], user: { login: 'a' }, head: { sha: 'abc' } };
-    const answers = { pr, reviews: [{ user: { login: 'b' }, state: 'APPROVED', commit_id: 'abc', author_association: 'COLLABORATOR' }] };
+    const answers = { pr, reviews: [{ user: { login: 'b' }, state: 'COMMENTED', body: reviewBody('pass', 'x'), commit_id: 'abc', author_association: 'COLLABORATOR' }] };
     const mock = `const a = ${JSON.stringify(answers)};
       globalThis.fetch = async (url, init = {}) => {
         if (init.method === 'POST') { console.log('POSTED ' + JSON.parse(init.body).state); return new Response('{}'); }

@@ -1,5 +1,5 @@
 // Pure checks on a PR. A file is { path, previous?, status, patch? }.
-const TEST = /^game\/tests\/.+\.gd$/;
+const TEST = /^game\/tests\/.+\.gd$|^tools\/tests\/.+\.test\.mjs$/;
 const count = (lines, re) => lines.filter((l) => re.test(l)).length;
 
 function changed(patch) {
@@ -19,12 +19,12 @@ export function weakenedTests(files) {
     if (f.status === 'removed') { found.push(`${f.path}: test file deleted`); continue; }
     if (wasTest && !TEST.test(f.path)) { found.push(`${f.previous}: moved out of tests/`); continue; }
     const { added, removed } = changed(f.patch ?? '');
-    const names = (ls) => ls.map((l) => l.match(/^\s*func\s+(test_\w+)/)?.[1]).filter(Boolean);
+    const names = (ls) => ls.map((l) => l.match(/^\s*func\s+(test_\w+)|^test\((.+?), (?:async )?\(/)?.slice(1).find(Boolean)).filter(Boolean);
     const now = new Set(names(added));
     for (const n of names(removed)) if (!now.has(n)) found.push(`${f.path}: ${n} removed or renamed`);
-    const assertion = /^\s*(await\s+)?assert_\w+\(/;
+    const assertion = /^\s*(await\s+)?assert_\w+\(|\bassert(\.\w+)?\(/;
     if (count(removed, assertion) > 0) found.push(`${f.path}: existing assertion changed or removed`);
-    if (count(added, /do_skip|skip_reason|^\s*#\s*(func test_|assert_)/) > 0) found.push(`${f.path}: test skipped or commented out`);
+    if (count(added, /do_skip|skip_reason|^\s*#\s*(func test_|assert_)|^test\.(skip|todo)\(|^\s*\/\/\s*(test\(|assert\b)/) > 0) found.push(`${f.path}: test skipped or commented out`);
   }
   return found;
 }

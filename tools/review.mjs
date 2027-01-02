@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // node tools/review.mjs <PR> --qa PASS --reviewer PASS --rounds 0 --report <file> --reviewed <commit>
 // Records the verdict of the qa and reviewer agents on the PR. GitHub ties it to the commit.
-// --stuck: fixing makes no sense before the third round. --tests-reason "...": why existing tests changed.
-import { readFileSync } from 'node:fs';
-import { flag, git, option } from './lib/common.mjs';
+// --tests-reason "...": why existing tests changed.
+import { existsSync, readFileSync } from 'node:fs';
+import { git, option } from './lib/common.mjs';
 import { localChanges } from './lib/diff.mjs';
 import { gh } from './lib/gh.mjs';
 import { lateChanges, nextStep, reviewBody } from './lib/review.mjs';
@@ -14,9 +14,12 @@ const pr = process.argv[2];
 const [report, reviewed] = [option('report'), option('reviewed')];
 if (!/^\d+$/.test(pr ?? '') || !report || !reviewed) stop('usage: node tools/review.mjs <PR> --qa PASS|FAIL --reviewer PASS|FAIL --rounds <n> --report <file> --reviewed <commit>', 2);
 
+if (!existsSync(report)) stop(`NOT RECORDED - report not found: ${report}`, 2);
+if (!git(['rev-parse', '--verify', '-q', `${reviewed}^{commit}`], { allowFail: true })) stop(`NOT RECORDED - reviewed commit not found: ${reviewed}`, 2);
+
 const testsReason = option('tests-reason');
 const { step, reason } = nextStep({
-  qa: option('qa'), reviewer: option('reviewer'), rounds: Number(option('rounds', 'x')), stuck: flag('stuck'),
+  qa: option('qa'), reviewer: option('reviewer'), rounds: Number(option('rounds')?.trim() || NaN),
   weakened: weakenedTests(localChanges('origin/main')), testsReason,
 });
 if (step === 'error') stop(`NOT RECORDED - ${reason}`, 2);

@@ -5,4 +5,6 @@ Dátum: 2027-01-02
 
 **Miért így:** lásd a [008-as döntést](../decisions/008-automatikus-review.md). A GitHub az eredményt a commithoz köti, ezért új commit után új review kell. A régi kockázati szabály és a tesztjei megszűntek, mert már semmi nem használja őket.
 
+**Mit vett észre a QA, és hogyan javítottuk:** a `/build` a kapura várt volna, mielőtt a review-t rögzíti, így örökre megáll. Üres indoklással is átment egy gyengített teszt. A kód 3 kör előtt is kérhetett embert, a szabály viszont nem. Az eszközök saját tesztjeinek gyengítését semmi nem jelezte. Mind javítva; a kód hibáira teszt is van.
+
 **Ismert hiányok:** az új kapu csak a merge után lép életbe, élesben utána próbálható ki.

@@ -46,7 +46,7 @@ A **`fixer`** agent előbb olyan tesztet ír, amely elbukik a hibával, és csak
 
 Meglévő tesztet nem gyengíthet. Ezt script ellenőrzi (`tools/risk.mjs --tests-only`): a törölt, kihagyott vagy átírt ellenőrzés megállítja a folyamatot.
 
-A javítás leáll és kérdez, ha 3 kör nem volt elég, ha ugyanaz a hiba visszatér, vagy ha maga a specifikáció hibásnak tűnik.
+A javítás 3 sikertelen kör után áll le. Ha közben a specifikáció hibásnak tűnik, Claude rákérdez, és folytatja.
 
 ## Ki engedi be a main ágba?
 Kézi jóváhagyás nem kell. Minden PR-t a `qa` és a `reviewer` agent néz át, és ha mindkettő átengedi, a PR magától bekerül.
@@ -55,7 +55,7 @@ Kézi jóváhagyás nem kell. Minden PR-t a `qa` és a `reviewer` agent néz át
 |---|---|
 | mindkét agent PASS | automatikus merge |
 | valamelyik FAIL | automatikus javítás és új review, legfeljebb 3 kör |
-| a 3. kör után is FAIL, vagy a javítás elakadt | `needs-human` címke: a másik fejlesztő jóváhagyja, vagy bármelyikőtök leveszi a címkét, és új review készül |
+| a 3. kör után is FAIL | `needs-human` címke: a másik fejlesztő jóváhagyja, vagy bármelyikőtök leveszi a címkét, és új review készül |
 | a másik fejlesztő változtatást kér | a PR megáll, amíg fel nem oldja |
 
 Az eredményt a `tools/review.mjs` írja a PR-be, az átnézett commithoz kötve. Új commit után új review kell. A review a fejlesztő gépén fut, a GitHub az eredményét ellenőrzi, a futását nem. Meglévő teszt módosítását külön indokolni kell.

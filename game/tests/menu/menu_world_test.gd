@@ -54,6 +54,8 @@ func test_fire_throws_sparks_and_smokes() -> void:
 	var motion: ParticleProcessMaterial = (smoke[0] as GPUParticles3D).process_material
 	assert_bool(motion.turbulence_enabled).is_false()
 	assert_float(motion.gravity.y).is_greater_equal(0.0)
+	assert_vector(motion.direction).is_equal(Vector3.UP)
+	assert_float(motion.spread).is_less_equal(30.0)
 
 
 func test_ash_drifts_over_the_whole_cliff() -> void:
@@ -156,6 +158,20 @@ func test_only_darkness_is_seen_through_the_gate() -> void:
 				assert_dict(hit).is_not_empty()
 				if not hit.is_empty():
 					assert_object(hit["mesh"]).override_failure_message("light behind the gate from %s at %s" % [eye, through]).is_same(backdrop.gate_darkness)
+	# The real path, until the camera enters the gate.
+	var camera: MenuCamera = backdrop.get_parent().get_node("Camera")
+	var leaks: PackedStringArray = []
+	for i: int in range(10, 21):
+		var eye: Vector3 = camera.place_at(i / 20.0)
+		for x: float in [-2.9, 0.0, 2.9]:
+			for y: float in [0.5, 5.0, 9.9]:
+				var through: Vector3 = gate + Vector3(x, y, 0)
+				if eye.z < through.z + 3.0:
+					continue
+				var hit: Dictionary = _first_hit(backdrop, through, through + (through - eye).normalized() * 80.0)
+				if hit.is_empty() or hit["mesh"] != backdrop.gate_darkness:
+					leaks.append("from %s at %s" % [eye, through])
+	assert_array(leaks).is_empty()
 	var material: StandardMaterial3D = backdrop.gate_darkness.material_override
 	assert_that(material.albedo_color).is_equal(Color.BLACK)
 	assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)

@@ -5,7 +5,7 @@ extends RefCounted
 enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS, MOUNTAIN }
 
 const FAR_SIZE: int = 256
-## Random numbers of an older, small far stone picture, counted with the seed, wear and growth of campfire.tres. Without them every picture from WOOD on would change.
+## Random numbers of an older, small far stone picture, counted with the seed, wear, growth and wall sizes of campfire.tres. Without them every picture from WOOD on would change.
 const OLDER_FAR_STONE_DRAWS: int = 81033
 
 static var _latest: WeakRef

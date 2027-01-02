@@ -140,7 +140,6 @@ func _build_cliff() -> void:
 	add_child(grass.build())
 
 
-## Stone of a slightly uneven size.
 func _build_camp() -> void:
 	var wood: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.WOOD)
 	_branch(wood, Transform3D(Basis(Vector3.BACK, 0.12), Vector3(5.6, -0.2, -3.2)), 2.1, 0.5, 5)

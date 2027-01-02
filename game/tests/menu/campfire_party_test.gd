@@ -64,6 +64,7 @@ func test_figures_and_fire_are_painted_in_character_size() -> void:
 	for surface: MenuSurfaces.Surface in [MenuSurfaces.Surface.FAR_STONE, MenuSurfaces.Surface.WOOD, MenuSurfaces.Surface.STEEL, MenuSurfaces.Surface.CLOTH, MenuSurfaces.Surface.LEATHER, MenuSurfaces.Surface.GOLD]:
 		expected.append(surfaces.texture(surface))
 	assert_array(used.keys()).contains_exactly_in_any_order(expected)
+	assert_array(used.keys()).contains_same_exactly_in_any_order(expected)
 
 
 func test_coals_glow() -> void:

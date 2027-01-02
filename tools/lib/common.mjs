@@ -52,9 +52,13 @@ export async function ensureImported(start, game = GAME) {
   throw new Error(`The first import failed (exit ${made.code}${made.timedOut ? ', timeout' : ''}):\n${made.out.trim().slice(-2000)}`);
 }
 
+// Shared by every call in this process: two imports at once would spoil each other.
+let importing;
+export const importOnce = () => (importing ??= ensureImported(startGodot));
+
 /** Runs Godot and captures its output. A hang is killed and reported as a failure. */
 export async function runGodot(args, options = {}) {
-  if (!args.includes('--import')) await ensureImported(startGodot);
+  if (!args.includes('--import')) await importOnce();
   const result = await startGodot(args, options);
   if (args.includes('--import') && args.includes(GAME) && result.code === 0) markImported(GAME);
   return result;

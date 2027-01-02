@@ -6,11 +6,11 @@ Dátum: 2027-01-02
 **Miért így:**
 - A ponttáblázat a `encounter_rules.tres` fájlban állítható. Az ellenfélfajta csak egy név és egy ár, így új ellenfélhez nem kell kód.
 - Az ellenfelek ára mindig pontosan kiadja a szoba pontjait. Előbb a létszám dől el, utána a fajták.
-- **JAVASLAT:** egy szobában legfeljebb 4 csoport van, mert több nem férne el 10 méterre egymástól.
-- Az elit nincs a listában, külön áll, és külön jár érte a jutalom.
+- **JAVASLAT:** egy szobában legfeljebb 4 csoport van, az elittel együtt, mert kisebb teremben több nem biztos, hogy elfér 10 méterre egymástól. Ezt a #74 méri ki.
+- **JAVASLAT:** az elit a kísérőitől külön áll, így egyedül is kicsalható. Nincs a listában, és külön jár érte a jutalom.
 - A #70-ből hiányzó tesztek is elkészültek: a szobák, a területek, a nehéz jel és a növénycsere függetlensége.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés még nem futott le.
+**Mit vett észre a QA, és hogyan javítottuk:** mindkét átnézés elsőre PASS lett, apró hibákkal, amelyeket javítottunk. Elit szobában az elittel együtt 5 csoport is lehetett, most legfeljebb 4. Hiányzott teszt arra, hogy minden csoportméret és nyitó ellenfél előfordul, és hogy a kész szoba jutalma jól oszlik el.
 
 **Ismert hiányok:**
 - A játékban még semmi sem használja. A tesztek próbabábukkal futnak, mert csak a kardos csontváz van meg, és annak sincs még ára.

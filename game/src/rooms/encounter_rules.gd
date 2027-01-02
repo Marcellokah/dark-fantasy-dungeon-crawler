@@ -22,7 +22,7 @@ extends Resource
 @export_range(0, 10) var beside_elite_alone: int = 3
 @export_range(0, 10) var beside_elite_together: int = 4
 @export_range(1, 10) var max_group_size: int = 3
-## More groups would not fit into a room with enough space between them.
+## The elite counts as one. More groups may not fit into a smaller room with enough space between them.
 @export_range(1, 10) var max_groups: int = 4
 
 @export_group("Two players")

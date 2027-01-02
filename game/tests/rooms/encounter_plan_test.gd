@@ -77,14 +77,22 @@ func test_the_same_door_has_the_same_enemies() -> void:
 func test_all_allowed_numbers_and_kinds_happen() -> void:
 	var counts: Dictionary[int, bool] = {}
 	var ids: Dictionary[StringName, bool] = {}
+	var groups: Dictionary[int, int] = {1: 0, 2: 0, 3: 0}
+	var opening: Dictionary[StringName, bool] = {}
 	for run_seed: int in 300:
 		var run: RunPlan = RunPlan.new(RUN_RULES, run_seed)
 		var result: Encounter = EncounterPlan.new(RULES, run).encounter(1, 1, 0, false, 1, _pool())
 		counts[result.enemies.size()] = true
 		for kind: EnemyKind in result.enemies:
 			ids[kind.id] = true
+		for size: int in result.group_sizes:
+			groups[size] += 1
+		opening[EncounterPlan.new(RULES, run).encounter(0, 0, 0, false, 1, _pool()).enemies[0].id] = true
 	assert_array(counts.keys()).contains_exactly_in_any_order([3, 4, 5, 6])
 	assert_array(ids.keys()).contains_exactly_in_any_order([&"one", &"other_one", &"two", &"three"])
+	assert_array(opening.keys()).contains_exactly_in_any_order([&"one", &"other_one"])
+	for size: int in groups:
+		assert_int(groups[size]).override_failure_message("groups of %d" % size).is_greater(50)
 
 
 func _check(result: Encounter, area: int, column: int, players: int) -> void:
@@ -94,9 +102,9 @@ func _check(result: Encounter, area: int, column: int, players: int) -> void:
 	else:
 		assert_int(size).is_between(3 if players == 1 else 4, 6 if players == 1 else 8)
 	assert_int(result.rewards.size()).is_equal(size)
-	assert_int(_sum(result.rewards)).is_equal(30 if column == 5 else 50)
+	assert_array(result.rewards).is_equal(EncounterPlan.split(30 if column == 5 else 50, size))
 	assert_int(_sum(result.group_sizes)).is_equal(size)
-	assert_int(result.group_sizes.size()).is_less_equal(4)
+	assert_int(result.group_sizes.size()).is_less_equal(3 if column == 5 else 4)
 	for group: int in result.group_sizes:
 		assert_int(group).is_between(1, 3)
 	for kind: EnemyKind in result.enemies:

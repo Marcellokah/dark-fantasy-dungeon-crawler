@@ -48,7 +48,8 @@ func encounter(area: int, room: int, door: int, hard: bool, players: int, pool: 
 		push_error("No enemies for %d points in area %d" % [points, area])
 		return null
 	# In the first room of an area a lone enemy teaches what lives here.
-	result.group_sizes = _groups(result.enemies.size(), room == 0, random)
+	var max_groups: int = _rules.max_groups - 1 if elite else _rules.max_groups
+	result.group_sizes = _groups(result.enemies.size(), max_groups, room == 0, random)
 	result.rewards = split(_rules.beside_elite_reward if elite else _rules.normal_room_reward, result.enemies.size())
 	return result
 
@@ -112,10 +113,10 @@ func _can_spend(kinds: Array[EnemyKind], amount: int, points: int) -> bool:
 	return sums.has(points)
 
 
-func _groups(amount: int, lone_first: bool, random: RandomNumberGenerator) -> Array[int]:
+func _groups(amount: int, max_groups: int, lone_first: bool, random: RandomNumberGenerator) -> Array[int]:
 	var sizes: Array[int] = []
 	while amount > 0:
-		var smallest: int = maxi(1, amount - _rules.max_group_size * (_rules.max_groups - sizes.size() - 1))
+		var smallest: int = maxi(1, amount - _rules.max_group_size * (max_groups - sizes.size() - 1))
 		var size: int = random.randi_range(smallest, mini(_rules.max_group_size, amount))
 		if lone_first and sizes.is_empty():
 			size = 1

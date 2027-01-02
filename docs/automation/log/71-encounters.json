@@ -2,10 +2,37 @@
   "issue": 71,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "elit szobában az elittel együtt 5 csoport is lehetett"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a csoportméretek és a nyitó ellenfél változatosságát nem mérte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a kész szoba jutalmának elosztását nem mérte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "az elit külön állása nem volt JAVASLAT-nak jelölve"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": ["13 szándékos hiba próbája: 2,5 perc"],
+  "slow_steps": [
+    "13 szándékos hiba próbája: 2,5 perc"
+  ],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [],

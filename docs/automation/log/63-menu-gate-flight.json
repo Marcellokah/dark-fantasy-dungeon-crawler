@@ -27,10 +27,24 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a tűz fényerejét, a láng színét és a sötétítést egy teszt sem védte"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a ködlapok frissítési sorrendjét egy teszt sem védi, ismert hiány"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlogban két eltérő betöltési idő állt magyarázat nélkül, és a QA-sor helykitöltő volt"
     }
   ],
   "ci_only_failures": [],
-  "slow_steps": [],
+  "slow_steps": [
+    "két teljes QA-kör és egy javító agent, együtt kb. 25 perc"
+  ],
   "repeated_manual_steps": [
     "a repülés képeit, a fényességet és a lángot megint külön szkripttel kellett mérni"
   ],

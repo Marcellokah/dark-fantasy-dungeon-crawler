@@ -36,10 +36,13 @@ func _assert_times(action: CombatAction, windup: float, active: float, recovery:
 	assert_float(action.windup).is_equal_approx(windup, 0.0001)
 	assert_float(action.active).is_equal_approx(active, 0.0001)
 	assert_float(action.recovery).is_equal_approx(recovery, 0.0001)
-	assert_float(action.duration()).is_equal_approx(windup + active + recovery, 0.0001)
 
 
 func test_action_times_match_the_specification() -> void:
+	assert_float(LIGHT.duration()).is_equal_approx(0.75, 0.0001)
+	assert_float(HEAVY.duration()).is_equal_approx(1.4, 0.0001)
+	assert_float(ROLL.duration()).is_equal_approx(0.65, 0.0001)
+	assert_float(PARRY.duration()).is_equal_approx(0.7, 0.0001)
 	_assert_times(LIGHT, 0.3, 0.1, 0.35)
 	_assert_times(HEAVY, 0.65, 0.15, 0.6)
 	# No damage between 0.05 and 0.40 s, and parrying between 0.08 and 0.28 s.

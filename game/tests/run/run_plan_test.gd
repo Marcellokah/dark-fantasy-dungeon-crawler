@@ -40,16 +40,23 @@ func test_zones_of_a_thousand_runs() -> void:
 	var starts: Dictionary[StringName, bool] = {}
 	var middle: Dictionary[Array, bool] = {}
 	var lower: Dictionary[Array, bool] = {}
+	var both: Dictionary[Array, bool] = {}
+	var starts_and_orders: Dictionary[String, bool] = {}
 	for run_seed: int in 1000:
 		var plan: RunPlan = _plan(run_seed)
 		starts[plan.first_zone()] = true
 		middle[plan.next_zones(0)] = true
 		lower[plan.next_zones(1)] = true
+		both[plan.next_zones(0) + plan.next_zones(1)] = true
+		starts_and_orders["%s %s" % [plan.first_zone(), _letters(plan.rooms(0))]] = true
 		assert_array(plan.next_zones(2)).is_empty()
 	assert_array(starts.keys()).contains_exactly_in_any_order(UPPER)
 	# Exactly the ordered pairs of two different zones, so the Black Sun is never offered.
 	assert_array(middle.keys()).contains_exactly_in_any_order(_pairs(MIDDLE))
 	assert_array(lower.keys()).contains_exactly_in_any_order(_pairs(LOWER))
+	# Each choice has its own luck: every combination happens.
+	assert_int(both.size()).is_equal(36)
+	assert_int(starts_and_orders.size()).is_equal(15)
 
 
 func test_every_zone_has_a_look() -> void:
@@ -83,6 +90,9 @@ func test_every_room_door_and_purpose_has_its_own_luck() -> void:
 					for purpose: StringName in [&"enemies", &"layout"]:
 						rolls[_plan(run_seed).room_random(area, room, door, purpose).randi()] = true
 						asked += 1
+			for purpose: StringName in [&"enemies", &"layout"]:
+				rolls[_plan(run_seed).area_random(area, purpose).randi()] = true
+				asked += 1
 	assert_int(rolls.size()).is_equal(asked)
 
 

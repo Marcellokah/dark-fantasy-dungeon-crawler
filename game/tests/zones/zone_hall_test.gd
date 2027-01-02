@@ -92,13 +92,39 @@ func test_wall_columns_are_solid() -> void:
 		body.free()
 
 
+func test_end_columns_are_solid() -> void:
+	var hall: ZoneHall = _open("bone_chapel")
+	for end: int in [-1, 1]:
+		var body: CharacterBody3D = _walker(hall, Vector3(1.5, 0, 0))
+		await await_physics()
+		body.move_and_collide(Vector3(0, 0, end * 40.0))
+		# Column front at 19.625 m, minus the 0.4 m radius of the body.
+		assert_float(absf(body.position.z)).is_between(19.0, 19.23)
+		body.free()
+
+
+func test_air_follows_the_zone_data() -> void:
+	var hall: ZoneHall = auto_free(ZoneHall.new())
+	hall.look = (load("res://assets/zones/gothic_crypt.tres") as ZoneLook).duplicate()
+	hall.look.fog_density = 0.123
+	hall.look.haze_density = 0.045
+	hall.look.corner_shadow = 0.0
+	add_child(hall)
+	var air: Environment = (hall.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
+	assert_float(air.fog_density).is_equal_approx(0.123, 0.0001)
+	assert_float(air.volumetric_fog_density).is_equal_approx(0.045, 0.0001)
+	assert_bool(air.ssao_enabled).is_false()
+
+
 func test_side_walls_stop_the_player() -> void:
 	for id: String in SCENES:
 		var hall: ZoneHall = _open(id)
 		for side: int in [-1, 1]:
-			var body: CharacterBody3D = _walker(hall, Vector3(0, 0, 17))
+			var body: CharacterBody3D = _walker(hall, Vector3(0, 0, 18.5))
 			await await_physics()
+			# Beside the last column, so only the wall itself can stop the body.
 			assert_object(body.move_and_collide(Vector3(side * 20.0, 0, 0))).is_not_null()
+			assert_float(absf(body.position.x)).is_greater(6.5)
 			assert_float(absf(body.position.x)).is_less(ZoneHall.HALF_WIDTH)
 			body.free()
 

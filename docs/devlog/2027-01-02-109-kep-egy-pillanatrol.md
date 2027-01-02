@@ -1,0 +1,13 @@
+# Kép egy adott pillanatról és nézőpontból (#109)
+Dátum: 2027-01-02
+
+**Mi készült el:** a `tools/screenshot.mjs` be tud állítani egy csomópontot a kép előtt (`--set Camera:flight=0.7`), saját nézőpontból tud képezni (`--camera`, `--look-at`), és rögzített képkockaidővel is fut (`--fixed-fps`). A hibás kapcsoló mostantól hiba, kép nem készül.
+
+**Miért így:** öt feladathoz (0, #34, #40, #61, #63) készült egyszeri script vagy jelenet ugyanerre. Rögzített képkockaidővel a menü repülés közbeni képe két futásban bájtra azonos lett. Ha a jelenet maga felülírja a beállított értéket, a script `NOTE` sorral szól, mert a kép ekkor mást mutat, mint amit kértünk.
+
+**Mit vett észre a QA, és hogyan javítottuk:** a review után kerül ide.
+
+**Ismert hiányok:** a teljes menüben a repülés állását az indítás vezérli, ezért ott a `World/Camera:flight` nem állítható. Helyette a `menu_world.tscn` jelenetet kell képezni. A képkészítéshez kijelző kell, ezért a CI csak a beállítások kezelését ellenőrzi.
+
+## Patch notes
+- Internal: Screenshots can show a chosen moment and view of a scene. (#109)

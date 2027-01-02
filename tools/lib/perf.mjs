@@ -1,14 +1,15 @@
 // Pure part of tools/perf.mjs: reading the measurement and judging it.
 
-/** The switches as an object. Throws on anything unknown, repeated or without a value, so nothing is skipped silently. */
-export function readSwitches(argv, known) {
-  const out = {};
+/** The switches as an object; those in `many` may come several times and give a list. Throws on anything unknown, repeated or without a value, so nothing is skipped silently. */
+export function readSwitches(argv, known, many = []) {
+  const out = Object.fromEntries(many.map((name) => [name, []]));
   for (let i = 0; i < argv.length; i += 2) {
     const name = argv[i].replace(/^--/, '');
-    if (!argv[i].startsWith('--') || !known.includes(name)) throw new Error(`unknown: ${argv[i]}`);
-    if (name in out) throw new Error(`--${name} is given twice`);
+    if (!argv[i].startsWith('--') || ![...known, ...many].includes(name)) throw new Error(`unknown: ${argv[i]}`);
+    if (!many.includes(name) && name in out) throw new Error(`--${name} is given twice`);
     if (!argv[i + 1]?.trim() || argv[i + 1].startsWith('--')) throw new Error(`--${name} has no value`);
-    out[name] = argv[i + 1];
+    if (many.includes(name)) out[name].push(argv[i + 1]);
+    else out[name] = argv[i + 1];
   }
   return out;
 }

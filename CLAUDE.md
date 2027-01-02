@@ -35,7 +35,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 ## Parancsok
 - `node tools/test.mjs` teljes teszt. Szűkítve: `--suite res://tests/<fájl>`
 - `node tools/mutate.mjs <lista.json>` elkapják-e a tesztek a szándékosan elrontott kódot
-- `node tools/screenshot.mjs --scene res://scenes/<x>.tscn` kép a `.qa/` mappába
+- `node tools/screenshot.mjs --scene res://scenes/<x>.tscn` kép a `.qa/` mappába; adott pillanat és nézőpont: `--set Camera:flight=0.7`, `--camera x,y,z --look-at x,y,z`
 - `node tools/assets.mjs crop|measure <kép>` részlet kinagyítása, átlagszín és fényesség (`--area x,y,szélesség,magasság`)
 - `node tools/review.mjs <PR> --qa … --reviewer … --rounds … --report … --reviewed …` review rögzítése
 - `node tools/risk.mjs --tests-only` gyengült-e teszt

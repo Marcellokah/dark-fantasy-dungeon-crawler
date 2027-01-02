@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, kockás 3D világ pixelart textúrákkal (Hytale-szerű), dinamikus fényekkel. Motor: **Godot 4.8**, GDScript.
+Souls-szerű, kockás 3D világ festett, koszos pixelart textúrákkal, dinamikus fényekkel. Motor: **Godot 4.8**, GDScript.
 
 Ti adjátok az ötleteket, és ti ítélitek meg a játékélményt. A fejlesztést, tesztelést, hibajavítást és dokumentálást Claude Code végzi az itt leírt folyamat szerint.
 

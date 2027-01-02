@@ -30,7 +30,7 @@ export function docProblems(root) {
     const prose = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
     if (rel.startsWith('docs/devlog/')) {
       // A label followed by nothing but the next label (or the end) was left unfilled.
-      for (const [, label] of text.matchAll(/^\*\*([^*\n]+):\*\*[ \t]*\r?\n(?=\s*(?:\*\*|$(?![\s\S])))/gm)) problems.push(`${rel}: empty section "${label}"`);
+      for (const [, label] of text.matchAll(/^\*\*([^*\n]+):\*\*[ \t]*\r?\n(?=\s*(?:\*\*|## |$(?![\s\S])))/gm)) problems.push(`${rel}: empty section "${label}"`);
       for (const b of parseNotes(text).problems) problems.push(`${rel}: ${b}`);
       if (/YYYY/.test(text)) problems.push(`${rel}: date is not filled in`);
     }

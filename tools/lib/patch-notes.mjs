@@ -8,12 +8,15 @@ const TAGS = ['story', 'visual', 'balance'];
 const NAME = /^(\d{4}-\d{2}-\d{2})-(\d+)-.+\.md$/;
 const DEVLOG = 'docs/devlog';
 const NUMBER = String.raw`[+\-−]?\d+(?:[.,]\d+)?`;
-const OLD_TO_NEW = new RegExp(String.raw`${NUMBER}\s?\S*\s*→\s*${NUMBER}`);
+const OLD_TO_NEW = new RegExp(String.raw`(${NUMBER})[^→\d]*→\s*x?(${NUMBER})`);
+const showsChange = (text) => { const [, before, after] = OLD_TO_NEW.exec(text) ?? []; return before !== after; };
 
 /** The notes of a devlog. notes is null when it has no "## Patch notes" section. */
 export function parseNotes(text) {
-  const section = /^## Patch notes[ \t]*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, ''))?.[1];
-  if (section === undefined) return { notes: null, problems: [] };
+  const sections = [...text.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').matchAll(/^## Patch notes[ \t]*$([\s\S]*?)(?=^## |$(?![\s\S]))/gm)];
+  if (!sections.length) return { notes: null, problems: [] };
+  if (sections.length > 1) return { notes: [], problems: ['only one Patch notes section is allowed'] };
+  const section = sections[0][1];
   const notes = [];
   const problems = [];
   for (const line of section.split('\n').map((l) => l.trim()).filter(Boolean)) {
@@ -21,7 +24,7 @@ export function parseNotes(text) {
     const tags = [...tagText.matchAll(/\w+/g)].map(([t]) => t);
     if (!TYPES.includes(type) || !tags.every((t) => TAGS.includes(t))) {
       problems.push(`patch note must look like "- ${TYPES.join('|')} [${TAGS.join('|')}]: text", got "${line}"`);
-    } else if (type === 'Changed' && tags.includes('balance') && !OLD_TO_NEW.test(body)) {
+    } else if (type !== 'New' && tags.includes('balance') && !showsChange(body)) {
       problems.push(`balance note needs the old and new value, like "40 → 46": "${line}"`);
     } else notes.push({ type, tags, text: body });
   }
@@ -33,7 +36,7 @@ export function parseNotes(text) {
 export function missingNotes(files) {
   return files
     .filter((f) => f.status === 'added' && f.path.startsWith(`${DEVLOG}/`) && !/\/_/.test(f.path))
-    .filter((f) => !/^\+## Patch notes\s*$/m.test(f.patch ?? ''))
+    .filter((f) => !parseNotes((f.patch ?? '').split('\n').filter((l) => l.startsWith('+')).map((l) => l.slice(1)).join('\n')).notes)
     .map((f) => `${f.path}: the "## Patch notes" section is missing`);
 }
 
@@ -68,17 +71,19 @@ export function readEntries(root) {
   return entries;
 }
 
-/** Notes merged to origin/main since the last call. The position is kept in .git, per clone. */
+/** Notes merged to origin/main since the last save(), marked ones first. The position is kept in .git, per clone. */
 export function newNotes(root) {
   const run = (...args) => git(args, { cwd: root, allowFail: true });
   const head = run('rev-parse', '--verify', '-q', 'origin/main').trim();
-  if (!head) return [];
+  if (!head) return { lines: [], save: () => {} };
   const file = join(resolve(root, run('rev-parse', '--git-common-dir').trim()), 'patch-notes-seen');
   const seen = existsSync(file) ? readFileSync(file, 'utf8').trim() : '';
-  writeFileSync(file, head);
-  if (!/^[0-9a-f]{40}$/.test(seen) || seen === head) return [];
-  return run('diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', seen, head, '--', DEVLOG).split('\0').filter(Boolean).flatMap((path) => {
+  const save = () => writeFileSync(file, head);
+  if (!/^[0-9a-f]{40}$/.test(seen) || seen === head) return { lines: [], save };
+  const notes = run('diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', seen, head, '--', DEVLOG).split('\0').filter(Boolean).flatMap((path) => {
     const issue = NAME.exec(path.slice(DEVLOG.length + 1))?.[2];
-    return (parseNotes(run('show', `${head}:${path}`)).notes ?? []).map((n) => `${n.type}: ${line({ ...n, issue })}`);
+    return (parseNotes(run('show', `${head}:${path}`)).notes ?? []).map((n) => ({ ...n, issue }));
   });
+  const marked = (n) => Number(n.tags.length > 0);
+  return { lines: notes.sort((a, b) => marked(b) - marked(a)).map((n) => `${n.type}: ${line(n)}`), save };
 }

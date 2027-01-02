@@ -219,6 +219,27 @@ func test_damaged_data_is_refused(change: Dictionary, test_parameters: Array = [
 	assert_object(CharacterProgress.from_dict(_saved(change), RULES)).is_null()
 
 
+func test_overspent_points_can_be_refunded() -> void:
+	# 449 XP is level 2: one point, but the second skill costs two.
+	var loaded: CharacterProgress = CharacterProgress.from_dict(_saved({"unlocked_skills": 2, "xp": 449}), RULES, true)
+	assert_int(loaded.total_xp).is_equal(449)
+	assert_int(loaded.unlocked_skills).is_equal(1)
+	assert_int(loaded.free_points()).is_equal(1)
+	var owned: Array = [true, false, false, false]
+	loaded = CharacterProgress.from_dict(_saved({"xp": 449, "owned_variants": owned, "active_variants": owned}), RULES, true)
+	assert_bool(loaded.has_variant(0)).is_false()
+	assert_bool(loaded.uses_variant(0)).is_false()
+	assert_int(loaded.free_points()).is_equal(1)
+
+
+func test_refund_leaves_payable_and_damaged_data_alone() -> void:
+	# 450 XP is level 3: exactly the two points of the second skill.
+	var loaded: CharacterProgress = CharacterProgress.from_dict(_saved({"unlocked_skills": 2, "xp": 450}), RULES, true)
+	assert_int(loaded.unlocked_skills).is_equal(2)
+	assert_int(loaded.free_points()).is_equal(0)
+	assert_object(CharacterProgress.from_dict(_saved({"unlocked_skills": 5, "xp": 12350}), RULES, true)).is_null()
+
+
 func test_the_unchanged_sample_is_accepted() -> void:
 	assert_object(CharacterProgress.from_dict(_saved({}), RULES)).is_not_null()
 	assert_object(CharacterProgress.from_dict({}, RULES)).is_null()

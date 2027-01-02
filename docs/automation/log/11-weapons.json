@@ -1,0 +1,23 @@
+{
+  "issue": 11,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 35,
+    "missed": 4
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "36 próbarontás egyetlen másolattal: 705 s (a közös gép miatt legfeljebb 2 Godot futhatott egyszerre)"
+  ],
+  "repeated_manual_steps": [
+    "a tools/mutate.mjs párhuzamosságát kívülről kellett korlátozni, mert nincs --jobs kapcsolója"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:resource-pattern"
+  ]
+}

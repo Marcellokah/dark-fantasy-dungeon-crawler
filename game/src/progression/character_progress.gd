@@ -7,8 +7,6 @@ signal changed
 
 ## The StatSheet source of the level bonus.
 const LEVEL_SOURCE: StringName = &"level"
-## Larger JSON numbers are no longer exact.
-const _MAX_SAVED_NUMBER: float = 9007199254740992.0
 
 ## All XP ever earned, up to what the last level needs.
 var total_xp: int:
@@ -135,9 +133,11 @@ func to_dict() -> Dictionary[String, Variant]:
 
 
 ## Rebuilds saved progress, or returns null when the data is damaged or impossible under the rules.
-static func from_dict(data: Dictionary, rules: ProgressionRules) -> CharacterProgress:
-	var xp: int = _whole_number(data.get("xp"))
-	var unlocked: int = _whole_number(data.get("unlocked_skills"))
+## Prices and the XP curve may change after saving. With refund_overspent, a character that spent more points than
+## it has now keeps its XP and gets every point back instead of being refused.
+static func from_dict(data: Dictionary, rules: ProgressionRules, refund_overspent: bool = false) -> CharacterProgress:
+	var xp: int = SavedNumber.whole(data.get("xp"))
+	var unlocked: int = SavedNumber.whole(data.get("unlocked_skills"))
 	var skill_count: int = rules.skill_costs.size()
 	if xp < 0 or unlocked < 1 or unlocked > skill_count:
 		return null
@@ -152,7 +152,13 @@ static func from_dict(data: Dictionary, rules: ProgressionRules) -> CharacterPro
 			return null
 		if progress._active_variants[skill] and not progress._owned_variants[skill]:
 			return null
-	return progress if progress.free_points() >= 0 else null
+	if progress.free_points() >= 0:
+		return progress
+	if not refund_overspent:
+		return null
+	var refunded: CharacterProgress = CharacterProgress.new(rules)
+	refunded._total_xp = progress._total_xp
+	return refunded
 
 
 func _spent_points() -> int:
@@ -163,15 +169,6 @@ func _spent_points() -> int:
 		if _owned_variants[skill]:
 			spent += _rules.variant_costs[skill]
 	return spent
-
-
-## JSON turns every number into a float. Returns -1 for anything that is not a whole number from 0 up.
-static func _whole_number(value: Variant) -> int:
-	if value is int:
-		return maxi(-1, value)
-	if value is float and value >= 0.0 and value <= _MAX_SAVED_NUMBER and value == floorf(value):
-		return int(value)
-	return -1
 
 
 ## Copies the saved flags into target. Returns false when they are not exactly as many booleans.

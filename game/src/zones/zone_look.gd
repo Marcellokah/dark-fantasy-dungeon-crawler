@@ -1,0 +1,59 @@
+class_name ZoneLook
+extends Resource
+## Everything that makes one zone look different from the others. Tones run from light to dark.
+
+const CARVING_SIZE: int = 8
+
+@export var title: String = ""
+@export_group("Surfaces")
+@export var wall: PackedColorArray = []
+@export var floor_tones: PackedColorArray = []
+@export var trim: PackedColorArray = []
+@export var dirt: PackedColorArray = []
+@export var mortar: Color = Color.BLACK
+## Relief on trims and pillars: 8 rows of 8 characters, # is raised.
+@export var carving: PackedStringArray = []
+## 0 is dry, 1 mirrors the torches.
+@export_range(0.0, 1.0) var wetness: float = 0.0
+@export var texture_seed: int = 41
+@export_group("Growth")
+## Moss, rust or dried blood on the stones.
+@export var growth: PackedColorArray = []
+@export_range(0.0, 1.0) var growth_cover: float = 0.25
+## Hanging vines, webs or roots.
+@export var strands: PackedColorArray = []
+@export var leaves: PackedColorArray = []
+@export_range(0.0, 1.0) var leaf_rate: float = 0.3
+@export_group("Light")
+@export var torch_color: Color = Color.WHITE
+## Every n-th pillar pair holds a torch. 0 means no torches.
+@export_range(0, 6) var torch_spacing: int = 1
+@export_range(0, 24) var candle_groups: int = 4
+@export var candle_energy: float = 1.1
+## Candle wheels hanging over the middle of the hall.
+@export_range(0, 6) var chandeliers: int = 0
+@export var ambient_color: Color = Color.WHITE
+@export var ambient_energy: float = 0.5
+@export var fog_color: Color = Color.BLACK
+## The pale light falling in at the far end.
+@export var shaft_color: Color = Color.WHITE
+
+
+## Names every mistake in the data. Empty when the zone can be built.
+func problems() -> Array[String]:
+	var found: Array[String] = []
+	var tones: Dictionary[String, Array] = {
+		"wall": [wall, 4], "floor_tones": [floor_tones, 4], "trim": [trim, 4], "dirt": [dirt, 3],
+		"growth": [growth, 3], "strands": [strands, 1], "leaves": [leaves, 1],
+	}
+	for key: String in tones:
+		var colors: PackedColorArray = tones[key][0]
+		var needed: int = tones[key][1]
+		if colors.size() < needed:
+			found.append("%s needs %d colors, has %d" % [key, needed, colors.size()])
+	if carving.size() != CARVING_SIZE:
+		found.append("carving needs %d rows, has %d" % [CARVING_SIZE, carving.size()])
+	for i: int in carving.size():
+		if carving[i].length() != CARVING_SIZE:
+			found.append("carving row %d needs %d characters, has %d" % [i + 1, CARVING_SIZE, carving[i].length()])
+	return found

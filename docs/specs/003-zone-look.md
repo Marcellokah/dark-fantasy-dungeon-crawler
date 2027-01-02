@@ -35,4 +35,4 @@ Az alapstílus: [008](../decisions/008-festett-pixelstilus.md). A zónák: [zone
 - A másik hét zóna.
 
 ## Feladatok
-#28
+#28, kész, a 7. feltétel mérése hiányzik.

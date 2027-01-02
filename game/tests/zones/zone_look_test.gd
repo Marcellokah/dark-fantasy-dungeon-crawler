@@ -1,0 +1,56 @@
+extends GdUnitTestSuite
+## Spec 003: the data of a zone and the textures painted from it.
+
+const LOOKS: Array[String] = ["overgrown_ruins", "gothic_crypt", "bone_chapel"]
+
+
+func test_shipped_looks_have_no_mistakes() -> void:
+	for id: String in LOOKS:
+		assert_array(_load(id).problems()).is_empty()
+
+
+func test_equal_looks_paint_equal_pictures() -> void:
+	var look: ZoneLook = _load("gothic_crypt")
+	var first: SurfacePainter = SurfacePainter.new(look)
+	var second: SurfacePainter = SurfacePainter.new(look)
+	assert_bool(_floor(first, look).get_data() == _floor(second, look).get_data()).is_true()
+	assert_bool(first.carved_band().get_image().get_data() == second.carved_band().get_image().get_data()).is_true()
+	assert_bool(first.carved_shaft().get_image().get_data() == second.carved_shaft().get_image().get_data()).is_true()
+	assert_bool(first.hanging().get_image().get_data() == second.hanging().get_image().get_data()).is_true()
+	assert_bool(first.dirt().get_image().get_data() == second.dirt().get_image().get_data()).is_true()
+
+
+func test_floor_uses_only_the_colors_of_the_zone() -> void:
+	for id: String in LOOKS:
+		var look: ZoneLook = _load(id)
+		var allowed: Dictionary[String, bool] = {look.mortar.to_html(): true}
+		for color: Color in look.floor_tones + look.growth:
+			allowed[color.to_html()] = true
+		var image: Image = _floor(SurfacePainter.new(look), look)
+		var strange: Dictionary[String, bool] = {}
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				var code: String = image.get_pixel(x, y).to_html()
+				if not allowed.has(code):
+					strange[code] = true
+		assert_array(strange.keys()).is_empty()
+
+
+func test_missing_color_is_named() -> void:
+	var look: ZoneLook = _load("bone_chapel").duplicate()
+	look.trim = look.trim.slice(0, 3)
+	assert_array(look.problems()).contains_exactly(["trim needs 4 colors, has 3"])
+
+
+func test_wrong_carving_is_named() -> void:
+	var look: ZoneLook = _load("bone_chapel").duplicate()
+	look.carving = PackedStringArray(["########", "#######", "########", "########", "########", "########", "########"])
+	assert_array(look.problems()).contains_exactly(["carving needs 8 rows, has 7", "carving row 2 needs 8 characters, has 7"])
+
+
+func _load(id: String) -> ZoneLook:
+	return load("res://assets/zones/%s.tres" % id)
+
+
+func _floor(painter: SurfacePainter, look: ZoneLook) -> Image:
+	return painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 20, 0).get_image()

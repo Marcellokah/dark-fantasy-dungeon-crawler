@@ -1,0 +1,25 @@
+class_name CombatAction
+extends Resource
+## The timing and cost of one action: an attack, a roll or a parry. Used by players and enemies.
+## Every action has a windup, an active part and a recovery. For a roll the active part is the time
+## without damage, for a parry it is the time in which it parries.
+
+@export var id: StringName = &""
+@export_range(0.0, 5.0, 0.01, "suffix:s") var windup: float = 0.0
+@export_range(0.0, 5.0, 0.01, "suffix:s") var active: float = 0.0
+@export_range(0.0, 5.0, 0.01, "suffix:s") var recovery: float = 0.0
+## Actions that cost nothing also start at zero stamina.
+@export_range(0.0, 100.0) var stamina_cost: float = 0.0
+## The share of the recovery after which a cancelling action may take over. 1.0 means never early.
+@export_range(0.0, 1.0) var cancel_share: float = 1.0
+## Whether this action may take over during the recovery of another one.
+@export var cancels_recovery: bool = false
+
+
+func duration() -> float:
+	return windup + active + recovery
+
+
+## The moment from which the given action may follow this one.
+func opens_at(next: CombatAction) -> float:
+	return windup + active + recovery * (cancel_share if next.cancels_recovery else 1.0)

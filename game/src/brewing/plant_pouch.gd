@@ -23,3 +23,9 @@ func take(plant: Plant, amount: int = 1) -> bool:
 	_counts[plant] -= amount
 	changed.emit()
 	return true
+
+
+## Loses all of them, as at the end of a run.
+func clear() -> void:
+	_counts.clear()
+	changed.emit()

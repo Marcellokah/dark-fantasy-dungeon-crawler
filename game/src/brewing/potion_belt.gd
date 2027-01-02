@@ -52,6 +52,13 @@ func take(plant: Plant) -> bool:
 	return true
 
 
+## Loses all of them, as at the end of a run.
+func clear() -> void:
+	_slots.clear()
+	selected = null
+	changed.emit()
+
+
 func select_next() -> void:
 	if selected == null:
 		return

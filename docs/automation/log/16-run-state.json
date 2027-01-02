@@ -1,0 +1,22 @@
+{
+  "issue": 16,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 30,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "30 próbarontás egy másolatban, mert más agentek is használták a gépet: 450 s",
+    "teljes teszt két szálon: 284 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:dependency-injection"
+  ]
+}

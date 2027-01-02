@@ -10,14 +10,17 @@ var _moves: WeaponMoves
 var _defender: Defender
 var _runner: ActionRunner
 var _strikes: StrikeTracker
+var _sheet: StatSheet
 ## The enemy of the running riposte, or null.
 var _victim: EnemyBrain = null
 
 
-func _init(moves: WeaponMoves, defender: Defender, runner: ActionRunner) -> void:
+## Without a sheet every strike deals exactly its own damage.
+func _init(moves: WeaponMoves, defender: Defender, runner: ActionRunner, sheet: StatSheet = null) -> void:
 	_moves = moves
 	_defender = defender
 	_runner = runner
+	_sheet = sheet
 	_strikes = StrikeTracker.new(runner)
 	_runner.resolver = _resolve
 
@@ -48,8 +51,9 @@ func settle() -> void:
 			incoming[enemy] = enemy_strike
 			directions[enemy] = targets[enemy]
 	_strikes.end_step()
+	var scale: float = StatSheet.UNSCALED if _sheet == null else _sheet.value(StatModifier.Stat.DAMAGE)
 	for enemy: EnemyBrain in hurt:
-		enemy.receive(strike.damage)
+		enemy.receive(strike.damage * scale)
 	for enemy: EnemyBrain in incoming:
 		if _defender.receive(incoming[enemy].damage, directions[enemy]) == Defender.Result.PARRIED:
 			enemy.make_defenceless()

@@ -55,6 +55,12 @@ func advance(delta: float) -> void:
 			_end(plant)
 
 
+## Ends every effect before its time, as at the end of a run.
+func clear() -> void:
+	for plant: Plant in active():
+		_end(plant)
+
+
 ## Counted from the whole time passed, so the frame rate does not change the sum.
 func _heal(plant: Plant) -> void:
 	var passed: float = 1.0 - _time_left[plant] / plant.potion_seconds

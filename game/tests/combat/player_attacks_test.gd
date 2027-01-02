@@ -107,6 +107,29 @@ func test_the_skeleton_dies_from_four_light_or_two_heavy_attacks(
 	assert_bool(_enemy.is_dead()).is_true()
 
 
+func test_the_damage_value_scales_every_strike(
+		bonus: float, light: int, third: int, heavy: int, riposte: int,
+		test_parameters: Array = [[0.0, 20, 26, 40, 60], [0.25, 25, 33, 50, 75], [0.02, 20, 27, 41, 61]]) -> void:
+	var sheet: StatSheet = StatSheet.new({StatModifier.Stat.DAMAGE: StatSheet.UNSCALED})
+	_attacks = PlayerAttacks.new(MOVES, _defender, _runner, sheet)
+	_meet(_new_enemy(1000), 2.0)
+	# Also when it changes during the run.
+	sheet.add(&"food", [StatModifier.percent(StatModifier.Stat.DAMAGE, bonus)])
+	for i: int in 3:
+		_stamina.spend(-100.0)
+		_attacks.light()
+		_run(1.03 if i == 2 else 0.76)
+	_stamina.spend(-100.0)
+	_attacks.heavy()
+	_run(1.5)
+	_enemy.make_defenceless()
+	_run(1.0)
+	_stamina.spend(-100.0)
+	_attacks.light()
+	_run(1.3)
+	assert_array(_losses).is_equal([light, light, third, heavy, riposte])
+
+
 func test_a_heavy_attack_ends_the_combo() -> void:
 	_attacks.light()
 	_run(0.76)

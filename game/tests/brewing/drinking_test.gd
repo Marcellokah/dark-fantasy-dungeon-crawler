@@ -57,9 +57,18 @@ func test_one_long_step_gives_the_same_as_many_short_ones() -> void:
 
 func test_healing_stops_at_the_maximum() -> void:
 	_health.hit(20.0)
+	# Also in between, not only when the effect ends.
+	var highest: Array[int] = [0]
+	_health.changed.connect(func() -> void: highest[0] = maxi(highest[0], _health.current))
 	_effects.start(_healing)
-	_effects.advance(1.5)
+	for i: int in 14:
+		_effects.advance(0.1)
+		assert_int(_health.current).is_less_equal(100)
+	assert_array(_effects.active()).is_equal([_healing])
 	assert_int(_health.current).is_equal(100)
+	_effects.advance(0.1)
+	assert_int(_health.current).is_equal(100)
+	assert_int(highest[0]).is_equal(100)
 
 
 func test_healing_counts_from_the_raised_maximum() -> void:

@@ -101,7 +101,7 @@ func test_every_zone_has_living_air() -> void:
 		for cloud: ParticleCloud in _clouds(hall):
 			assert_bool(cloud.emitting).is_true()
 		# Something floats through the whole hall, not only beside the fires.
-		var wide: Array[ParticleCloud] = _clouds(hall).filter(func(cloud: ParticleCloud) -> bool: return cloud.visibility_aabb.size.z > ZoneHall.NEAR - ZoneHall.FAR)
+		var wide: Array[ParticleCloud] = _clouds(hall).filter(func(cloud: ParticleCloud) -> bool: return (cloud.process_material as ParticleProcessMaterial).emission_box_extents.z * 2.0 >= ZoneHall.NEAR - ZoneHall.FAR)
 		assert_array(wide).override_failure_message("still air in %s" % id).is_not_empty()
 
 
@@ -128,6 +128,14 @@ func test_every_cauldron_steams() -> void:
 	for bay: int in ZoneHall.BAYS:
 		var side: int = 1 if bay % 2 == 0 else -1
 		assert_bool(_has_cloud_near(hall, Vector3(side * 6.0, 1.4, ZoneHall.bay_z(bay)), ParticleCloud.PUFF)).is_true()
+
+
+func test_moonbeams_leave_an_enemy_visible() -> void:
+	# At 5.0 the lit mist hid everything behind the beams.
+	var beams: Array[Node] = _open("frozen_prison").find_children("*", "SpotLight3D", true, false)
+	assert_int(beams.size()).is_equal(4)
+	for beam: SpotLight3D in beams:
+		assert_float(beam.light_volumetric_fog_energy).is_less_equal(3.0)
 
 
 func test_falling_water_splashes() -> void:

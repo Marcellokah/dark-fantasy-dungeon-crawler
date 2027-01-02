@@ -37,9 +37,17 @@ func test_floor_uses_only_the_colors_of_the_zone() -> void:
 
 
 func test_missing_color_is_named() -> void:
+	var needed: Dictionary[String, int] = {"wall": 4, "floor_tones": 4, "trim": 4, "dirt": 3, "growth": 3, "strands": 1, "leaves": 1}
+	for key: String in needed:
+		var look: ZoneLook = _load("bone_chapel").duplicate()
+		look.set(key, (look.get(key) as PackedColorArray).slice(0, needed[key] - 1))
+		assert_array(look.problems()).contains_exactly(["%s needs %d colors, has %d" % [key, needed[key], needed[key] - 1]])
+
+
+func test_too_many_chandeliers_are_named() -> void:
 	var look: ZoneLook = _load("bone_chapel").duplicate()
-	look.trim = look.trim.slice(0, 3)
-	assert_array(look.problems()).contains_exactly(["trim needs 4 colors, has 3"])
+	look.chandeliers = 4
+	assert_array(look.problems()).contains_exactly(["chandeliers must be 0 to 3, is 4"])
 
 
 func test_wrong_carving_is_named() -> void:

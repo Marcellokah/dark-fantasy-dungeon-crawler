@@ -3,6 +3,7 @@ extends Resource
 ## Everything that makes one zone look different from the others. Tones run from light to dark.
 
 const CARVING_SIZE: int = 8
+const MAX_CHANDELIERS: int = 3
 
 @export var title: String = ""
 @export_group("Surfaces")
@@ -31,12 +32,18 @@ const CARVING_SIZE: int = 8
 @export_range(0, 24) var candle_groups: int = 4
 @export var candle_energy: float = 1.1
 ## Candle wheels hanging over the middle of the hall.
-@export_range(0, 6) var chandeliers: int = 0
+@export_range(0, MAX_CHANDELIERS) var chandeliers: int = 0
 @export var ambient_color: Color = Color.WHITE
 @export var ambient_energy: float = 0.5
 @export var fog_color: Color = Color.BLACK
-## The pale light falling in at the far end.
+@export var fog_density: float = 0.03
+## Dust in the air that makes light beams visible.
+@export var haze_density: float = 0.009
+## Darkness in corners. 0 turns it off.
+@export var corner_shadow: float = 1.2
+## The pale light falling in at the far end. Energy 0 means no such light.
 @export var shaft_color: Color = Color.WHITE
+@export var shaft_energy: float = 14.0
 
 
 ## Names every mistake in the data. Empty when the zone can be built.
@@ -56,4 +63,6 @@ func problems() -> Array[String]:
 	for i: int in carving.size():
 		if carving[i].length() != CARVING_SIZE:
 			found.append("carving row %d needs %d characters, has %d" % [i + 1, CARVING_SIZE, carving[i].length()])
+	if chandeliers < 0 or chandeliers > MAX_CHANDELIERS:
+		found.append("chandeliers must be 0 to %d, is %d" % [MAX_CHANDELIERS, chandeliers])
 	return found

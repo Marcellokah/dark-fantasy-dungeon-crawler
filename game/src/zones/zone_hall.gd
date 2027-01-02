@@ -20,6 +20,8 @@ var _torches: Array[OmniLight3D] = []
 var _flicker: FastNoiseLite = FastNoiseLite.new()
 var _flame_noise: NoiseTexture2D = NoiseTexture2D.new()
 var _clock: float = 0.0
+var _candle_spots: PackedVector3Array = []
+var _plain_meshes: Dictionary[String, BoxMesh] = {}
 var _wall: PaintedMeshBuilder
 var _band: PaintedMeshBuilder
 var _shaft: PaintedMeshBuilder
@@ -56,6 +58,23 @@ func torch_count() -> int:
 	return _torches.size()
 
 
+## Where the candles of the floor and tomb groups stand.
+func candle_spots() -> PackedVector3Array:
+	return _candle_spots
+
+
+## Spreads stones over a wall without overlaps, because overlapping faces flicker.
+static func scatter_stones(rng: RandomNumberGenerator, attempts: int) -> Array[Rect2]:
+	var stones: Array[Rect2] = []
+	for i: int in attempts:
+		var size: Vector2 = Vector2(rng.randi_range(8, 18), rng.randi_range(5, 10)) * TEXEL
+		var at: Vector2 = Vector2(rng.randf_range(FAR, NEAR), rng.randf_range(0.9, 6.0)).snappedf(TEXEL)
+		var stone: Rect2 = Rect2(at, size)
+		if not stones.any(func(other: Rect2) -> bool: return other.intersects(stone, true)):
+			stones.append(stone)
+	return stones
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	for i: int in _torches.size():
@@ -70,15 +89,15 @@ func _build_environment() -> void:
 	env.ambient_light_color = look.ambient_color
 	env.ambient_light_energy = look.ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
-	env.ssao_intensity = 1.2
+	env.ssao_enabled = look.corner_shadow > 0.0
+	env.ssao_intensity = look.corner_shadow
 	env.glow_enabled = true
 	env.glow_intensity = 0.35
 	env.fog_enabled = true
 	env.fog_light_color = look.fog_color
-	env.fog_density = 0.03
+	env.fog_density = look.fog_density
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.009
+	env.volumetric_fog_density = look.haze_density
 	env.volumetric_fog_albedo = look.shaft_color
 	env.volumetric_fog_length = 45.0
 	env.adjustment_enabled = true
@@ -86,9 +105,11 @@ func _build_environment() -> void:
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
+	if look.shaft_energy <= 0.0:
+		return
 	var shaft: SpotLight3D = SpotLight3D.new()
 	shaft.light_color = look.shaft_color
-	shaft.light_energy = 14.0
+	shaft.light_energy = look.shaft_energy
 	shaft.light_volumetric_fog_energy = 5.0
 	shaft.spot_range = 24.0
 	shaft.spot_angle = 15.0
@@ -125,13 +146,14 @@ func _build_walls() -> void:
 		_wall.box(Vector3(0.25, 0.5, length), Vector3(inner - side * 0.125, 0.25, 0), 0.85)
 		_band.box(Vector3(0.1875, 1, length), Vector3(inner - side * 0.09, 4.5, 0), 0.9, true)
 		# A few stones stick out of the old wall.
-		for i: int in 34:
-			var size: Vector3 = Vector3(2, _rng.randi_range(5, 10), _rng.randi_range(8, 18)) * TEXEL
-			_wall.box(size, Vector3(inner - side * TEXEL, _rng.randf_range(0.9, 6.0), _rng.randf_range(FAR, NEAR)).snappedf(TEXEL), _rng.randf_range(0.75, 1.15))
+		for stone: Rect2 in scatter_stones(_rng, 40):
+			var middle: Vector2 = stone.get_center()
+			_wall.box(Vector3(2.0 * TEXEL, stone.size.y, stone.size.x), Vector3(inner - side * TEXEL, middle.y, middle.x), _rng.randf_range(0.75, 1.15))
 		var z: float = NEAR - 3.3
 		while z > FAR + 1.0:
 			_shaft.box(Vector3(0.375, 4, 1), Vector3(inner - side * 0.1875, 2, z), 0.95, true)
 			_band.box(Vector3(0.5, 0.5, 1.25), Vector3(inner - side * 0.25, 0.25, z), 0.9, true)
+			_collider(Vector3(0.375, 4, 1), Vector3(inner - side * 0.1875, 2, z))
 			for card: int in 2:
 				if _rng.randf() < 0.75:
 					_hanging.face(Vector3(inner - side * 0.2, _rng.randf_range(2.6, 5.6), z + _rng.randf_range(-3.6, -1.2)), Vector3.LEFT * side, Vector3.DOWN, Vector2(3, 4))
@@ -143,6 +165,7 @@ func _build_walls() -> void:
 		_band.box(Vector3(HALF_WIDTH * 2.0, 1, 0.1875), Vector3(0, 4.5, z - end * 0.09), 0.9, true)
 		for x: float in [-3.5, -1.5, 1.5, 3.5]:
 			_shaft.box(Vector3(1, 4, 0.375), Vector3(x, 2, z - end * 0.1875), 0.95, true)
+			_collider(Vector3(1, 4, 0.375), Vector3(x, 2, z - end * 0.1875))
 		_collider(Vector3(HALF_WIDTH * 2.0 + 4.0, 12, 1), Vector3(0, 5, z + end * 0.5))
 
 
@@ -184,10 +207,14 @@ func _arch(x: float) -> float:
 
 func _build_tombs() -> void:
 	for i: int in 4:
-		var at: Vector3 = Vector3((-1 if i % 2 == 0 else 1) * 5.9, 0, 11.3 - i * PILLAR_STEP)
+		var at: Vector3 = Vector3((-1 if i % 2 == 0 else 1) * 5.9, 0, _tomb_z(i))
 		_wall.box(Vector3(1.0, 0.75, 2.25), at + Vector3.UP * 0.375, 0.9)
 		_band.box(Vector3(1.1875, 0.25, 2.4375), at + Vector3.UP * 0.875, 1.0, true)
 		_collider(Vector3(1.2, 2.0, 2.45), at)
+
+
+func _tomb_z(index: int) -> float:
+	return 11.3 - index * PILLAR_STEP
 
 
 func _build_candles() -> void:
@@ -195,13 +222,20 @@ func _build_candles() -> void:
 		# Groups stand on the two sides in turn, clear of the walking path.
 		var z: float = lerpf(NEAR - 2.0, FAR + 2.0, (group + 0.5) / look.candle_groups)
 		var center: Vector3 = Vector3((-1 if group % 2 == 0 else 1) * 5.9, 0, z)
+		var nearest: float = INF
 		for tomb: int in 4:
-			if (tomb % 2 == 0) == (center.x < 0.0) and absf(z - (11.3 - tomb * PILLAR_STEP)) < 1.3:
-				center.y = 1.0
-		var wax: PackedVector3Array = []
+			if (tomb % 2 == 0) == (center.x < 0.0) and absf(z - _tomb_z(tomb)) < absf(z - nearest):
+				nearest = _tomb_z(tomb)
+		if absf(z - nearest) < 1.3:
+			center.y = 1.0
 		for i: int in 7:
-			wax.append(center + Vector3(_rng.randf_range(-0.38, 0.38), 0, _rng.randf_range(-0.45, 0.45)))
-		for at: Vector3 in wax:
+			var at: Vector3 = center + Vector3(_rng.randf_range(-0.38, 0.38), 0, _rng.randf_range(-0.45, 0.45))
+			# A candle stands fully on the lid or fully beside the tomb, never over the edge.
+			if center.y > 0.0:
+				at.z = clampf(at.z, nearest - 1.1, nearest + 1.1)
+			elif absf(at.z - nearest) < 1.3:
+				at.z = nearest + signf(z - nearest) * 1.3
+			_candle_spots.append(at)
 			_candle(at, _rng.randi_range(2, 6) * TEXEL)
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = look.torch_color
@@ -277,17 +311,22 @@ func _prepare_flame_noise() -> void:
 
 
 func _plain_box(size: Vector3, at: Vector3, color: Color, glow: float) -> void:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.emission_enabled = glow > 0.0
-	material.emission = color
-	material.emission_energy_multiplier = glow
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	mesh.material = material
+	# Boxes of one color share a mesh, so the engine draws hundreds of candles together.
+	var key: String = "%s %f" % [color.to_html(), glow]
+	if not _plain_meshes.has(key):
+		var material: StandardMaterial3D = StandardMaterial3D.new()
+		material.albedo_color = color
+		material.emission_enabled = glow > 0.0
+		material.emission = color
+		material.emission_energy_multiplier = glow
+		var mesh: BoxMesh = BoxMesh.new()
+		mesh.size = Vector3.ONE
+		mesh.material = material
+		_plain_meshes[key] = mesh
 	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = mesh
+	instance.mesh = _plain_meshes[key]
 	instance.position = at
+	instance.scale = size
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
 

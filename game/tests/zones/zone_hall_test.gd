@@ -19,7 +19,40 @@ func test_light_sources_follow_the_zone() -> void:
 	assert_int(crypt.torch_count()).is_greater(0)
 	var chapel: ZoneHall = _open("bone_chapel")
 	assert_int(chapel.torch_count()).is_equal(0)
-	assert_int(chapel.look.candle_groups).is_greater(crypt.look.candle_groups)
+	assert_int(_candle_lights(chapel)).is_greater(_candle_lights(crypt) * 2)
+	assert_int(chapel.candle_spots().size()).is_greater(crypt.candle_spots().size() * 2)
+
+
+func test_a_zone_can_have_no_falling_light() -> void:
+	var hall: ZoneHall = auto_free(ZoneHall.new())
+	hall.look = (load("res://assets/zones/gothic_crypt.tres") as ZoneLook).duplicate()
+	hall.look.shaft_energy = 0.0
+	add_child(hall)
+	assert_array(hall.find_children("*", "SpotLight3D", true, false)).is_empty()
+	assert_array(_open("gothic_crypt").find_children("*", "SpotLight3D", true, false)).is_not_empty()
+
+
+func test_candles_stand_on_something() -> void:
+	for id: String in SCENES:
+		var hall: ZoneHall = _open(id)
+		await await_physics()
+		for spot: Vector3 in hall.candle_spots():
+			for edge: float in [-0.04, 0.04]:
+				var from: Vector3 = spot + Vector3(0, 3, edge)
+				var hit: Dictionary = hall.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 5.0))
+				assert_float((hit["position"] as Vector3).y).override_failure_message("candle at %s in %s" % [spot, id]).is_equal_approx(spot.y, 0.01)
+		remove_child(hall)
+
+
+func test_wall_stones_never_overlap() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for random_seed: int in 20:
+		rng.seed = random_seed
+		var stones: Array[Rect2] = ZoneHall.scatter_stones(rng, 40)
+		assert_int(stones.size()).is_greater(15)
+		for i: int in stones.size():
+			for other: int in i:
+				assert_bool(stones[i].intersects(stones[other])).is_false()
 
 
 func test_both_players_can_walk_to_the_far_end() -> void:
@@ -36,6 +69,29 @@ func test_both_players_can_walk_to_the_far_end() -> void:
 			body.free()
 
 
+func test_end_walls_stop_the_player() -> void:
+	for id: String in SCENES:
+		var hall: ZoneHall = _open(id)
+		for end: int in [-1, 1]:
+			var body: CharacterBody3D = _walker(hall, Vector3.ZERO)
+			await await_physics()
+			assert_object(body.move_and_collide(Vector3(0, 0, end * 40.0))).is_not_null()
+			assert_float(absf(body.position.z)).is_between(19.0, ZoneHall.NEAR)
+			body.free()
+		remove_child(hall)
+
+
+func test_wall_columns_are_solid() -> void:
+	var hall: ZoneHall = _open("bone_chapel")
+	for side: int in [-1, 1]:
+		var body: CharacterBody3D = _walker(hall, Vector3(0, 0, ZoneHall.NEAR - 3.3))
+		await await_physics()
+		body.move_and_collide(Vector3(side * 20.0, 0, 0))
+		# Column front at 6.625 m, minus the 0.4 m radius of the body.
+		assert_float(absf(body.position.x)).is_less(6.23)
+		body.free()
+
+
 func test_side_walls_stop_the_player() -> void:
 	for id: String in SCENES:
 		var hall: ZoneHall = _open(id)
@@ -50,6 +106,10 @@ func test_side_walls_stop_the_player() -> void:
 func await_physics() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+
+
+func _candle_lights(hall: ZoneHall) -> int:
+	return hall.find_children("*", "OmniLight3D", true, false).filter(func(light: OmniLight3D) -> bool: return not light.shadow_enabled).size()
 
 
 func _open(id: String) -> ZoneHall:

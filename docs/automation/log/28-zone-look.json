@@ -2,16 +2,91 @@
   "issue": 28,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
+  "fix_rounds": 1,
   "failures": [
-    { "round": 0, "found_by": "screenshot", "cause": "engine-api", "what": "a festett felületek kifordítva épültek fel, ezért feketék voltak" },
-    { "round": 0, "found_by": "screenshot", "cause": "visual", "what": "a Csontkápolna közepe gyertyákkal is teljesen sötét volt" },
-    { "round": 0, "found_by": "test", "cause": "test-wrong", "what": "a tömörített normálvektort pontos egyezéssel hasonlította a teszt" }
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "engine-api",
+      "what": "a festett felületek kifordítva épültek fel, ezért feketék voltak"
+    },
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a Csontkápolna közepe gyertyákkal is teljesen sötét volt"
+    },
+    {
+      "round": 0,
+      "found_by": "test",
+      "cause": "test-wrong",
+      "what": "a tömörített normálvektort pontos egyezéssel hasonlította a teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a képernyőpixel tesztje csak a számítást hívta, a node-ot nem, így hibás kódnál is zöld maradt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "hiányzó színre csak egy színlistát nézett a teszt, a végfalat semmi nem védte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "scene-setup",
+      "what": "a fali féloszlopoknak nem volt ütközésük"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a CLAUDE.md Látvány szakasza nem követte a stílusdöntést, a három mélység jelöletlen javaslat volt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "egy gyertya a sírfedél mellett lebegett"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "négy vagy több csillár a termen kívülre került"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "egy síkban átfedő falkövek"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a köd és a fénynyaláb a kódba volt írva"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a gyertyateszt az adatot nézte, nem a megépült fényeket"
+    }
   ],
   "ci_only_failures": [],
   "slow_steps": [],
-  "repeated_manual_steps": ["saját script kellett az FPS méréséhez, másodszor is"],
-  "human_corrections": ["a Hytale-szerű látvány túl tiszta volt"],
-  "rules_broken": ["a godot-prompter skillek nem voltak telepítve ezen a gépen, ezért nem futottak"],
+  "repeated_manual_steps": [
+    "saját script kellett az FPS méréséhez, másodszor is"
+  ],
+  "human_corrections": [
+    "a Hytale-szerű látvány túl tiszta volt"
+  ],
+  "rules_broken": [
+    "a godot-prompter skillek nem voltak telepítve ezen a gépen, ezért nem futottak"
+  ],
   "skills_used": []
 }

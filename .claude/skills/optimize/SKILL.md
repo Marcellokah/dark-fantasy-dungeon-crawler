@@ -15,7 +15,8 @@ description: A feladatnaplókból mintákat keres, és javaslatot tesz a fejlesz
 | lassú lépés | mérés, majd gyorsítótár vagy párhuzamosítás |
 | nem használt skill, szabály | törlés |
 
-4. Jelentés a `docs/automation/optimize/_template.md` alapján, `YYYY-MM-DD.md` néven. A `Naplók:` sorba minden átnézett fájlnév kerüljön be, ettől indul újra a számláló.
-5. Mutasd be a javaslatokat várható haszon szerint. Amit a felhasználó elfogad, külön issue és külön PR, `automation` címkével.
+4. **Skillek.** Nézd át a `docs/automation/third-party.md` listáját, és a forráscsomagok újdonságait a rögzített verzió óta. Az aktuálissá vált skillhez nem kell 2 napló, elég, ha a tervezett munkához szükséges. A nem használtakat javasold törlésre.
+5. Jelentés a `docs/automation/optimize/_template.md` alapján, `YYYY-MM-DD.md` néven. A `Naplók:` sorba minden átnézett fájlnév kerüljön be, ettől indul újra a számláló.
+6. Mutasd be a javaslatokat várható haszon szerint. Amit a felhasználó elfogad, külön issue és külön PR, `automation` címkével.
 
 Nem javasolhatod a tesztek, jogosultságok, jóváhagyások vagy a javítási korlát gyengítését a gyorsaság kedvéért. A `CLAUDE.md` maradjon 80 sor alatt: új szabály mellé keress törölhetőt. Ha nincs elég adat, mondd ki, és ne találj ki javaslatot.

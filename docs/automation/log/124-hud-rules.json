@@ -1,0 +1,21 @@
+{
+  "issue": 124,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 50,
+    "missed": 1
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "50 próbarontás: 361 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:hud-system"
+  ]
+}

@@ -78,6 +78,8 @@ func test_all_allowed_numbers_and_kinds_happen() -> void:
 	var counts: Dictionary[int, bool] = {}
 	var ids: Dictionary[StringName, bool] = {}
 	var groups: Dictionary[int, int] = {1: 0, 2: 0, 3: 0}
+	# The last group takes what is left, so its size varies even without luck. The first does not.
+	var first_groups: Dictionary[int, int] = {1: 0, 2: 0, 3: 0}
 	var opening: Dictionary[StringName, bool] = {}
 	for run_seed: int in 300:
 		var run: RunPlan = RunPlan.new(RUN_RULES, run_seed)
@@ -87,12 +89,14 @@ func test_all_allowed_numbers_and_kinds_happen() -> void:
 			ids[kind.id] = true
 		for size: int in result.group_sizes:
 			groups[size] += 1
+		first_groups[result.group_sizes[0]] += 1
 		opening[EncounterPlan.new(RULES, run).encounter(0, 0, 0, false, 1, _pool()).enemies[0].id] = true
 	assert_array(counts.keys()).contains_exactly_in_any_order([3, 4, 5, 6])
 	assert_array(ids.keys()).contains_exactly_in_any_order([&"one", &"other_one", &"two", &"three"])
 	assert_array(opening.keys()).contains_exactly_in_any_order([&"one", &"other_one"])
 	for size: int in groups:
 		assert_int(groups[size]).override_failure_message("groups of %d" % size).is_greater(50)
+		assert_int(first_groups[size]).override_failure_message("first groups of %d" % size).is_greater(50)
 
 
 func _check(result: Encounter, area: int, column: int, players: int) -> void:

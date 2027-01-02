@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LayoutRules" format=3]
+
+[ext_resource type="Script" path="res://src/rooms/layout_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+first_area = Array[int]([0, 1, 2])
+second_area = Array[int]([0, 1, 2, 3, 4])
+third_area = Array[int]([0, 1, 2, 3, 4, 5])
+smallest = Array[Vector2i]([Vector2i(20, 34), Vector2i(20, 32), Vector2i(26, 32), Vector2i(26, 34), Vector2i(24, 30), Vector2i(26, 32)])
+largest = Array[Vector2i]([Vector2i(28, 40), Vector2i(28, 40), Vector2i(28, 40), Vector2i(28, 40), Vector2i(28, 40), Vector2i(28, 40)])

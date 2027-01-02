@@ -1,0 +1,17 @@
+{
+  "issue": 113,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    { "round": 1, "found_by": "reviewer", "cause": "spec-unclear", "what": "áttörésnél a 6. feltétel szerint csak egy hang szólhat, a 7. szerint a zihálás is indul" },
+    { "round": 1, "found_by": "reviewer", "cause": "spec-unclear", "what": "halálos ütés hangja, zihálás halál után, páncélt érő találat, némítás hatóköre és a menüzene sikertelen indítás után nem volt leírva" },
+    { "round": 1, "found_by": "qa", "cause": "docs", "what": "a 005 táblájában a #44 régi feltételei és függőségei maradtak" }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": ["a szövegjavítást nem a fixer agent, hanem a fő session végezte"],
+  "skills_used": ["idea", "plan"]
+}

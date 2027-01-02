@@ -16,7 +16,7 @@ Nem zene mondja meg, hogy harc van, hanem a kard. Az ütésnek súlya van, a blo
 - A stílus dungeon synth: régi szintetizátor, lo-fi, kazettás hangzás. **(döntés)**
 - Ebben a körben csak a menüzene készül el, mert pihenő, elit és boss még nincs.
 - A menüzene 2 másodperc alatt úszik be. Ha véget ér, 20 másodpercig csak a tűz és a szél szól, utána újrakezdődik.
-- New Game és Continue után a repülés végére elhal. Ha a játékos átugorja a repülést, 0,5 másodperc alatt.
+- New Game és Continue után a repülés végére elhal. Ha a játékos átugorja a repülést, 0,5 másodperc alatt. Repülés közben a zene nem indul újra. Ha a pálya betöltése nem sikerül, a menüvel együtt a zene is visszaúszik.
 - Halálkor és győzelemkor nincs zene.
 
 ### Effektek
@@ -26,12 +26,12 @@ Nem zene mondja meg, hogy harc van, hanem a kard. Az ütésnek súlya van, a blo
 
 | Ki | Hangok |
 |---|---|
-| Játékos | lépés (futás, sprint), gurulás, könnyű és nehéz suhintás, találat csonton, döfés, blokk, hárítás, a védelem áttörése |
+| Játékos | lépés (futás, sprint), gurulás, könnyű és nehéz suhintás, találat csonton, találat a saját páncélján, döfés, blokk, hárítás, a védelem áttörése |
 | Kardos csontváz | lépés, suhintás, nagy ütés suhintása, kibillenés, összeomlás |
 
 - **Karakterhang:** sérüléskor nyögés, halálkor utolsó lélegzet, kifulladáskor zihálás. Szó és ütés közbeni kiáltás nincs. **(döntés)**
-- A zihálás akkor indul, amikor az állóképesség eléri a 0-t, és 30-nál halkul el.
-- Blokkolt vagy kikerült ütésnél nincs nyögés.
+- A zihálás akkor indul, amikor az állóképesség eléri a 0-t, és 30-nál halkul el. Az ütések hangjától független, így áttörésnél is elindul. Halálkor azonnal megszűnik.
+- Halálos ütésnél a nyögés helyett az utolsó lélegzet szól. Blokkolt vagy kikerült ütésnél nincs nyögés.
 
 ### Az ellenfél hangja
 - Az ellenfél támadását külön hangjel nem jelzi előre. **(döntés)** Az előkészület néma, a suhintás a találati idő elején szól. Az időzítést a mozdulatból kell leolvasni.
@@ -44,7 +44,7 @@ Nem zene mondja meg, hogy harc van, hanem a kard. Az ütésnek súlya van, a blo
 - **Helyhez kötött:** minden fáklyának saját, halk ropogása van, 6 méteren belül hallható.
 - A távoli hangok között nincs lépés, csont és fegyver. Ezek mindig valódi ellenfelet jelentenek, a játék nem csapja be a játékost.
 - A kripta minden effektnek kőtermes visszhangot ad.
-- A hangkép **elnémítható:** jelre 1 másodperc alatt elhallgat. Ez lesz a csapda „hirtelen csend” jele ([008](008-room-generation.md), #83).
+- A hangkép **elnémítható:** jelre 1 másodperc alatt minden része elhallgat, a fáklyák és az éppen szóló távoli hang is. Ez lesz a csapda „hirtelen csend” jele ([008](008-room-generation.md), #83).
 - A hangkép a zóna adataihoz tartozik. A többi zónához új adat és hangfájl kell, új kód nem.
 
 ### Keverés és beállítások
@@ -62,16 +62,16 @@ Nem zene mondja meg, hogy harc van, hanem a kard. Az ütésnek súlya van, a blo
 
 ## Elfogadási feltételek
 1. Ha a főmenü megnyílik, akkor a zene 2 másodperc (±0,1) alatt éri el a teljes hangerejét. Ha véget ér, 20 másodperc (±0,5) múlva újraindul.
-2. Ha a játékos a New Game pontot választja, akkor az 5 másodperces repülés végén a zene már nem szól. Ha a repülést átugorja, 0,5 másodperccel később (±0,1) nem szól.
+2. Ha a játékos a New Game pontot választja, akkor az 5 másodperces repülés végén a zene már nem szól. Ha a repülést átugorja, 0,5 másodperccel később (±0,1) nem szól. Ha a pálya nem tölthető be, a menü visszatérte után 2 másodperccel (±0,1) újra teljes hangerővel szól.
 3. Ha a játékos belép a harcterembe, majd meghal vagy győz, akkor közben egyszer sem szól zene.
 4. Ha egy gyakori hang 1000-szer szólal meg, akkor legalább 4 változat fordul elő, egyik sem kétszer egymás után, és a hangmagasság végig 0,95 és 1,05 között van.
-5. Ha egy könnyű ütés eltalálja a csontvázat, akkor abban a fizikai lépésben pontosan 1 találathang indul, 30, 60 és 144 FPS mellett is. Ha nem talál el semmit, csak a suhintás szól.
-6. Ha a játékost ütés éri, akkor sebződésnél a találat és 1 nyögés, blokkolásnál csak a blokk, hárításnál csak a hárítás, áttörésnél csak az áttörés hangja szól. Gurulással kikerült ütésnél egyik sem.
-7. Ha az állóképesség 0-ra csökken, akkor elindul a zihálás. 29-nél még szól, 30-nál elkezd elhalkulni, és 0,5 másodpercen belül vége.
+5. Ha egy könnyű ütés eltalálja a csontvázat, akkor abban a fizikai lépésben pontosan 1 találathang indul, 30, 60 és 144 FPS mellett is. Ha nem talál el semmit, találathang nem szól, csak a suhintás. A zihálásra a 7. feltétel vonatkozik.
+6. Ha a játékost ütés éri, akkor az ütés kimenetelét sebződésnél a páncélt érő találat és 1 nyögés, halálos ütésnél a találat és 1 utolsó lélegzet, blokkolásnál csak a blokk, hárításnál csak a hárítás, áttörésnél csak az áttörés hangja jelzi. Gurulással kikerült ütésnél egyik sem. A zihálásra a 7. feltétel vonatkozik.
+7. Ha az állóképesség 0-ra csökken, akkor elindul a zihálás. 29-nél még szól, 30-nál elkezd elhalkulni, és 0,5 másodpercen belül vége. Ha az állóképesség blokkolt ütéstől lesz 0, akkor is elindul. Ha a játékos meghal, abban a lépésben megszűnik.
 8. Ha a csontváz késleltetett nagy ütést kezd, akkor az 1,10 másodperces előkészület alatt a támadásnak nincs hangja, és a suhintás a találati idő első lépésében indul. A másik két támadásnál ugyanígy.
 9. Ha a csontváz 12 méterre lép, akkor a lépése legfeljebb 24 dB-lel halkabb, mint 1 méterről. 21 méterről nem szól.
 10. Ha a kripta hangképe 10 percig fut rögzített véletlenmaggal, akkor két távoli hang között mindig 8–20 másodperc telik el, a távolságuk 10–25 méter, és egyik sem lépés, csont vagy fegyver.
-11. Ha a hangkép némító jelet kap, akkor 1 másodperc (±0,1) múlva az alap nem szól, és új távoli hang nem indul. Feloldás után visszatér.
+11. Ha a hangkép némító jelet kap, akkor 1 másodperc (±0,1) múlva az alap, a fáklyák és a már szóló távoli hang sem hallható, és új távoli hang nem indul. Feloldás után visszatér.
 12. Ha egy zóna adatában nincs hangkép, akkor a terem hiba nélkül betöltődik, és csend van.
 13. Ha a játékos a Music csúszkát 0%-ra állítja, akkor a zene néma, az effektek hangereje nem változik. Az Effectsnél fordítva. Újraindítás után mindkét érték megmarad.
 14. Ha a beállításfájlban csak a régi fő hangerő van, például 65%, akkor betöltés után a fő hangerő 65%, a Music és az Effects 100%.
@@ -107,6 +107,7 @@ A harcterem a Benőtt romokra épül, a kripta pedig mintaterem ellenfél nélk�
 Jóváhagyás után kell átvezetni:
 - `docs/decisions/`: új döntés a hangzásról. Miért ritka a zene, miért dungeon synth, miért nincs támadásjelző hang, és mit vetettünk el (harci zene, állandó zónazene, kóddal készített effektek).
 - #44: a találat, a blokk, a hárítás és az áttörés hangja ott készül, az itteni szabályok szerint. A harctermet (#43) is érinti.
+- [005](005-combat.md): a #44 feltételei és függőségei a táblázatban.
 - [001](001-main-menu.md): a Settings két új csúszkája, és hogy a menüben már szól zene.
 - `docs/automation/third-party.md`: az `audio-design` skill feltétele teljesült, de a telepített `godot-prompter:audio-system` elég.
 

@@ -2,8 +2,15 @@
   "issue": 110,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "docs",
+      "what": "a README mappalistája még négy külső skillt írt kettő helyett"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

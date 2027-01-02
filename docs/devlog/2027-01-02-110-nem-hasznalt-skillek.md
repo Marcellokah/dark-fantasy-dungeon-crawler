@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** 31 feladatnapló egyikében sem szerepeltek, a leírásuk mégis minden munkamenetbe bekerült. A termek szabályokból épülnek, a felületeket kód festi, ezért a feladatuk eddig nem jött elő. A `third-party.md` leírja, mikor lehet rájuk újra szükség.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a review után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** a README mappalistája még négy külső skillt említett, most kettőt ír.
 
 **Ismert hiányok:** nincs.
 

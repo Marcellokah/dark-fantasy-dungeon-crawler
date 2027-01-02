@@ -27,11 +27,24 @@
       "found_by": "reviewer",
       "cause": "performance",
       "what": "a két nagyobb kőkép kb. 110 ms-mal lassítja a menü megnyitását, a #62 és a #63 kezeli"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a mintákat őrző teszt a hangolható adatfájlra épül, ártatlan hangolástól is elbukna, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlog QA-sora helykitöltő volt"
     }
   ],
   "ci_only_failures": [],
   "slow_steps": [
-    "a teszt első változata minden csúcspontra külön ellenőrzést futtatott, 45 ezer hibasort írt, és túllépte a 200 másodpercet"
+    "a teszt első változata minden csúcspontra külön ellenőrzést futtatott, 45 ezer hibasort írt, és túllépte a 200 másodpercet",
+    "két teljes QA-kör és egy javító agent, együtt kb. 15 perc"
   ],
   "repeated_manual_steps": [
     "a repülés képeit, a zónák ujjlenyomatát és a kép színét megint külön szkripttel kellett mérni"

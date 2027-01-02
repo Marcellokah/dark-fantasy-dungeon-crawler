@@ -10,11 +10,16 @@ Dátum: 2027-01-02
 - A hegyek és a katedrális formája nem változott, csak a csarnok új. A keskeny ablakok maradtak festetlenek, mert sötét résnek kell látszaniuk.
 - A kövek mérete és a felületek fényereje `JAVASLAT` jelölésű.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a QA-kör eredménye a review után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör elbukott, a 2. átment.
+- A fekete kapu ködmentes volt, ezért a tűztől nézve fekete kockának látszott a lovag mellett. Most távolról beleolvad a párába, és repülés közben fokozatosan sötétedik el.
+- A távoli kő új képe véletlenül megváltoztatta a fa, a fű és a felszerelés mintáját. Visszakapták a régit.
+- Teszt került a hegyek és a viadukt felületére is.
 
 Fejlesztés közben a saját teszt fogta meg, hogy a domb teteje a csarnok padlója fölé ért, ezért a kapu alsó felében kő látszott. A padló feljebb került.
 
 **Ismert hiányok:**
+- #62: ha valaki átállítja a menü kőmintájának alapértékeit, egy teszt hiba nélkül is pirosra vált.
+- #62, #63: a menü megnyitása kb. 0,1 másodperccel lassabb lett a két nagy kőkép miatt.
 - A kamera még nem repül át a kapun (#63).
 - A lovag, a kard, a farönk és a tűz kövei még a régi felületet viselik (#62).
 - Radeon 680M-en nincs sebességmérés (#63).

@@ -3,7 +3,14 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "minor: a devlog szerint minden szöveg egy fájlban van, de a ritkaságok és értékek neve a game_item.gd-ben áll; a mondat javítva"
+    }
+  ],
   "trial_breaks": {
     "total": 38,
     "missed": 0

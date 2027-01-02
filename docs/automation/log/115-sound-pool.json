@@ -1,0 +1,76 @@
+{
+  "issue": 115,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 2,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "major",
+      "cause": "engine-api",
+      "what": "közeli térbeli hangnál a halkítás nem hallatszott, a hang a végén elvágódott"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer, qa",
+      "severity": "major",
+      "cause": "engine-api",
+      "what": "szünet közben a lejátszó elfelejtette a szóló hangokat, így a 32-es határ és a stop_all is elromlott"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "a halkítás tesztje csak a végét nézte, a menetét nem"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "a koszolás tesztje kikapcsolt effekttel is zöld volt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "az AudioListener3D ágat semmi nem tesztelte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "severity": "minor",
+      "cause": "logic",
+      "what": "üres változatnál a lejátszó node sosem szabadult fel"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "severity": "major",
+      "cause": "logic",
+      "what": "az előző javítás miatt teli lejátszónál ugyanaz a változat kétszer egymás után szólhatott"
+    },
+    {
+      "round": 2,
+      "found_by": "build",
+      "severity": "minor",
+      "cause": "test-wrong",
+      "what": "a halkítás tesztje terhelt gépen időzítés miatt elbukott"
+    }
+  ],
+  "trial_breaks": {
+    "total": 25,
+    "missed": 1
+  },
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:audio-system"
+  ]
+}

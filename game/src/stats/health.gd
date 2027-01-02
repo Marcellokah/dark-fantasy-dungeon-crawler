@@ -43,6 +43,17 @@ func hit(raw: float) -> int:
 	return lost
 
 
+## Gives back health up to the maximum. Returns the health actually gained. Never revives the dead.
+func heal(amount: int) -> int:
+	if current <= 0:
+		return 0
+	var gained: int = clampi(amount, 0, maximum() - current)
+	if gained > 0:
+		current += gained
+		changed.emit()
+	return gained
+
+
 ## Back to the maximum at once.
 func refill() -> void:
 	current = maximum()

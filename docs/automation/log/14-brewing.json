@@ -1,0 +1,35 @@
+{
+  "issue": 14,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, a #16-ra marad: a test_healing_stops_at_the_maximum csak a hatás végén mér, közben a túllépést nem fogja meg",
+      "deferred_to": 16
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "minor: a devlog nem írta, hogy a 23. feltétel parázsos része hiányzik; pótolva"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "49 próbarontás 3 párhuzamos másolatban: 389 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:resource-pattern"
+  ],
+  "trial_breaks": {
+    "total": 48,
+    "missed": 1
+  }
+}

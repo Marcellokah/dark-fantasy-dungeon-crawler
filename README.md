@@ -109,7 +109,7 @@ A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a review szabá
 ```text
 CLAUDE.md            közös szabályok Claude-nak
 .claude/agents/      qa, reviewer, fixer
-.claude/skills/      a fenti parancsok és négy külső skill
+.claude/skills/      a fenti parancsok és két külső skill
 .claude/hooks/       tiltott műveletek, munkamenet-indítás
 .github/             CI, human-gate, sablonok
 docs/                dokumentáció és forgatókönyv

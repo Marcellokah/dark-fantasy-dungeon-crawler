@@ -199,7 +199,7 @@ Ha ezek készen vannak, az új zóna adatfájl, nem új kód.
 | #76 | a harc menete, visszatérés és csapda szabályai | 13, 14, 16 | #71, #72 | – |
 | #77 | a terem felépítése 3D-ben a zóna látványával | 12 | #74 | `room.tscn` |
 | #78 | faragott ajtó, jelek és a két játékos szabálya | 17 | #70, #72 | `room_door.tscn` |
-| #79 | végigjátszható futam szobáról szobára | 23, 24 | #75, #76, #77, #78, #41, #42, #43, több ellenfél elleni harc | `run.tscn`, `main_menu.tscn` |
+| #79 | végigjátszható futam szobáról szobára | 23, 24 | #75, #76, #77, #78, #41, #42, #43, #151, több ellenfél elleni harc | `run.tscn`, `chain_lift.tscn` |
 | #80 | a véroltár és az átkok szabályai | 19, 20 | #14, #16 | – |
 | #81 | a véroltár és az elátkozott láda terme | – | #80, #78, #77, #75, #41 | `blood_altar.tscn`, `cursed_chest.tscn` |
 | #82 | a csapdaszoba | – | #78, #77, #75, #41 | `gauntlet.tscn` |

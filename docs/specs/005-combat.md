@@ -108,7 +108,7 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 
 ### A terem, halál és győzelem
 - A harctér Marcell Benőtt romok mintatermére épül (003-as specifikáció), külön jelenetben, hogy az övé ne változzon. Amíg az nincs a mainben, egyszerű próbaterem helyettesíti.
-- A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt.
+- A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt. A hub elkészülte után mindkettő a hubba visz, és halál vagy győzelem után is a hub jön ([011](011-hub.md)).
 - A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol. A sávok kinézete és elhalványulása a [010](010-hud.md)-ben van.
 - Halálkor „YOU DIED” felirat, 3 másodperc múlva a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
 - Győzelemkor „VICTORY” felirat, és Enterrel, kontrolleren az A gombbal újrakezdhető.

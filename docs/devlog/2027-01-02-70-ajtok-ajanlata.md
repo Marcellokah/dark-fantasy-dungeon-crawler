@@ -9,7 +9,7 @@ Dátum: 2027-01-02
 - A zóna elitjeit a hívó adja meg, mert elit még nincs a játékban.
 - A #69-ből hiányzó két teszt is elkészült: a zónaajtók, illetve a kezdő zóna és az első sorrend függetlensége.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés még nem futott le.
+**Mit vett észre a QA, és hogyan javítottuk:** mindkét átnézés elsőre PASS lett. A QA 90 000 ajtópáron nem talált szabálysértést, de négy helyen hiányzott teszt: a szobák, a területek, a nehéz oldal és a növénycsere véletlenének függetlenségére. Ezeket a #71 pótolja.
 
 **Ismert hiányok:** a játékban még semmi sem használja. Az ajtó modellje és a jelei a #78, a tényleges jutalom a #75 része. Az elit szoba ajtója nem mond tárgyat és növényt, mert a jutalma kötött.
 

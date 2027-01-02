@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RunRules" format=3]
+
+[ext_resource type="Script" path="res://src/run/run_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+area_orders = PackedStringArray("NNRENNRB", "NNRNENRB", "NNRNNERB", "NNNRENRB", "NNNRNERB")
+upper_zones = Array[StringName]([&"overgrown_ruins", &"sunken_canals", &"hungry_kitchens"])
+middle_zones = Array[StringName]([&"gothic_crypt", &"burnt_library", &"frozen_prison"])
+lower_zones = Array[StringName]([&"bone_chapel", &"blind_mine", &"root_heart"])

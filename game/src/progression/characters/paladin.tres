@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/progression/named_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="sword_and_shield"]
+script = ExtResource("2")
+id = &"sword_and_shield"
+display_name = "Sword and Shield"
+
+[sub_resource type="Resource" id="mace"]
+script = ExtResource("2")
+id = &"mace"
+display_name = "Mace"
+
+[sub_resource type="Resource" id="greathammer"]
+script = ExtResource("2")
+id = &"greathammer"
+display_name = "Greathammer"
+
+[sub_resource type="Resource" id="shield_charge"]
+script = ExtResource("2")
+id = &"shield_charge"
+display_name = "Shield Charge"
+
+[sub_resource type="Resource" id="hallowed_ground"]
+script = ExtResource("2")
+id = &"hallowed_ground"
+display_name = "Hallowed Ground"
+
+[sub_resource type="Resource" id="oath"]
+script = ExtResource("2")
+id = &"oath"
+display_name = "Oath"
+
+[sub_resource type="Resource" id="judgement"]
+script = ExtResource("2")
+id = &"judgement"
+display_name = "Judgement"
+
+[resource]
+script = ExtResource("1")
+id = &"paladin"
+display_name = "Paladin"
+base_health = 120.0
+base_stamina = 100.0
+weapons = Array[ExtResource("2")]([SubResource("sword_and_shield"), SubResource("mace"), SubResource("greathammer")])
+skills = Array[ExtResource("2")]([SubResource("shield_charge"), SubResource("hallowed_ground"), SubResource("oath"), SubResource("judgement")])

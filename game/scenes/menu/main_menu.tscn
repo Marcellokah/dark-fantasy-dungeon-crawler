@@ -96,6 +96,22 @@ layout_mode = 2
 size_flags_horizontal = 0
 step = 5.0
 
+[node name="MusicLabel" type="Label" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+
+[node name="Music" type="HSlider" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+step = 5.0
+
+[node name="EffectsLabel" type="Label" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+
+[node name="Effects" type="HSlider" parent="Interface/Screen/Margin/Column/Options"]
+layout_mode = 2
+size_flags_horizontal = 0
+step = 5.0
+
 [node name="Fullscreen" type="Button" parent="Interface/Screen/Margin/Column/Options"]
 layout_mode = 2
 alignment = 0

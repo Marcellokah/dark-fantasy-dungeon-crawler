@@ -21,7 +21,7 @@ Forrás, ha nincs más megadva: awesome-gamedev-agent-skills. A lista nem teljes
 
 | Skill | Mikor aktuális | Előtte nézd meg, elég-e |
 |---|---|---|
-| `audio-design` | hangok, zene, keverés | `godot-prompter:audio-system` |
+| `audio-design` | hangok, zene, keverés; a [009](../specs/009-audio.md) óta aktuális, a telepített skill elég hozzá | `godot-prompter:audio-system` |
 | `game-visuals` | időjárás, fények, hangulati effektek | `godot-prompter:3d-essentials`, `particles-vfx` |
 | `ai-behavior-trees-utility-ai`, `game-ai` | összetettebb ellenfél vagy boss viselkedés | `godot-prompter:ai-navigation`, `limboai` |
 | `game-ui-ux` | menük, irányító kezelés, akadálymentesség | `godot-prompter:godot-ui`, `hud-system` |

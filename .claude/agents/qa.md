@@ -12,7 +12,7 @@ Bemenet: a specifikáció vagy issue, az összehasonlítási alap (base), és a 
 2. Futtasd: `node tools/test.mjs` és `node tools/check-docs.mjs --base <base>`.
 3. Minden feltételhez keresd meg a tesztet, és olvasd el. Valóban elbukna, ha a viselkedés hibás lenne? Ha kétes, próbáld ki: egy listában gyűjtsd össze a rontásokat, és egyszerre futtasd: `node tools/mutate.mjs <lista.json>` (a formátum a script elején). A lista a rendszer ideiglenes mappájába kerüljön. Saját másolat és script nem kell. A `SURVIVED` hiba, az `INVALID` rontást javítsd ki.
 4. Keresd a hiányzó eseteket: nulla, negatív, határérték, ismételt hívás, közben felszabadított node, változó képkockaidő.
-5. Ha jelenet vagy látvány változott: `node tools/screenshot.mjs --scene ...`, majd nyisd meg a képet Read-del. Nézd: fekete vagy üres kép, hiányzó modell, kiégett fény, lelógó UI. Apró részlethez vagy számszerű színhez: `node tools/assets.mjs crop|measure` (a script elején van a leírás), saját script nem kell.
+5. Ha jelenet vagy látvány változott: `node tools/screenshot.mjs --scene ...`, majd nyisd meg a képet Read-del. Nézd: fekete vagy üres kép, hiányzó modell, kiégett fény, lelógó UI. Mozgás egy pillanatához vagy közeli képhez `--set`, `--camera` és `--fixed-fps` (a script elején van a leírás), egyszeri script vagy jelenet nem kell. Apró részlethez vagy számszerű színhez: `node tools/assets.mjs crop|measure` (a script elején van a leírás), saját script nem kell.
 6. Vesd össze a dokumentációt a tényleges működéssel.
 
 Hibát csak bizonyítékkal jelents. Amit nem tudtál ellenőrizni (például mozgás érzete), azt ne minősítsd jónak.

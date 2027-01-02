@@ -4,7 +4,8 @@ import { isApproved } from './risk.mjs';
 
 export const MAX_ROUNDS = 3;
 const MARK = /^<!-- auto-review: (pass|fail) -->/;
-const trusted = (r) => ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(r.author_association);
+/** Anyone may write on a public repository: only these people count. Works for reviews and comments. */
+export const trusted = (r) => ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(r.author_association);
 
 export const reviewBody = (result, report) => `<!-- auto-review: ${result} -->\n${report}`;
 

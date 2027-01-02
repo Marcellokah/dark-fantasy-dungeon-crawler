@@ -1,0 +1,71 @@
+{
+  "issue": 108,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 2,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "environment",
+      "what": "a gh issue view --comments nem terminálban csak a megjegyzéseket írja ki, a feladatot nem"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az issue-t olvasó kódot egy teszt sem védte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "logic",
+      "what": "az automerge nem ellenőrizte a naplót a beírás előtt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "kívülálló megjegyzése is beírt hibának vagy feladatnak számított"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "az automerge nem nézte, hogy a PR nyitott-e"
+    },
+    {
+      "round": 1,
+      "found_by": "qa+reviewer",
+      "cause": "spec-unclear",
+      "what": "lezárt célfeladatnál akkor is megállt, ha már minden be volt írva"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "ugyanazt a naplót egy futásban kétszer írta be"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "environment",
+      "what": "a /build új parancsa nem mutatta a feladat felelősét és állapotát"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a törölt napló tesztje átnevezést vizsgált törlés helyett"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [
+    "a javítást nem a fixer agent végezte, mert az a tools és a .claude mappát nem módosíthatja"
+  ],
+  "skills_used": [],
+  "trial_breaks": "a mutate.mjs csak játékkódot ront, ez a változtatás eszközkód"
+}

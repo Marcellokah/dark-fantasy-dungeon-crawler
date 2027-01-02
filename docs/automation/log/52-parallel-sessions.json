@@ -2,8 +2,21 @@
   "issue": 52,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a hibás vagy félbeszakadt importot senki nem vette észre"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a /build a saját új ágát másik sessionnek nézhette"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [],

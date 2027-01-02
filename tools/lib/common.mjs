@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,26 +32,30 @@ export function findGodot() {
 }
 
 /**
- * Runs Godot and captures its output. A hang is killed and reported as a failure.
  * A fresh worktree has no import cache: without it scripts and textures do not load, so it is made first.
+ * start(args) runs Godot. The class list is written at the end of an import, an empty folder is not enough.
  */
+export async function ensureImported(start, game = GAME) {
+  const cache = join(game, '.godot');
+  if (existsSync(join(cache, 'global_script_class_cache.cfg'))) return;
+  const made = await start(['--headless', '--path', game, '--import']);
+  if (made.code === 0) return;
+  // A half-made cache would hide the problem from the next run.
+  rmSync(cache, { recursive: true, force: true, maxRetries: 5 });
+  throw new Error(`The first import failed (exit ${made.code}${made.timedOut ? ', timeout' : ''}):\n${made.out.trim().slice(-2000)}`);
+}
+
+/** Runs Godot and captures its output. A hang is killed and reported as a failure. */
 export async function runGodot(args, options = {}) {
-  if (!args.includes('--import') && !existsSync(join(GAME, '.godot'))) {
-    const made = await startGodot(['--headless', '--path', GAME, '--import']);
-    if (made.code !== 0) {
-      // A half-made cache would hide the problem from the next run.
-      rmSync(join(GAME, '.godot'), { recursive: true, force: true, maxRetries: 5 });
-      throw new Error(`The first import failed (exit ${made.code}${made.timedOut ? ', timeout' : ''}):\n${made.out.trim().slice(-2000)}`);
-    }
-  }
+  if (!args.includes('--import')) await ensureImported(startGodot);
   return startGodot(args, options);
 }
 
-function startGodot(args, { timeoutMs = 120_000 } = {}) {
+function startGodot(args, { timeoutMs = 120_000, env = {} } = {}) {
   const bin = findGodot();
   if (!bin) throw new Error(`Godot ${GODOT_VERSION} not found. Set GODOT_BIN or run: node tools/doctor.mjs`);
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { cwd: ROOT });
+    const p = spawn(bin, args, { cwd: ROOT, env: { ...process.env, ...env } });
     let out = '';
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; p.kill('SIGKILL'); }, timeoutMs);
@@ -63,6 +67,15 @@ function startGodot(args, { timeoutMs = 120_000 } = {}) {
       resolve({ code: timedOut ? -1 : code, timedOut, out: out.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '') });
     });
   });
+}
+
+/** Where Godot keeps user:// (APPDATA on Windows, XDG_DATA_HOME on Linux). */
+export const userDataEnv = (dir) => ({ APPDATA: dir, XDG_DATA_HOME: dir });
+
+/** Runs Godot with a user:// folder of its own, so saves and settings of two runs never meet. */
+export function runWithOwnUserData(args, dir, options = {}) {
+  mkdirSync(dir, { recursive: true });
+  return runGodot(args, { ...options, env: userDataEnv(dir) });
 }
 
 export function option(name, fallback = undefined) {

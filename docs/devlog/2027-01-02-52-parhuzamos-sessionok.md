@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** egyszerre több feladat készülhet, például Danifeka harca mellett a zónák és a mentés. Az import a közös Godot-indítóban van, így minden eszközre érvényes, nem kell külön előkészítő lépés.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a QA-kör után kerül ide.
+**Mit vett észre a QA, és hogyan javítottuk:** a hibás vagy félbeszakadt importot senki nem vette észre. A `/build` a saját, frissen létrehozott ágát másik sessionnek nézhette volna. Mindkettő javítva, az importra teszt is van.
 
 **Ismert hiányok:** a `/build` csak a helyi és a feltöltött ágakat látja. Ha két gépen egyszerre kezdődik ugyanaz az issue, azt az issue felelőse jelzi.
 

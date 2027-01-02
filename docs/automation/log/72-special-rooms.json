@@ -27,6 +27,12 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a fülke és a csapda függetlenségét nem mérte teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "két megjegyzés és a devlog többet állított a csapdák eloszlásáról a mértnél (minor, a kódban a #74 javítja)"
     }
   ],
   "ci_only_failures": [],

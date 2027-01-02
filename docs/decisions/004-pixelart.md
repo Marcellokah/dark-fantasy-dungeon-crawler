@@ -1,6 +1,6 @@
 # 004: Pixelart a low poly helyett
 Dátum: 2027-01-01 · Döntötte: a projektgazda
-Részben leváltotta: [008](008-festett-pixelstilus.md), a Hytale-minta helyett festett stílus.
+Részben leváltotta: [009](009-festett-pixelstilus.md), a Hytale-minta helyett festett stílus.
 
 **Helyzet:** az első kripta prototípus low poly stílusban készült.
 

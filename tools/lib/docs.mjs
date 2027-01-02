@@ -53,13 +53,14 @@ export function docProblems(root) {
 
 /** What a PR must document, judged by what it changes. Every new entry carries a real issue number. */
 export function missingDocs(files) {
-  const added = (re) => files.filter((f) => ['added', 'renamed'].includes(f.status) && re.test(f.path)).map((f) => f.path);
-  const devlogs = added(/^docs\/devlog\/\d{4}-\d{2}-\d{2}-.+\.md$/);
-  const logs = added(/^docs\/automation\/log\/.+\.json$/);
+  const paths = (statuses, re) => files.filter((f) => statuses.includes(f.status) && re.test(f.path)).map((f) => f.path);
+  const devlog = /^docs\/devlog\/(?!_)[^/]+\.md$/;
+  const log = /^docs\/automation\/log\/.+\.json$/;
   const out = [];
-  if (!devlogs.length) out.push('new docs/devlog/YYYY-MM-DD-<issue>-<name>.md is missing');
-  if (!logs.length && files.some((f) => /^game\/(src|scenes|assets)\//.test(f.path))) out.push('new docs/automation/log/<issue>-<name>.json is missing');
-  const unnumbered = [...devlogs.filter((p) => !/\/\d{4}-\d{2}-\d{2}-[1-9]\d*-/.test(p)), ...logs.filter((p) => !/\/[1-9]\d*-[^/]+$/.test(p))];
+  if (!paths(['added'], devlog).length) out.push('new docs/devlog/YYYY-MM-DD-<issue>-<name>.md is missing');
+  if (!paths(['added'], log).length && files.some((f) => /^game\/(src|scenes|assets)\//.test(f.path))) out.push('new docs/automation/log/<issue>-<name>.json is missing');
+  const named = ['added', 'renamed'];
+  const unnumbered = [...paths(named, devlog).filter((p) => !/\/\d{4}-\d{2}-\d{2}-[1-9]\d*-/.test(p)), ...paths(named, log).filter((p) => !/\/[1-9]\d*-[^/]+$/.test(p))];
   out.push(...unnumbered.map((p) => `${p}: the name needs a real issue number`));
   return out;
 }

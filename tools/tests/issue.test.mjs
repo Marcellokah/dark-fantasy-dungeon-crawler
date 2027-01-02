@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { ROOT } from '../lib/common.mjs';
 import { docProblems, missingDocs } from '../lib/docs.mjs';
 import { issueProblem } from '../lib/issue.mjs';
 import { gateDecision } from '../lib/risk.mjs';
@@ -31,6 +33,11 @@ test('new documents carry the issue number', () => {
   assert.match(missingDocs([...good, { path: 'docs/automation/log/0-c.json', previous: 'docs/automation/log/12-c.json', status: 'renamed' }]).join(), /0-c\.json/);
   assert.deepEqual(missingDocs([...good, { path: 'docs/devlog/2027-01-01-0-old.md', status: 'modified' }, ...added('docs/devlog/_new.md', 'docs/automation/log/README.md')]), [], 'old files and templates stay allowed');
 });
+test('a badly named or renamed devlog does not count as documentation', () => {
+  const good = { path: 'docs/devlog/2027-01-01-12-a.md', status: 'added' };
+  assert.match(missingDocs([good, { path: 'docs/devlog/0-x.md', status: 'added' }]).join(), /0-x\.md/);
+  assert.match(missingDocs([{ ...good, previous: 'docs/devlog/2027-01-01-12-b.md', status: 'renamed' }]).join(), /devlog.* is missing/);
+});
 test('a task log names the same issue as its file', () => {
   const root = mkdtempSync(join(tmpdir(), 'issue-'));
   const dir = join(root, 'docs/automation/log');
@@ -54,4 +61,23 @@ test('the gate needs an issue even when approved or low risk', () => {
   for (const risk of [low, high]) for (const approved of [true, false]) assert.equal(state(risk, approved, 'no issue'), 'failure');
   assert.equal(gateDecision({ risk: high, approved: true, noIssue: 'no issue' }).description, 'no issue');
   assert.match(gateDecision({ risk: high, approved: false, noIssue: null }).description, /scene changed/);
+});
+test('gate.mjs posts a failure for an approved PR without an issue', () => {
+  const run = (title) => {
+    const pr = { title, labels: [], changed_files: 1, user: { login: 'a' }, head: { sha: 'abc' } };
+    const answers = { pr, files: [{ filename: 'tools/gate.mjs', status: 'modified' }], reviews: [{ user: { login: 'b' }, state: 'APPROVED', commit_id: 'abc', author_association: 'COLLABORATOR' }] };
+    const mock = `const a = ${JSON.stringify(answers)};
+      globalThis.fetch = async (url, init = {}) => {
+        if (init.method === 'POST') { console.log('POSTED ' + JSON.parse(init.body).state); return new Response('{}'); }
+        if (url.includes('/issues/')) return url.endsWith('/7') ? new Response('{}') : new Response('', { status: 404 });
+        const list = url.includes('/files') ? a.files : url.includes('/reviews') ? a.reviews : null;
+        return new Response(JSON.stringify(list ? (/[?&]page=([2-9])/.test(url) ? [] : list) : a.pr));
+      };`;
+    const env = { ...process.env, GH_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', PR: '1', GITHUB_SERVER_URL: 'https://example.test', GITHUB_RUN_ID: '1', GITHUB_STEP_SUMMARY: '' };
+    const result = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, join(ROOT, 'tools/gate.mjs')], { env, encoding: 'utf8' });
+    return /POSTED (\w+)/.exec(result.stdout)?.[1] ?? result.stderr;
+  };
+  assert.equal(run('feat: a (#7)'), 'success');
+  assert.equal(run('feat: a'), 'failure');
+  assert.equal(run('feat: a (#8)'), 'failure');
 });

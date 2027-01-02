@@ -411,6 +411,64 @@ func test_error_messages_are_english() -> void:
 	assert_str(_message()).is_equal("The settings could not be saved.")
 
 
+@warning_ignore("unused_parameter")
+func test_launch_carries_the_camera_through_the_gate(continued: bool, test_parameters: Array = [[false], [true]]) -> void:
+	if continued:
+		SaveGame.new(SAVE).create(LEVEL)
+	_open()
+	var camera: Camera3D = _menu.get_node("World/Camera")
+	await _draw_frame()
+	assert_float(camera.global_position.distance_to(MenuCamera.PLACES[0])).is_less(0.5)
+	_key(KEY_ENTER)
+	assert_float(_fly()).is_equal_approx(_menu.continue_flight if continued else _menu.new_game_flight, 0.1)
+	# The camera moves itself, after the menu told it how far the flight is.
+	await _draw_frame()
+	var gate: Vector3 = camera.global_position - MenuBackdrop.CATHEDRAL
+	assert_float(gate.z).is_less(-3.0)
+	assert_float(absf(gate.x)).is_less(3.0)
+	assert_float(gate.y).is_between(0.0, 10.0)
+
+
+func test_picture_is_clear_in_flight_and_black_after_the_fade() -> void:
+	_open()
+	var fade: ColorRect = _menu.get_node("Interface/Fade")
+	_key(KEY_ENTER)
+	_step(2.5)
+	assert_float(fade.color.a).is_equal(0.0)
+	_step(2.5)
+	_step(0.25)
+	assert_float(fade.color.a).is_between(0.3, 0.7)
+	_step(0.3)
+	assert_array(_opened).is_equal([LEVEL])
+	assert_that(fade.color).is_equal(Color.BLACK)
+	assert_float(fade.modulate.a * fade.self_modulate.a).is_equal(1.0)
+	assert_bool(fade.is_visible_in_tree()).is_true()
+	assert_bool(fade.get_global_rect().encloses(fade.get_viewport_rect())).is_true()
+
+
+func test_flame_is_painted_solid_by_its_shader() -> void:
+	_open()
+	var flames: Array[Node] = _menu.screen.find_children("*", "MenuFlame", true, false)
+	assert_array(flames).is_not_empty()
+	for node: Node in flames:
+		var flame: MenuFlame = node
+		assert_float(flame.color.a * flame.modulate.a * flame.self_modulate.a).is_equal(1.0)
+		# The shader multiplies its own colors with this one, so a dark one hides the flame too.
+		assert_float(flame.color.get_luminance()).is_greater(0.9)
+		var material: ShaderMaterial = flame.material as ShaderMaterial
+		assert_object(material).is_not_null()
+		if material == null:
+			continue
+		assert_str(material.shader.resource_path).is_equal("res://src/menu/menu_flame.gdshader")
+		assert_that(material.get_shader_parameter(&"texels")).is_equal(Vector2(MenuFlame.TEXELS))
+
+
+func _draw_frame() -> void:
+	# The signal comes before the nodes are processed, so the second one proves that they were.
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
 func _all_texts() -> Array[String]:
 	var texts: Array[String] = []
 	for control: Node in _menu.screen.find_children("*", "Control", true, false):

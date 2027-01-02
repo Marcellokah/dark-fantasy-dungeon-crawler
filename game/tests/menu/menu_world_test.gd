@@ -54,6 +54,23 @@ func test_fire_throws_sparks_and_smokes() -> void:
 	var motion: ParticleProcessMaterial = (smoke[0] as GPUParticles3D).process_material
 	assert_bool(motion.turbulence_enabled).is_false()
 	assert_float(motion.gravity.y).is_greater_equal(0.0)
+	assert_vector(motion.direction).is_equal(Vector3.UP)
+	assert_float(motion.spread).is_less_equal(30.0)
+
+
+func test_fire_lights_the_camp() -> void:
+	var fire: Campfire = _open(self).get_node("World/Campfire")
+	var lights: Array[Node] = fire.find_children("*", "OmniLight3D", true, false)
+	assert_int(lights.size()).is_equal(1)
+	var light: OmniLight3D = lights[0]
+	assert_bool(light.is_visible_in_tree()).is_true()
+	assert_float(light.omni_range).is_greater_equal(8.0)
+	# Even its weakest flicker is bright.
+	var weakest: float = INF
+	for i: int in 200:
+		fire._process(0.05)
+		weakest = minf(weakest, light.light_energy)
+	assert_float(weakest).is_greater(3.0)
 
 
 func test_ash_drifts_over_the_whole_cliff() -> void:
@@ -97,6 +114,45 @@ func test_light_and_air_are_never_blue() -> void:
 	assert_int(sheets).is_equal(6)
 	for color: Color in colors:
 		assert_float(color.b).override_failure_message("%s is blue" % color.to_html(false)).is_less_equal(color.g * 1.1)
+
+
+func test_fog_sheets_thin_out_before_the_camera_crosses_them() -> void:
+	var menu: MainMenu = _open(self)
+	# The launch would put the camera back to the campfire.
+	menu.set_process(false)
+	var camera: MenuCamera = menu.get_node("World/Camera")
+	var sheets: Dictionary[MeshInstance3D, float] = {}
+	for node: Node in menu.get_node("World/Backdrop").find_children("*", "MeshInstance3D", true, false):
+		var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if material != null and material.shader.resource_path.ends_with("fog_sheet.gdshader"):
+			sheets[node as MeshInstance3D] = 0.0
+	await _process_nodes()
+	# Whole at the campfire.
+	var whole: Dictionary[MeshInstance3D, float] = {}
+	for sheet: MeshInstance3D in sheets:
+		whole[sheet] = _density(sheet)
+		sheets[sheet] = whole[sheet]
+	assert_array(whole.values().map(func(density: float) -> float: return snappedf(density, 0.001))).is_equal([0.4, 0.55, 0.6, 0.6, 0.65, 0.6])
+	var wrong: PackedStringArray = []
+	var crossed: int = 0
+	var last_z: float = camera.global_position.z
+	# As many frames as a New Game flight has at 30 FPS.
+	for i: int in range(1, 151):
+		camera.flight = i / 150.0
+		await _process_nodes()
+		var z: float = camera.global_position.z
+		for sheet: MeshInstance3D in sheets:
+			var part: float = _density(sheet) / whole[sheet]
+			if absf(part - sheets[sheet] / whole[sheet]) > 0.15:
+				wrong.append("sheet %.0f jumps at %.2f" % [sheet.position.z, camera.flight])
+			if (last_z - sheet.position.z) * (z - sheet.position.z) <= 0.0:
+				crossed += 1
+				if part > 0.03:
+					wrong.append("sheet %.0f is %.2f dense when crossed" % [sheet.position.z, part])
+			sheets[sheet] = _density(sheet)
+		last_z = z
+	assert_int(crossed).is_equal(4)
+	assert_array(wrong).is_empty()
 
 
 func test_cliff_tree_and_gear_are_painted() -> void:
@@ -156,6 +212,20 @@ func test_only_darkness_is_seen_through_the_gate() -> void:
 				assert_dict(hit).is_not_empty()
 				if not hit.is_empty():
 					assert_object(hit["mesh"]).override_failure_message("light behind the gate from %s at %s" % [eye, through]).is_same(backdrop.gate_darkness)
+	# The real path, until the camera enters the gate.
+	var camera: MenuCamera = backdrop.get_parent().get_node("Camera")
+	var leaks: PackedStringArray = []
+	for i: int in range(10, 21):
+		var eye: Vector3 = camera.place_at(i / 20.0)
+		for x: float in [-2.9, 0.0, 2.9]:
+			for y: float in [0.5, 5.0, 9.9]:
+				var through: Vector3 = gate + Vector3(x, y, 0)
+				if eye.z < through.z + 3.0:
+					continue
+				var hit: Dictionary = _first_hit(backdrop, through, through + (through - eye).normalized() * 80.0)
+				if hit.is_empty() or hit["mesh"] != backdrop.gate_darkness:
+					leaks.append("from %s at %s" % [eye, through])
+	assert_array(leaks).is_empty()
 	var material: StandardMaterial3D = backdrop.gate_darkness.material_override
 	assert_that(material.albedo_color).is_equal(Color.BLACK)
 	assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
@@ -198,6 +268,16 @@ func test_distant_things_wear_their_own_stone(from: Vector3, to: Vector3, surfac
 		return
 	var expected: Image = MenuSurfaces.new(backdrop.look).picture(surface)
 	assert_bool(material.albedo_texture.get_image().get_data() == expected.get_data()).is_true()
+
+
+func _density(sheet: MeshInstance3D) -> float:
+	return (sheet.get_active_material(0) as ShaderMaterial).get_shader_parameter(&"density")
+
+
+func _process_nodes() -> void:
+	# The signal comes before the nodes are processed, so the second one proves that they were.
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 ## The nearest solid surface between two points: {"mesh", "distance"}, or empty.

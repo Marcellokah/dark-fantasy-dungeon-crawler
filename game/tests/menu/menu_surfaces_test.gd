@@ -22,6 +22,8 @@ func test_larger_far_stones_leave_the_other_pictures_alone() -> void:
 	look.texture_seed = 58
 	look.growth_cover = 0.15
 	look.wear = 1.0
+	look.wall_rows = Vector2i(9, 15)
+	look.wall_widths = Vector2i(12, 28)
 	var painter: SurfacePainter = SurfacePainter.new(look)
 	painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
 	painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)

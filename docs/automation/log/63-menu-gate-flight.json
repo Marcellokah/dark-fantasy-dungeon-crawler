@@ -1,0 +1,56 @@
+{
+  "issue": 63,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az indítás és a kamera összekötésének törlését egy teszt sem fogta meg (a reviewer is jelezte)"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a kamera két ködlapon átrepül, és a köd egyetlen képkocka alatt eltűnik"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "performance",
+      "what": "a menü betöltése a #61 óta kb. 0,14 másodperccel lassabb, és a devlog nem említette"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a tűz fényerejét, a láng színét és a sötétítést egy teszt sem védte"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a ködlapok frissítési sorrendjét egy teszt sem védi, ismert hiány"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a devlogban két eltérő betöltési idő állt magyarázat nélkül, és a QA-sor helykitöltő volt"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "két teljes QA-kör és egy javító agent, együtt kb. 25 perc"
+  ],
+  "repeated_manual_steps": [
+    "a repülés képeit, a fényességet és a lángot megint külön szkripttel kellett mérni"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek ebben a sessionben nem voltak elérhetők, ezért egyik sem futott le"
+  ],
+  "skills_used": []
+}

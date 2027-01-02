@@ -2,10 +2,49 @@
   "issue": 37,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "az egyidejű ütés elveszett, ha a halálfigyelő kivette az ellenfelet a célpontok közül"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "véget ért csapás utólag sebzett, ha az ellenfél később lett célpont"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "két ellenfél egyszerre ütésénél a sorrend dönt a hárításról"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nem volt teszt a véget ért csapásba belépő játékosra"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a kettős csapás második ütésének adatait nem nézte teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a sorozat hosszabb állás utáni indítására nem volt teszt"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": [],
+  "slow_steps": [
+    "QA-kör mutációs próbákkal: 5-6 perc"
+  ],
   "repeated_manual_steps": [],
   "human_corrections": [],
   "rules_broken": [],

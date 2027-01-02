@@ -356,3 +356,98 @@ func test_a_riposte_that_kills_leaves_no_stagger() -> void:
 	assert_bool(_enemy.is_dead()).is_true()
 	assert_bool(_enemy.is_defenceless()).is_false()
 	assert_bool(_enemy.runner.is_staggered()).is_false()
+
+
+## Advances the enemy even while it is not among the targets.
+func _run_enemy(seconds: float) -> void:
+	for i: int in roundi(seconds * 100):
+		_defender.advance(0.01)
+		_enemy.advance(0.01, -FRONT * 2.0)
+		_attacks.settle()
+
+
+func test_both_can_die_even_if_the_dead_enemy_is_removed_at_once() -> void:
+	_meet(_new_enemy(20, QUICK), 2.0)
+	_enemy.health.changed.connect(func() -> void:
+		if _enemy.is_dead():
+			_attacks.targets.erase(_enemy))
+	_health.hit(119.0)
+	_run(0.2)
+	_attacks.light()
+	_run(0.35)
+	assert_bool(_enemy.is_dead()).is_true()
+	assert_dict(_attacks.targets).is_empty()
+	assert_int(_health.current).is_equal(0)
+
+
+func test_an_ended_strike_does_not_hit_when_the_enemy_becomes_a_target_again(
+		removed_after: float, test_parameters: Array = [[0.0], [0.56]]) -> void:
+	_meet(_new_enemy(1000, QUICK), 5.0)
+	_run_enemy(removed_after)
+	_attacks.targets.clear()
+	# The blade moves from 0.50 to 0.62.
+	_run_enemy(0.9 - removed_after)
+	assert_int(_enemy.runner.phase()).is_equal(ActionRunner.Phase.RECOVERY)
+	_attacks.targets[_enemy] = FRONT * 2.0
+	_run_enemy(0.3)
+	assert_int(_health.current).is_equal(120)
+
+
+func test_an_ended_strike_does_not_hit_who_comes_closer() -> void:
+	_meet(_new_enemy(1000, QUICK), 2.0)
+	_run(0.2)
+	_attacks.targets[_enemy] = FRONT * 5.0
+	_run(0.5)
+	assert_int(_enemy.runner.phase()).is_equal(ActionRunner.Phase.RECOVERY)
+	_attacks.targets[_enemy] = FRONT * 2.0
+	_run(0.3)
+	assert_int(_health.current).is_equal(120)
+
+
+func test_the_skeletons_strike_hurts_exactly_once_at_any_frame_rate(
+		fps: int, test_parameters: Array = [[5], [10], [30], [60], [144]]) -> void:
+	_meet(_new_enemy(1000, QUICK), 2.0)
+	# Shifts the steps, so at 5 FPS the whole active part is within one step.
+	_step(0.05)
+	_run(1.2, fps)
+	assert_int(_health.current).is_equal(102)
+
+
+func test_the_skeletons_strikes_match_the_specification() -> void:
+	var rows: Array[Array] = []
+	for attack: EnemyAttack in SKELETON.attacks:
+		for strike: CombatAction in attack.strikes:
+			rows.append([strike.id, strike.damage, strike.reach, strike.arc])
+	assert_array(rows).is_equal([
+		[&"quick_slash", 18.0, 2.4, 100.0],
+		[&"double_first", 14.0, 2.4, 100.0],
+		[&"double_second", 14.0, 2.4, 100.0],
+		[&"delayed_heavy", 35.0, 2.4, 60.0],
+	])
+
+
+func test_the_second_strike_of_the_double_has_its_own_damage_reach_and_arc(
+		distance: float, degrees: float, loss: int,
+		test_parameters: Array = [
+			[2.4, 0.0, 14], [2.5, 0.0, 0], [1.0, 49.0, 14], [1.0, -49.0, 14], [1.0, 51.0, 0], [1.0, -51.0, 0],
+		]) -> void:
+	_meet(_new_enemy(1000, DOUBLE), 2.0)
+	_run(0.2)
+	# Out of reach of the first strike, which ends at 0.57.
+	_attacks.targets[_enemy] = FRONT * 5.0
+	_run(0.5)
+	assert_int(_health.current).is_equal(120)
+	assert_object(_enemy.runner.current).is_same(SKELETON.attacks[DOUBLE].strikes[1])
+	_enemy.runner.advance(_enemy.runner.phase_time_left())
+	_attacks.targets[_enemy] = FRONT * distance
+	_enemy.facing = (-FRONT).rotated(Vector3.UP, deg_to_rad(degrees))
+	_attacks.settle()
+	assert_int(_health.current).is_equal(120 - loss)
+
+
+func test_the_combo_works_after_standing_still() -> void:
+	_run(5.0)
+	for i: int in 3:
+		assert_bool(_attacks.light()).is_true()
+		_run(1.03 if i == 2 else LIGHT_TIME + 0.1)
+	assert_array(_losses).is_equal([20, 20, 26])

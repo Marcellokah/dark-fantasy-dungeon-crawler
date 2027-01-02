@@ -68,6 +68,8 @@ func end_riposte() -> void:
 
 ## The offset points from the enemy to the player.
 func advance(delta: float, to_player: Vector3) -> void:
+	# Closes the strike of the previous step here, even if nobody asked whether it landed.
+	strikes.end_step()
 	velocity = Vector3.ZERO
 	if runner.paused or is_dead():
 		return

@@ -32,10 +32,12 @@ func heavy() -> bool:
 
 
 ## Finds every hit of this step before applying any, so both sides can kill each other.
+## Listeners may change the targets while the hits are applied, so those are not read any more then.
 func settle() -> void:
 	var strike: CombatAction = _strikes.current()
 	var hurt: Array[EnemyBrain] = []
 	var incoming: Dictionary[EnemyBrain, CombatAction] = {}
+	var directions: Dictionary[EnemyBrain, Vector3] = {}
 	for enemy: EnemyBrain in targets:
 		if enemy.is_dead():
 			continue
@@ -44,12 +46,12 @@ func settle() -> void:
 		var enemy_strike: CombatAction = enemy.strikes.current()
 		if enemy.strikes.lands(_defender, enemy.facing, -targets[enemy]):
 			incoming[enemy] = enemy_strike
-		enemy.strikes.end_step()
+			directions[enemy] = targets[enemy]
 	_strikes.end_step()
 	for enemy: EnemyBrain in hurt:
 		enemy.receive(strike.damage)
 	for enemy: EnemyBrain in incoming:
-		if _defender.receive(incoming[enemy].damage, targets[enemy]) == Defender.Result.PARRIED:
+		if _defender.receive(incoming[enemy].damage, directions[enemy]) == Defender.Result.PARRIED:
 			enemy.make_defenceless()
 	if _victim != null and _runner.current != _moves.riposte:
 		_release_victim()

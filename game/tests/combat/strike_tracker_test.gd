@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const MOVES: WeaponMoves = preload("res://src/combat/sword_and_shield.tres")
 const ROLL: CombatAction = preload("res://src/combat/actions/roll.tres")
+const SKELETON: EnemyRules = preload("res://src/enemies/skeleton_swordsman/skeleton_swordsman.tres")
 const FRONT: Vector3 = Vector3.FORWARD
 
 var _runner: ActionRunner
@@ -113,3 +114,18 @@ func test_does_not_hit_while_paused() -> void:
 func test_a_roll_is_not_a_strike() -> void:
 	_runner.request(ROLL)
 	assert_int(_run(0.7, Vector3.ZERO)).is_equal(0)
+
+
+## Counts the landings themselves, because a hurt player is protected from a second hit for a while.
+func test_an_enemys_strike_lands_exactly_once_at_any_frame_rate(
+		fps: int, test_parameters: Array = [[5], [10], [30], [60], [144]]) -> void:
+	var rules: EnemyRules = SKELETON.duplicate()
+	rules.attacks = [SKELETON.attacks[0]]
+	var enemy: EnemyBrain = EnemyBrain.new(rules)
+	# Shifts the steps, so at 5 FPS the whole active part is within one step.
+	enemy.advance(0.05, _at(2.0, 0.0))
+	var count: int = 0
+	for i: int in roundi(1.2 * fps):
+		enemy.advance(1.0 / fps, _at(2.0, 0.0))
+		count += int(enemy.strikes.lands(_target, enemy.facing, _at(2.0, 0.0)))
+	assert_int(count).is_equal(1)

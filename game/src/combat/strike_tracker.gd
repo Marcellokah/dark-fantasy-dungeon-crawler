@@ -1,7 +1,8 @@
 class_name StrikeTracker
 extends RefCounted
 ## Decides whom the strikes of one character reach. Every strike hits a target at most once.
-## In each physics step, first ask lands() for every target, then call end_step().
+## In each physics step, first ask lands() for every target, then call end_step(), at the latest
+## before the runner advances again.
 
 ## Rounding must not decide at exactly the limit.
 const SLACK: float = 0.001

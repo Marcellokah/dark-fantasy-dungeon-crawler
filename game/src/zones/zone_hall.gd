@@ -8,6 +8,9 @@ const FAR: float = -20.0
 const PILLAR_X: float = 4.3
 const PILLAR_STEP: float = 5.4
 const BAYS: int = 6
+## The rib with this index has lost its middle part.
+const BROKEN_RIB: int = 2
+const BROKEN_HALF_WIDTH: float = 1.6
 const TEXEL: float = 1.0 / SurfacePainter.DENSITY
 
 @export var look: ZoneLook
@@ -203,7 +206,7 @@ func _build_pillars() -> void:
 		if look.torch_spacing > 0 and index % look.torch_spacing == 0:
 			var side: int = -1 if (index / look.torch_spacing) % 2 == 0 else 1
 			_torch(Vector3(side * (PILLAR_X - 0.72), 2.35, z))
-		_rib(z, index == 2)
+		_rib(z, index == BROKEN_RIB)
 		z -= PILLAR_STEP
 		index += 1
 
@@ -212,14 +215,15 @@ func _build_pillars() -> void:
 func _rib(z: float, broken: bool) -> void:
 	for step: int in 18:
 		var x: float = -4.25 + step * 0.5
-		if broken and absf(x) < 1.6:
+		if broken and absf(x) < BROKEN_HALF_WIDTH:
 			continue
-		var low: float = _arch(absf(x) + 0.25)
-		var high: float = _arch(maxf(absf(x) - 0.25, 0.0)) + 0.5
+		var low: float = vault_height(absf(x) + 0.25)
+		var high: float = vault_height(maxf(absf(x) - 0.25, 0.0)) + 0.5
 		wall.box(Vector3(0.5, high - low, 0.75), Vector3(x, (low + high) * 0.5, z), rng.randf_range(0.7, 0.95))
 
 
-func _arch(x: float) -> float:
+## Height of the vault ribs at a distance from the middle of the hall.
+static func vault_height(x: float) -> float:
 	return snappedf(5.5 + sqrt(maxf(1.0 - pow(x / 4.5, 2.0), 0.0)) * 2.2, 0.125)
 
 

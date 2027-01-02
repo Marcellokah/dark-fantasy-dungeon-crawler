@@ -12,7 +12,7 @@ Minden zónában van legalább egy dolog, amit sehol máshol nem lát: víz, kem
 
 | Zóna | Saját elemek | Fény |
 |---|---|---|
-| 2. Elsüllyedt csatornák | víz a járda két oldalán, rozsdás rács, kiömlő víz | fáklya, tükröződés |
+| 2. Elsüllyedt csatornák | víz a járda két oldalán, rozsdás rács, kiömlő víz | fáklya, halvány nyaláb a terem végén, tükröződés |
 | 3. Éhező konyhák | téglakemence, rézüst, láncon lógó húskampó | csak a kemencék |
 | 5. Elégett könyvtár | 12 könyvespolc, minden harmadik ég, izzó lapok, pernye | csak a tűz |
 | 6. Fagyott börtön | jégcsap, jégbe fagyott rab, cellarács, hóesés | négy holdsugár |
@@ -23,12 +23,13 @@ Minden zónában van legalább egy dolog, amit sehol máshol nem lát: víz, kem
 ## Elfogadási feltételek
 1. Ha a hét jelenet betöltődik, akkor hiba nélkül felépül, és mind a tíz zónának más az adata.
 2. Ha egy 0,4 m sugarú, 1,8 m magas test bármelyik zónában végigmegy a középvonalon, akkor nem akad el, és a falaknál megáll.
-3. Ha egy sugár a fal felé indul a kemencék, az üstök és a polcok magasságában, akkor mind a 12 falszakaszban eltalál egy tárgyat, a börtönben 6-ban.
-4. Ha a konyha húskampói felépülnek, akkor semmi nem lóg 2,6 m alá.
+3. Ha egy sugár a fal felé indul 1 m magasan, akkor a konyhában, a könyvtárban és a börtönben mind a 12 falszakaszban eltalál egy tárgyat, a csatornában 6-ban.
+4. Ha a konyha húskampói felépülnek, akkor semmi nem lóg 2,6 m alá, és minden lánc eléri a boltívet.
 5. Ha a Fehér csarnok felépül, akkor 0 fényforrás van benne.
 6. Ha a Vak bánya felépül, akkor pontosan 2 erős fény van benne, mindkettő legfeljebb 1,5 m-re egy kezdőhelytől.
 7. Ha a csatorna felépül, akkor a középső 5 m-es járda száraz.
-8. Ha bármelyik zóna 1920×1080 felbontáson fut a leggyengébb fejlesztői gépen (AMD Radeon 680M), akkor legalább 60 FPS.
+8. Ha a Gyökérszív lüktet, akkor az erek és a hozzájuk kötött fény erőssége minden képkockában azonos.
+9. Ha bármelyik zóna 1920×1080 felbontáson fut a leggyengébb fejlesztői gépen (AMD Radeon 680M), akkor legalább 60 FPS.
 
 ## Emberi próba
 - Melyik zóna tetszik a legkevésbé, és miért?
@@ -40,4 +41,4 @@ Minden zónában van legalább egy dolog, amit sehol máshol nem lát: víz, kem
 - A zónák veszélyeinek működése, ellenfelei, bossai, hangjai és valódi pályái.
 
 ## Feladatok
-#29, kész, a 8. feltétel mérése hiányzik.
+#29, kész, a 9. feltétel mérése hiányzik.

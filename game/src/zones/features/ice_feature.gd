@@ -4,6 +4,7 @@ extends ZoneFeature
 
 @export var ice: Color = Color("a9c8dc")
 @export var skin: Color = Color("0c1116")
+@export var backlight: float = 2.2
 @export_range(0.0, 1.0) var clearness: float = 0.74
 ## Every n-th wall section holds a frozen prisoner.
 @export_range(2, 6) var prisoner_every: int = 2
@@ -48,4 +49,6 @@ func _prisoner(hall: ZoneHall, at: Vector3, facing: int) -> void:
 		instance.mesh = mesh
 		instance.position = at + Vector3.UP * (block[1] as float)
 		hall.add_child(instance)
+	# A faint light behind the body turns it into a dark shape.
+	hall.lamp(at + Vector3(-facing * 0.5, 1.3, 0), ice, backlight, 2.6)
 	hall.solid(Vector3(1.3, 4.6, 1.3), at)

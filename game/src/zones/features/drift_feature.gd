@@ -22,6 +22,10 @@ func build(hall: ZoneHall) -> void:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color(color.r * glow, color.g * glow, color.b * glow)
+	# Cubes right before the eye would cover half the picture.
+	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	material.distance_fade_min_distance = 1.2
+	material.distance_fade_max_distance = 2.5
 	var cube: BoxMesh = BoxMesh.new()
 	cube.size = Vector3.ONE * size
 	cube.material = material

@@ -17,7 +17,6 @@ func build(hall: ZoneHall) -> void:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = PULSE
 	material.set_shader_parameter(&"color", vein)
-	material.set_shader_parameter(&"beats", beats_per_second)
 	var cube: BoxMesh = BoxMesh.new()
 	cube.material = material
 	for i: int in roots:
@@ -45,6 +44,8 @@ func build(hall: ZoneHall) -> void:
 		light.light_color = light_color
 		light.peak = energy
 		light.beats_per_second = beats_per_second
+		if i == 0:
+			light.veins = material
 		light.omni_range = 11.0
 		light.shadow_enabled = i % 2 == 0
 		light.position = Vector3((-1 if i % 2 == 0 else 1) * 5.6, 2.4, ZoneHall.bay_z(i) + 2.7)

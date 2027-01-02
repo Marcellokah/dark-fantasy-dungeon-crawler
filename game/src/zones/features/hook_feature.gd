@@ -12,11 +12,14 @@ func build(hall: ZoneHall) -> void:
 	var flesh: PaintedMeshBuilder = PaintedMeshBuilder.new(hall.painter.blotches(meat))
 	for bay: int in ZoneHall.BAYS:
 		for x: float in [-2.9, -1.5, 0.3, 1.7, 3.0]:
-			var at: Vector3 = Vector3(x, 0, ZoneHall.bay_z(bay) + hall.rng.randf_range(-0.3, 0.3))
+			# Nothing can hang where the rib has fallen down.
+			if bay == ZoneHall.BROKEN_RIB and absf(x) < ZoneHall.BROKEN_HALF_WIDTH:
+				continue
+			var at: Vector3 = Vector3(x, 0, ZoneHall.bay_z(bay) + hall.rng.randf_range(-0.2, 0.2))
 			var loaded: bool = hall.rng.randf() < 0.55
 			var carcass: float = hall.rng.randf_range(0.8, 1.3)
 			var hook: float = clearance + (carcass if loaded else 0.0) + hall.rng.randf_range(0.0, 0.5)
-			for link: int in int((6.6 - hook) / 0.16):
+			for link: int in ceili((ZoneHall.vault_height(absf(x)) - hook - 0.2) / 0.16) + 1:
 				var wide: bool = link % 2 == 0
 				hall.glow_box(Vector3(0.1 if wide else 0.04, 0.14, 0.04 if wide else 0.1), at + Vector3.UP * (hook + 0.2 + link * 0.16), iron, 0.0)
 			hall.glow_box(Vector3(0.06, 0.26, 0.06), at + Vector3.UP * (hook + 0.07), iron, 0.0)

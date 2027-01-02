@@ -48,4 +48,4 @@ fog_density = 0.03
 haze_density = 0.016
 corner_shadow = 1.2
 shaft_color = Color(0.81569, 0.50196, 0.43922, 1)
-shaft_energy = 5.0
+shaft_energy = 0.0

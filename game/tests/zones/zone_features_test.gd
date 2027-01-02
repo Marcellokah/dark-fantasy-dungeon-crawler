@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func test_large_objects_are_solid() -> void:
-	for id: String in ["hungry_kitchens", "burnt_library", "frozen_prison"]:
+	for id: String in ["sunken_canals", "hungry_kitchens", "burnt_library", "frozen_prison"]:
 		var hall: ZoneHall = _open(id)
 		await _physics()
 		var blocked: int = 0
@@ -13,8 +13,8 @@ func test_large_objects_are_solid() -> void:
 				var hit: Dictionary = hall.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.RIGHT * side * 5.0))
 				if absf((hit["position"] as Vector3).x) < ZoneHall.HALF_WIDTH - 0.2:
 					blocked += 1
-		# The prison has a prisoner in every second section, the others fill all of them.
-		assert_int(blocked).override_failure_message("%s: %d" % [id, blocked]).is_equal(6 if id == "frozen_prison" else 12)
+		# The canals have a grate in every second section, the others fill all of them.
+		assert_int(blocked).override_failure_message("%s: %d" % [id, blocked]).is_equal(6 if id == "sunken_canals" else 12)
 		remove_child(hall)
 
 
@@ -32,6 +32,44 @@ func test_nothing_hangs_into_the_way() -> void:
 		if box.position.y > 0.2 and box.position.y < 2.6:
 			low.append(str(box))
 	assert_array(low).is_empty()
+
+
+func test_every_chain_reaches_the_vault() -> void:
+	var tops: Dictionary[Vector2, float] = {}
+	var look: ZoneLook = (load("res://assets/zones/hungry_kitchens.tres") as ZoneLook).duplicate()
+	look.features = [HookFeature.new()]
+	for mesh: MeshInstance3D in _hall(look).find_children("*", "MeshInstance3D", false, false):
+		if mesh.position.y < 2.6:
+			continue
+		var spot: Vector2 = Vector2(mesh.position.x, mesh.position.z)
+		tops[spot] = maxf(tops.get(spot, 0.0), (mesh.transform * mesh.get_aabb()).end.y)
+	var chains: int = 0
+	for spot: Vector2 in tops:
+		# Hook tips stand beside their chain and are the only other pieces.
+		if tops[spot] < 5.0:
+			continue
+		chains += 1
+		assert_float(tops[spot]).is_greater_equal(ZoneHall.vault_height(absf(spot.x)))
+		assert_bool(absf(spot.y - ZoneHall.bay_z(ZoneHall.BROKEN_RIB)) < 1.0 and absf(spot.x) < ZoneHall.BROKEN_HALF_WIDTH).is_false()
+	assert_int(chains).is_equal(28)
+
+
+func test_every_feature_of_every_zone_builds_something() -> void:
+	var expected: Dictionary[String, Array] = {
+		"sunken_canals": ["WaterFeature", "GrateFeature"], "hungry_kitchens": ["FurnaceFeature", "HookFeature"], "burnt_library": ["BookshelfFeature"],
+		"frozen_prison": ["MoonFeature", "IceFeature", "GrateFeature"], "blind_mine": ["MineFeature", "CrystalFeature"], "root_heart": ["RootFeature"],
+	}
+	for id: String in expected:
+		var look: ZoneLook = (load("res://assets/zones/%s.tres" % id) as ZoneLook).duplicate()
+		var features: Array[ZoneFeature] = look.features
+		var names: Array[String] = []
+		look.features = []
+		var bare: int = _hall(look).get_child_count()
+		for feature: ZoneFeature in features:
+			names.append((feature.get_script() as Script).get_global_name())
+			look.features = [feature]
+			assert_int(_with_spawns(look).get_child_count() - 2).override_failure_message("%s builds nothing in %s" % [names.back(), id]).is_greater(bare)
+		assert_array(names).override_failure_message("%s has %s" % [id, names]).contains(expected[id])
 
 
 func test_white_hall_has_no_light_source_and_no_shadow() -> void:
@@ -59,7 +97,8 @@ func test_walkway_between_the_water_stays_dry() -> void:
 		if mesh.mesh is PlaneMesh and not mesh.mesh is QuadMesh:
 			sheets += 1
 			var box: AABB = mesh.transform * mesh.get_aabb()
-			assert_float(minf(absf(box.position.x), absf(box.end.x))).is_greater_equal(2.5)
+			# The whole sheet lies on one side of the walkway.
+			assert_bool(box.position.x >= 2.5 or box.end.x <= -2.5).override_failure_message(str(box)).is_true()
 			assert_float(box.position.y).is_greater(0.0)
 	assert_int(sheets).is_equal(2)
 
@@ -75,6 +114,20 @@ func test_heartbeat_is_strongest_at_its_start_and_never_dark() -> void:
 	assert_float(light.light_energy).is_between(2.0 * light.rest, 2.0)
 
 
+func test_veins_beat_together_with_the_light() -> void:
+	var hall: ZoneHall = _open("root_heart")
+	var leaders: Array[Node] = hall.find_children("*", "OmniLight3D", false, false).filter(func(light: OmniLight3D) -> bool: return light is PulseLight and (light as PulseLight).veins != null)
+	assert_int(leaders.size()).is_equal(1)
+	var leader: PulseLight = leaders[0]
+	var seen: Dictionary[float, bool] = {}
+	for step: int in 12:
+		leader._process(0.1)
+		var strength: float = leader.veins.get_shader_parameter(&"strength")
+		assert_float(leader.light_energy).is_equal_approx(leader.peak * lerpf(leader.rest, 1.0, strength), 0.001)
+		seen[snappedf(strength, 0.01)] = true
+	assert_int(seen.size()).is_greater(4)
+
+
 func _open(id: String) -> ZoneHall:
 	var hall: ZoneHall = auto_free((load("res://scenes/zones/%s.tscn" % id) as PackedScene).instantiate())
 	add_child(hall)
@@ -84,6 +137,19 @@ func _open(id: String) -> ZoneHall:
 func _hall(look: ZoneLook) -> ZoneHall:
 	var hall: ZoneHall = auto_free(ZoneHall.new())
 	hall.look = look
+	add_child(hall)
+	return hall
+
+
+func _with_spawns(look: ZoneLook) -> ZoneHall:
+	var hall: ZoneHall = auto_free(ZoneHall.new())
+	hall.look = look
+	for i: int in 2:
+		var spawn: Marker3D = Marker3D.new()
+		spawn.name = "Spawn%d" % (i + 1)
+		spawn.position = Vector3(-1.2 + i * 2.4, 0, 17)
+		hall.add_child(spawn)
+		spawn.owner = hall
 	add_child(hall)
 	return hall
 

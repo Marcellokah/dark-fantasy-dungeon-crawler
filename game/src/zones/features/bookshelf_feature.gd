@@ -30,7 +30,7 @@ func build(hall: ZoneHall) -> void:
 			index += 1
 	hall.add_child(shelves.build())
 	for i: int in 46:
-		var at: Vector3 = Vector3(hall.rng.randf_range(-6.0, 6.0), 0.09, hall.rng.randf_range(ZoneHall.FAR + 1, ZoneHall.NEAR - 1))
+		var at: Vector3 = Vector3(hall.rng.randf_range(-4.8, 4.8), 0.045, hall.rng.randf_range(ZoneHall.FAR + 1, ZoneHall.NEAR - 1))
 		var glowing: bool = i % 3 == 0
 		var turn: Basis = Basis(Vector3.UP, hall.rng.randf() * TAU)
 		hall.glow_box(Vector3(0.22, 0.015, 0.3), at, page if not glowing else page.darkened(0.6), 0.0, turn)

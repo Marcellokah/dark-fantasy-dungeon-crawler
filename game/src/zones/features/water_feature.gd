@@ -4,7 +4,7 @@ extends ZoneFeature
 
 const SURFACE: Shader = preload("res://src/visual/dark_water.gdshader")
 
-@export var color: Color = Color("2c4a3a")
+@export var color: Color = Color("1a2c24")
 @export var walkway_half_width: float = 2.5
 @export var depth: float = 0.14
 @export var flow: float = 0.35

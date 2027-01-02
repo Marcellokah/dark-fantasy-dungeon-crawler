@@ -33,6 +33,7 @@ func _grate(hall: ZoneHall, side: int, z: float) -> void:
 		hall.glow_box(Vector3(0.09, height, 0.09), Vector3(x - side * 0.05, middle, z - 1.05 + i * 0.35), bars.darkened(hall.rng.randf() * 0.3), 0.0, Basis.IDENTITY, true)
 	for row: float in [0.3, 0.75]:
 		hall.glow_box(Vector3(0.1, 0.1, 2.4), Vector3(x - side * 0.05, bottom + height * row, z), bars.darkened(0.15), 0.0)
+	hall.solid(Vector3(0.4, bottom + height, 2.95), Vector3(x, (bottom + height) * 0.5, z))
 	if falling_water:
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = WaterFeature.SURFACE

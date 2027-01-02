@@ -72,6 +72,27 @@ func test_growing_does_not_revive_the_dead() -> void:
 	_assert_health(0, 115)
 
 
+func test_reviving_gives_a_share_of_the_maximum_and_tells_it() -> void:
+	var seen: Array[int] = []
+	_health.hit(500.0)
+	_health.changed.connect(func() -> void: seen.append(_health.current))
+	_health.revive(0.29)
+	_assert_health(29, 100)
+	assert_array(seen).is_equal([29])
+
+
+func test_reviving_gives_at_least_one_health() -> void:
+	_health.hit(500.0)
+	_health.revive(0.001)
+	_assert_health(1, 100)
+
+
+func test_reviving_does_nothing_to_the_living() -> void:
+	_health.hit(99.0)
+	_health.revive(0.4)
+	_assert_health(1, 100)
+
+
 func test_maximum_is_rounded_down_without_float_errors() -> void:
 	_sheet = StatSheet.new({MAX_HEALTH: 120.0})
 	_health = Health.new(_sheet)

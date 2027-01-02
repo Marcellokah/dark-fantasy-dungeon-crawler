@@ -1,0 +1,99 @@
+class_name RoomLayout
+extends RefCounted
+## The floor plan of a room on a grid of one metre cells. x runs across, y runs away from the entrance.
+## Cells outside the grid are wall.
+
+enum Shape { HALL, BROKEN, CORNER, CROSS, GALLERY, PIT }
+
+## Height of one level in metres. Neighbours that differ by one level are joined by a slope,
+## a larger difference is a ledge.
+const LEVEL: float = 0.5
+
+var shape: Shape
+var size: Vector2i
+## The two doors that lead on.
+var exits: Array[Doorway] = []
+var entrance: Doorway
+## Where the third, smaller door of an event fits.
+var side_exit: Doorway
+
+var _floor: PackedByteArray = []
+var _levels: PackedInt32Array = []
+
+
+## An opening in the wall.
+class Doorway:
+	extends RefCounted
+	## The floor cell in front of it.
+	var cell: Vector2i
+	## Points out of the room.
+	var direction: Vector2i
+
+	func _init(at: Vector2i, towards: Vector2i) -> void:
+		cell = at
+		direction = towards
+
+
+## Starts as solid wall.
+func _init(room_shape: Shape, room_size: Vector2i) -> void:
+	shape = room_shape
+	size = room_size
+	_floor.resize(size.x * size.y)
+	_levels.resize(size.x * size.y)
+
+
+## Every opening: the entrance, the exits and the side exit.
+func doorways() -> Array[Doorway]:
+	var all: Array[Doorway] = [entrance, side_exit]
+	all.append_array(exits)
+	return all
+
+
+func has_floor(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y and _floor[_index(cell)] == 1
+
+
+## Height of a floor cell in levels.
+func level(cell: Vector2i) -> int:
+	return _levels[_index(cell)]
+
+
+## Whether one can walk both ways between two neighbouring cells.
+func is_joined(a: Vector2i, b: Vector2i) -> bool:
+	return has_floor(a) and has_floor(b) and absi(level(a) - level(b)) <= 1
+
+
+func carve(area: Rect2i, at_level: int = 0) -> void:
+	_fill(area, 1, at_level)
+
+
+func wall_up(area: Rect2i) -> void:
+	_fill(area, 0, 0)
+
+
+## Swaps left and right.
+func mirror() -> void:
+	for y: int in size.y:
+		for x: int in size.x / 2:
+			var left: int = y * size.x + x
+			var right: int = y * size.x + size.x - 1 - x
+			var is_floor: int = _floor[left]
+			_floor[left] = _floor[right]
+			_floor[right] = is_floor
+			var left_level: int = _levels[left]
+			_levels[left] = _levels[right]
+			_levels[right] = left_level
+	for door: Doorway in doorways():
+		door.cell.x = size.x - 1 - door.cell.x
+		door.direction.x = -door.direction.x
+
+
+func _fill(area: Rect2i, is_floor: int, at_level: int) -> void:
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			_floor[y * size.x + x] = is_floor
+			_levels[y * size.x + x] = at_level
+
+
+func _index(cell: Vector2i) -> int:
+	return cell.y * size.x + cell.x

@@ -65,7 +65,9 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 
 ### Kamera és célkövetés
 - Hátulról, 4 méterről követi a játékost. Falnál közelebb jön, és nem lát át rajta.
-- A célkövetés 15 méteren belül kapcsolható be a látható ellenfélre. A karakter ilyenkor felé fordul, és oldalazva mozog. A kép mindkettőjüket mutatja.
+- A célkövetés 15 méteren belül kapcsolható be a látható ellenfélre. A karakter ilyenkor felé fordul, és oldalazva mozog. A kép mindkettőjüket mutatja: a kamera ilyenkor 20 fokkal oldalról néz, hogy a játékos ne takarja el a közeli ellenfelet (`JAVASLAT`).
+- Célkövetés közben az egér és a jobb kar nem forgatja a kamerát (`JAVASLAT`).
+- Ha a fal 1 méternél közelebb szorítja a kamerát, a játékos alakja eltűnik, hogy ne töltse ki a képet (`JAVASLAT`).
 - Kikapcsol gombnyomásra, az ellenfél halálakor, 20 méternél távolabb, és ha fal takarja az ellenfelet 1 másodpercnél tovább.
 - A célpontok közötti váltás akkor készül el, amikor több ellenfél lesz.
 

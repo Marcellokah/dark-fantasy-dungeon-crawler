@@ -209,7 +209,7 @@ Sorrend, egy soron belül párhuzamosan:
 2. #36, #38
 3. #37
 4. #41, #42
-5. #43: az első játszható változat
+5. #43, a HUD sávjai (#126) után: az első játszható változat
 6. #44, majd közös hangolás
 
 A felélesztés (#39) bármikor elkészülhet, a játszható változat nem vár rá.

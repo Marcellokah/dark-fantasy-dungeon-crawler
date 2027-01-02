@@ -17,5 +17,5 @@ Feladatonként egy fájl: `<issue>-<name>.json`. A `/build` írja, az `/optimize
 }
 ```
 
-- `issue`: `0`, ha próba vagy nincs hozzá issue. `result`: `done` vagy `stuck`.
+- `issue`: az issue száma. A régi naplókban `0` jelzi, hogy nem volt. `result`: `done` vagy `stuck`.
 - `cause`: `logic`, `engine-api`, `spec-unclear`, `test-wrong`, `scene-setup`, `visual`, `performance`, `environment`, `docs`, `other`.

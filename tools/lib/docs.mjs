@@ -51,7 +51,7 @@ export function docProblems(root) {
 export function missingDocs(files) {
   const added = (re) => files.some((f) => f.status === 'added' && re.test(f.path));
   const out = [];
-  if (!added(/^docs\/devlog\/\d{4}-\d{2}-\d{2}-.+\.md$/)) out.push('new docs/devlog/YYYY-MM-DD-<issue>-<name>.md is missing');
-  if (files.some((f) => /^game\/(src|scenes|assets)\//.test(f.path)) && !added(/^docs\/automation\/log\/.+\.json$/)) out.push('new docs/automation/log/<issue>-<name>.json is missing');
+  if (!added(/^docs\/devlog\/\d{4}-\d{2}-\d{2}-[1-9]\d*-.+\.md$/)) out.push('new docs/devlog/YYYY-MM-DD-<issue>-<name>.md is missing (0 is not an issue)');
+  if (files.some((f) => /^game\/(src|scenes|assets)\//.test(f.path)) && !added(/^docs\/automation\/log\/[1-9]\d*-.+\.json$/)) out.push('new docs/automation/log/<issue>-<name>.json is missing (0 is not an issue)');
   return out;
 }

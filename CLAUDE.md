@@ -9,6 +9,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 
 ## Szabályok
 - Kreatív döntést (történet, hangulat, játékszabály, egyensúly) ne hozz meg csendben: kérdezz, vagy jelöld `JAVASLAT`-nak.
+- Minden PR-hez issue tartozik, kis feladatnál is. Munka előtt hozd létre, és a PR címe `(#issue)`-val végződjön. `#0` nincs.
 - A main ágra csak PR-rel kerül változás. Merge: `node tools/automerge.mjs <PR>`. A PR-t sosem te hagyod jóvá.
 - Tesztet ne törölj, ne hagyj ki és ne gyengíts azért, hogy zöld legyen. Hibajavításhoz előbb a hibát megfogó teszt készül.
 - Csak azt mondd késznek, amit lefuttattál. Ha valami nem ellenőrizhető, írd le.

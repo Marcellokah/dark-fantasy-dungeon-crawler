@@ -83,4 +83,4 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 - Az első pálya, zene, grafikai beállítások, gombkiosztás, fordítás.
 
 ## Feladatok
-A `/plan 001` tölti ki.
+#6, kész.

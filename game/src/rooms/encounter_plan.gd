@@ -66,10 +66,12 @@ static func split(total: int, among: int) -> Array[int]:
 func _buy_one_kind(
 		kinds: Array[EnemyKind], count: Vector2i, points: int, random: RandomNumberGenerator) -> Array[EnemyKind]:
 	var enemies: Array[EnemyKind] = []
+	# The first one stands alone, the others have to fit into the groups that are left.
+	var most: int = mini(count.y, 1 + _rules.max_group_size * (_rules.max_groups - 1))
 	var fitting: Array[EnemyKind] = kinds.filter(func(kind: EnemyKind) -> bool:
 		@warning_ignore("integer_division")
 		var amount: int = points / kind.points
-		return points % kind.points == 0 and amount >= count.x and amount <= count.y)
+		return points % kind.points == 0 and amount >= count.x and amount <= most)
 	if fitting.is_empty():
 		return enemies
 	var chosen: EnemyKind = fitting[random.randi_range(0, fitting.size() - 1)]

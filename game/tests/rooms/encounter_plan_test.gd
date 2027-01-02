@@ -109,6 +109,8 @@ func _check(result: Encounter, area: int, column: int, players: int) -> void:
 	assert_array(result.rewards).is_equal(EncounterPlan.split(30 if column == 5 else 50, size))
 	assert_int(_sum(result.group_sizes)).is_equal(size)
 	assert_int(result.group_sizes.size()).is_less_equal(3 if column == 5 else 4)
+	# More do not fit into every floor plan. The elite counts as one.
+	assert_int(result.group_sizes.size()).is_less_equal(2 if column == 5 else 3)
 	for group: int in result.group_sizes:
 		assert_int(group).is_between(1, 3)
 	for kind: EnemyKind in result.enemies:

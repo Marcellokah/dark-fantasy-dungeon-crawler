@@ -1,0 +1,82 @@
+{
+  "issue": 74,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "40 próba a specifikáció 20-a helyett, jelöletlenül"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a tárgy és egy növény ugyanazon a helyen a szobák 2%-ában"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "növény a tereptárgy vagy fedezék mellett, nem a falnál"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a fedezék rálátás-szűrője csak az egyik átlót nézte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 10 000 szobás teszt csak a tartalék termeket ellenőrizte újra"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a külső mérés a játék saját ellenőrzőjét használta"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a csoporthatár tesztje a régi 4-et engedte"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a nyitó szoba 7-es határa nem volt JAVASLAT, és hiányzott a specifikációból"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor, a #77-re marad: az ellenőrző nem nevezi meg a lejtőn álló tárgyat"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor, a #77-re marad: a rálátás-szűrő második átlóját nem fogja meg teszt"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "a 10 000 szobás teszt 69 mp volt, több szálon és olcsóbb újrapróbálással kb. 20 mp"
+  ],
+  "repeated_manual_steps": [
+    "a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a specifikációtól eltérő szám jelölés nélkül (40 próba 20 helyett)"
+  ],
+  "skills_used": [
+    "godot-prompter:procedural-generation"
+  ]
+}

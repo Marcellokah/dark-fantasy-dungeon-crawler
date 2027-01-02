@@ -60,7 +60,7 @@ Minden szoba pontokat kap, ebből vásárol ellenfelet. Egy egyszerű ellenfél 
 - Nyitó a terület első harca, csúcs a közvetlenül pihenő előtti, közép a többi. Elit szobában mindig az utolsó oszlop számít.
 - Egy szobában 3–6 ellenfél van, az elit mellett pontosan 3. 3 pontos ellenfél csak a 2. területtől jöhet.
 - A nyitó szobában csak egyféle ellenfél van, és az első csoport egyetlen ellenfél. Itt tanulható meg az új zóna ellenfele.
-- **Két játékosnál** a pontszám 1,5-szeres, felfelé kerekítve, legfeljebb 24. Az ellenfelek száma 4–8, az elit mellett 4.
+- **Két játékosnál** a pontszám 1,5-szeres, felfelé kerekítve, legfeljebb 24. Az ellenfelek száma 4–8, az elit mellett 4. A nyitó szobában legfeljebb 7, mert az első egyedül áll, a többi pedig két csoportban (`JAVASLAT`).
 - Normál szobáért mindig összesen 50 XP és 50 parázs jár, az elit szobáért 80 és 80. Ebből az elit 50-et ad. A többit az ellenfelek egyenlően osztják el, a maradék egyesével az elsőkhöz kerül. Így a jutalom nem függ az ellenfelek számától.
 
 ### Az alaprajz

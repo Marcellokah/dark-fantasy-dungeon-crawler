@@ -8,6 +8,7 @@ enum Shape { HALL, BROKEN, CORNER, CROSS, GALLERY, PIT }
 ## Height of one level in metres. Neighbours that differ by one level are joined by a slope,
 ## a larger difference is a ledge.
 const LEVEL: float = 0.5
+const _SIGHT_STEP: float = 0.2
 
 var shape: Shape
 var size: Vector2i
@@ -16,6 +17,9 @@ var exits: Array[Doorway] = []
 var entrance: Doorway
 ## Where the third, smaller door of an event fits.
 var side_exit: Doorway
+
+## Objects that stand on the floor and cannot be walked through. The first one is the landmark.
+var blocks: Array[Rect2i] = []
 
 var _floor: PackedByteArray = []
 var _levels: PackedInt32Array = []
@@ -49,6 +53,10 @@ func doorways() -> Array[Doorway]:
 	return all
 
 
+static func middle(cell: Vector2i) -> Vector2:
+	return Vector2(cell) + Vector2.ONE * 0.5
+
+
 func has_floor(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y and _floor[_index(cell)] == 1
 
@@ -69,6 +77,72 @@ func carve(area: Rect2i, at_level: int = 0) -> void:
 
 func wall_up(area: Rect2i) -> void:
 	_fill(area, 0, 0)
+
+
+## Puts an object on the floor.
+func block(area: Rect2i) -> void:
+	blocks.append(area)
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			_floor[y * size.x + x] = 0
+
+
+func has_block(cell: Vector2i) -> bool:
+	return blocks.any(func(area: Rect2i) -> bool: return area.has_point(cell))
+
+
+## Whether nothing but sky is between two points, in metres. Ledges do not block the view.
+## through: an object that does not count.
+func sees(from: Vector2, to: Vector2, through: Rect2i = Rect2i()) -> bool:
+	var steps: int = ceili(from.distance_to(to) / _SIGHT_STEP)
+	for i: int in range(1, steps):
+		var cell: Vector2i = Vector2i(from.lerp(to, float(i) / steps).floor())
+		if not has_floor(cell) and not through.has_point(cell):
+			return false
+	return true
+
+
+## Whether the circle around a point, in metres, has no wall, object or ledge in it.
+func is_clear(around: Vector2, radius: float) -> bool:
+	var first: Vector2i = Vector2i((around - Vector2.ONE * radius).floor())
+	var last: Vector2i = Vector2i((around + Vector2.ONE * radius).floor())
+	for y: int in range(first.y, last.y + 1):
+		for x: int in range(first.x, last.x + 1):
+			var cell: Vector2i = Vector2i(x, y)
+			if around.distance_to(around.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE))) >= radius:
+				continue
+			if not has_floor(cell):
+				return false
+			for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+				var next: Vector2i = cell + step
+				var inside: bool = around.distance_to(
+					around.clamp(Vector2(next), Vector2(next + Vector2i.ONE))) < radius
+				if inside and not is_joined(cell, next):
+					return false
+	return true
+
+
+## For each cell the width of the largest walkable square that ends there.
+func largest_squares() -> PackedInt32Array:
+	var fits: PackedInt32Array = []
+	fits.resize(size.x * size.y)
+	for y: int in size.y:
+		for x: int in size.x:
+			var index: int = y * size.x + x
+			if _floor[index] == 0:
+				continue
+			fits[index] = 1
+			if x == 0 or y == 0:
+				continue
+			var left: int = index - 1
+			var above: int = index - size.x
+			var corner: int = above - 1
+			if _floor[left] + _floor[above] + _floor[corner] < 3:
+				continue
+			if absi(_levels[index] - _levels[left]) <= 1 and absi(_levels[index] - _levels[above]) <= 1 \
+					and absi(_levels[corner] - _levels[left]) <= 1 and absi(_levels[corner] - _levels[above]) <= 1:
+				fits[index] = 1 + mini(mini(fits[left], fits[above]), fits[corner])
+	return fits
 
 
 ## Swaps left and right.

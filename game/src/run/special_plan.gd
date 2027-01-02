@@ -28,7 +28,7 @@ func ambush(area: int, room: int) -> Ambush:
 
 
 ## A normal room, but not the first of the area and not one with a hard door. Can be NOWHERE.
-## Seldom right after the elite, so that players cannot learn where it is.
+## Less often right after the elite, if there is another room to choose.
 func ambush_room(area: int) -> int:
 	var random: RandomNumberGenerator = _run.area_random(area, &"ambush")
 	if random.randf() >= _rules.ambush_chance:

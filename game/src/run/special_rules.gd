@@ -5,7 +5,7 @@ extends Resource
 ## How often an area has an ambush. It never has more than one.
 @export_range(0.0, 1.0, 0.01) var ambush_chance: float = 0.6
 ## How often the room right after the elite counts when there is another one to choose.
-## No door there is ever hard, so without this most ambushes would be there.
+## No door there is ever hard, so without this it would get most ambushes of two room orders.
 @export_range(0.0, 1.0, 0.01) var after_elite_share: float = 0.2
 ## How many of the ambushes are closing doors. In the others the dead rise.
 @export_range(0.0, 1.0, 0.01) var closing_door_share: float = 0.5

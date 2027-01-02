@@ -28,6 +28,6 @@ Forrás, ha nincs más megadva: awesome-gamedev-agent-skills. A lista nem teljes
 | `dialogue-systems` | elágazó párbeszédek | `godot-prompter:dialogue-system` |
 | `save-systems` | mentés | `godot-prompter:save-load` |
 | `performance-optimization` | kevés FPS | `godot-prompter:godot-optimization` |
-| `roguelike`, `procedural-gen` | újrakezdős futamok vagy generált pályák; most kézzel tervezett pályák készülnek | `godot-prompter:procedural-generation` |
+| `roguelike`, `procedural-gen` | újrakezdős futamok vagy generált pályák; a [008](../specs/008-room-generation.md) óta aktuális, a telepített skill elég hozzá | `godot-prompter:procedural-generation` |
 | `survival-crafting` | gyűjtögetés, tárgykészítés | nincs megfelelője |
 | `steam-publish`, `itch-publish` | kiadás vagy nyilvános demó | `godot-prompter:export-pipeline` |

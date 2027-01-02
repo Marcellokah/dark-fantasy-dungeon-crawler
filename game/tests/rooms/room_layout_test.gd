@@ -44,6 +44,79 @@ func test_every_shape_keeps_the_rules(
 		assert_bool(_walk(layout)).is_true()
 
 
+func test_the_hall_has_two_rows_of_pillars() -> void:
+	for i: int in 60:
+		var layout: RoomLayout = _build(HALL, i)
+		var rows: int = 0
+		for y: int in layout.size.y:
+			var walls: Array[Vector2i] = _runs(layout, y, false)
+			if walls.is_empty():
+				continue
+			rows += 1
+			assert_array(walls).is_equal([Vector2i(4, 2), Vector2i(layout.size.x - 6, 2)])
+		# At least three pillars of two metres on each side.
+		assert_int(rows).is_greater_equal(6)
+
+
+func test_the_broken_wall_has_two_gaps() -> void:
+	for i: int in 60:
+		var layout: RoomLayout = _build(BROKEN, i)
+		var rows: Array[int] = []
+		for y: int in layout.size.y:
+			if _runs(layout, y, true) == [Vector2i(0, layout.size.x)]:
+				continue
+			rows.append(y)
+			var gaps: Array[Vector2i] = _runs(layout, y, true)
+			assert_int(gaps.size()).is_equal(2)
+			for gap: Vector2i in gaps:
+				assert_int(gap.y).is_between(4, 6)
+		assert_int(rows.size()).is_equal(2)
+		assert_float(absf(rows[0] - layout.size.y / 2.0)).is_less_equal(3.0)
+
+
+func test_the_cross_has_four_arms() -> void:
+	for i: int in 60:
+		var layout: RoomLayout = _build(CROSS, i)
+		var last: Vector2i = layout.size - Vector2i.ONE
+		for corner: Vector2i in [Vector2i.ZERO, last, Vector2i(last.x, 0), Vector2i(0, last.y)]:
+			# At least 6 metres of wall in every corner.
+			var inwards: Vector2i = Vector2i(1 if corner.x == 0 else -1, 1 if corner.y == 0 else -1)
+			assert_bool(layout.has_floor(corner)).is_false()
+			assert_bool(layout.has_floor(corner + inwards * 5)).is_false()
+		for side: int in [0, last.y]:
+			assert_int(_runs(layout, side, true).size()).is_equal(1)
+		assert_int(layout.doorways().size()).is_equal(4)
+		var directions: Dictionary[Vector2i, bool] = {}
+		for door: RoomLayout.Doorway in layout.doorways():
+			directions[door.direction] = true
+		assert_int(directions.size()).is_equal(4)
+
+
+func test_the_gallery_has_a_slope_on_both_long_sides() -> void:
+	for i: int in 60:
+		var layout: RoomLayout = _build(GALLERY, i)
+		assert_int(layout.level(Vector2i.ZERO)).is_equal(4)
+		assert_int(layout.level(layout.size / 2)).is_equal(0)
+		for side: int in 2:
+			var rows: int = 0
+			for y: int in layout.size.y:
+				var levels: Array[int] = []
+				for step: int in range(3, 8):
+					levels.append(layout.level(Vector2i(step if side == 0 else layout.size.x - 1 - step, y)))
+				rows += 1 if levels == [4, 3, 2, 1, 0] else 0
+			assert_int(rows).is_equal(4)
+
+
+func test_the_pit_gets_deeper_to_its_middle() -> void:
+	for i: int in 60:
+		var layout: RoomLayout = _build(PIT, i)
+		var levels: Array[int] = []
+		for x: int in range(3, 9):
+			levels.append(layout.level(Vector2i(x, layout.size.y / 2)))
+		assert_array(levels).is_equal([0, -1, -2, -3, -4, -4])
+		assert_int(layout.level(layout.size / 2)).is_equal(-4)
+
+
 func test_both_sides_and_all_sizes_happen() -> void:
 	var entrances: Dictionary[bool, bool] = {}
 	var widths: Dictionary[int, bool] = {}
@@ -73,6 +146,17 @@ func test_the_far_half_of_the_corner_room_is_hidden() -> void:
 		var layout: RoomLayout = _build(CORNER, i)
 		for exit: RoomLayout.Doorway in layout.exits:
 			assert_bool(_sees(layout, layout.entrance.cell, exit.cell)).is_false()
+		# A narrow strip behind the corner can be seen, the rest of the far half cannot.
+		var hidden: int = 0
+		var far: int = 0
+		for y: int in layout.size.y:
+			for x: int in layout.size.x:
+				var cell: Vector2i = Vector2i(x, y)
+				if layout.has_floor(cell) and not layout.has_floor(Vector2i(x, 0)):
+					far += 1
+					hidden += 0 if _sees(layout, layout.entrance.cell, cell) else 1
+		assert_int(far).is_greater(100)
+		assert_float(float(hidden) / far).is_greater(0.7)
 
 
 func test_gallery_and_pit_have_heights() -> void:
@@ -191,3 +275,15 @@ func _text(layout: RoomLayout) -> String:
 			var cell: Vector2i = Vector2i(x, y)
 			text += str(layout.level(cell)) if layout.has_floor(cell) else "#"
 	return text
+
+
+## Stretches of floor or of wall in one row: where each begins and how long it is.
+func _runs(layout: RoomLayout, y: int, of_floor: bool) -> Array[Vector2i]:
+	var runs: Array[Vector2i] = []
+	for x: int in layout.size.x:
+		if layout.has_floor(Vector2i(x, y)) != of_floor:
+			continue
+		if runs.is_empty() or runs[-1].x + runs[-1].y != x:
+			runs.append(Vector2i(x, 0))
+		runs[-1] += Vector2i(0, 1)
+	return runs

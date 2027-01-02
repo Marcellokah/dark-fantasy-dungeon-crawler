@@ -6,8 +6,6 @@ const _BACK: Vector2i = Vector2i(0, -1)
 const _AHEAD: Vector2i = Vector2i(0, 1)
 const _LEFT: Vector2i = Vector2i(-1, 0)
 const _RIGHT: Vector2i = Vector2i(1, 0)
-const _PILLAR: Vector2i = Vector2i(2, 2)
-const _BROKEN_WALL_DEPTH: int = 2
 
 
 static func build(shape: RoomLayout.Shape, rules: LayoutRules, random: RandomNumberGenerator) -> RoomLayout:
@@ -38,9 +36,9 @@ static func build(shape: RoomLayout.Shape, rules: LayoutRules, random: RandomNum
 static func _hall(layout: RoomLayout, rules: LayoutRules) -> void:
 	_open_room(layout)
 	var y: int = rules.passage
-	while y + _PILLAR.y + rules.passage <= layout.size.y:
-		for x: int in [rules.passage, layout.size.x - rules.passage - _PILLAR.x]:
-			layout.wall_up(Rect2i(Vector2i(x, y), _PILLAR))
+	while y + rules.pillar_size.y + rules.passage <= layout.size.y:
+		for x: int in [rules.passage, layout.size.x - rules.passage - rules.pillar_size.x]:
+			layout.wall_up(Rect2i(Vector2i(x, y), rules.pillar_size))
 		y += rules.pillar_step
 
 
@@ -48,14 +46,14 @@ static func _hall(layout: RoomLayout, rules: LayoutRules) -> void:
 static func _broken(layout: RoomLayout, rules: LayoutRules, random: RandomNumberGenerator) -> void:
 	_open_room(layout)
 	@warning_ignore("integer_division")
-	var middle: int = layout.size.y / 2 + random.randi_range(-2, 2)
-	layout.wall_up(Rect2i(0, middle, layout.size.x, _BROKEN_WALL_DEPTH))
+	var middle: int = layout.size.y / 2 + random.randi_range(-rules.broken_wall_shift, rules.broken_wall_shift)
+	layout.wall_up(Rect2i(0, middle, layout.size.x, rules.broken_wall_depth))
 	@warning_ignore("integer_division")
 	var half: int = layout.size.x / 2
 	for start: int in [0, half]:
 		var gap: int = random.randi_range(rules.gap_width.x, rules.gap_width.y)
 		var x: int = start + random.randi_range(1, half - gap - 1)
-		layout.carve(Rect2i(x, middle, gap, _BROKEN_WALL_DEPTH))
+		layout.carve(Rect2i(x, middle, gap, rules.broken_wall_depth))
 
 
 ## Shaped like an L: the far half is out of sight from the entrance.

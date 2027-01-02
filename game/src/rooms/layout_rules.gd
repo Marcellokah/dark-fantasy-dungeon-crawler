@@ -25,6 +25,10 @@ extends Resource
 @export var gap_width: Vector2i = Vector2i(4, 6)
 ## Distance from one row of pillars to the next.
 @export_range(4, 20) var pillar_step: int = 11
+@export var pillar_size: Vector2i = Vector2i(2, 2)
+## How thick the broken wall is, and how far from the middle of the room it can stand.
+@export_range(1, 4) var broken_wall_depth: int = 2
+@export_range(0, 6) var broken_wall_shift: int = 2
 ## Height of the gallery and depth of the pit, in levels of half a metre.
 @export_range(2, 10) var gallery_height: int = 4
 @export_range(1, 10) var pit_depth: int = 4

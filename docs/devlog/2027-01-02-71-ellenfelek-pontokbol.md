@@ -10,7 +10,7 @@ Dátum: 2027-01-02
 - **JAVASLAT:** az elit a kísérőitől külön áll, így egyedül is kicsalható. Nincs a listában, és külön jár érte a jutalom.
 - A #70-ből hiányzó tesztek is elkészültek: a szobák, a területek, a nehéz jel és a növénycsere függetlensége.
 
-**Mit vett észre a QA, és hogyan javítottuk:** mindkét átnézés elsőre PASS lett, apró hibákkal, amelyeket javítottunk. Elit szobában az elittel együtt 5 csoport is lehetett, most legfeljebb 4. Hiányzott teszt arra, hogy minden csoportméret és nyitó ellenfél előfordul, és hogy a kész szoba jutalma jól oszlik el.
+**Mit vett észre a QA, és hogyan javítottuk:** mindkét átnézés elsőre PASS lett, apró hibákkal, amelyeket javítottunk. Elit szobában az elittel együtt 5 csoport is lehetett, most legfeljebb 4. Hiányzott teszt arra, hogy minden csoportméret és nyitó ellenfél előfordul, és hogy a kész szoba jutalma jól oszlik el. A 2. kör is PASS. Egy teszthiányt a #73 pótol: a csoportok felosztásának véletlenjét semmi sem védi.
 
 **Ismert hiányok:**
 - A játékban még semmi sem használja. A tesztek próbabábukkal futnak, mert csak a kardos csontváz van meg, és annak sincs még ára.

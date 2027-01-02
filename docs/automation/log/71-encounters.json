@@ -27,6 +27,12 @@
       "found_by": "reviewer",
       "cause": "docs",
       "what": "az elit külön állása nem volt JAVASLAT-nak jelölve"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "test-wrong",
+      "what": "a csoportok felosztásának véletlenjét nem méri teszt (minor, a #73 pótolja)"
     }
   ],
   "ci_only_failures": [],

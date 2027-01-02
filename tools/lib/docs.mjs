@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { validateLog } from './automation.mjs';
+import { TRIAL_BREAKS, validateLog } from './automation.mjs';
 import { parseNotes } from './patch-notes.mjs';
 
 const SCENE = /\bCH\d{2}-S\d{2}\b/g;
@@ -51,6 +51,13 @@ export function docProblems(root) {
     catch (e) { problems.push(`docs/automation/log/${f}: ${e.message}`); }
   }
   return problems;
+}
+
+/** New logs of a PR that changes game code, without the result of the developer's own trial breaks. */
+export function missingTrialBreaks(files, readLog) {
+  if (!files.some((f) => [f.path, f.previous].some((p) => p?.startsWith('game/src/')))) return [];
+  return files.filter((f) => f.status === 'added' && /^docs\/automation\/log\/.+\.json$/.test(f.path) && !('trial_breaks' in readLog(f.path)))
+    .map((f) => `${f.path}: missing ${TRIAL_BREAKS}`);
 }
 
 /** What a PR must document, judged by what it changes. Every new entry carries a real issue number. */

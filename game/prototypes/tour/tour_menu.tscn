@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/menu/main_menu.tscn" id="1"]
+[ext_resource type="Script" path="res://prototypes/tour/tour_menu.gd" id="2"]
+
+[node name="MainMenu" instance=ExtResource("1")]
+script = ExtResource("2")
+first_level = "res://scenes/zones/overgrown_ruins.tscn"
+save_path = "user://prototype_save.json"

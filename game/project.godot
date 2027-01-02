@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Dungeon Crawler (working title)"
-run/main_scene="res://prototypes/crypt/crypt.tscn"
+run/main_scene="res://prototypes/tour/tour_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [debug]

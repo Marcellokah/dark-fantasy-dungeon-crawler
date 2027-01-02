@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { git as run } from '../lib/common.mjs';
 import { unreviewed } from '../lib/review.mjs';
@@ -14,7 +14,7 @@ function repo(t) {
   // The message differs each time: equal commits made in one second would be the same commit.
   let count = 0;
   const commit = (files) => {
-    for (const [name, text] of Object.entries(files)) text === null ? git(['rm', '-q', name]) : writeFileSync(join(cwd, name), text);
+    for (const [name, text] of Object.entries(files)) text === null ? git(['rm', '-q', name]) : (mkdirSync(dirname(join(cwd, name)), { recursive: true }), writeFileSync(join(cwd, name), text));
     git(['add', '-A']);
     git(['commit', '-q', '-m', `change ${++count}`]);
     return git(['rev-parse', 'HEAD']).trim();
@@ -83,7 +83,47 @@ test('a file the PR removed and the merge brought back needs a review', (t) => {
 test('the development log may still change', (t) => {
   const r = repo(t);
   const reviewed = r.commit({ 'own.txt': 'mine\n' });
-  r.git(['rm', '-q', '--cached', 'own.txt']);
-  r.git(['reset', '-q', '--hard']);
+  r.commit({ 'docs/devlog/a.md': 'note\n' });
   assert.deepEqual(r.late(reviewed), []);
+  r.commit({ 'docs/plan.md': 'note\n' });
+  assert.deepEqual(r.late(reviewed), ['docs/plan.md']);
+});
+
+test('a merge that keeps the PR version over a fix of main needs a review', (t) => {
+  const r = repo(t);
+  const reviewed = r.commit({ 'shared.txt': 'PR\n' });
+  r.onMain({ 'shared.txt': 'FIX\n' });
+  r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
+  assert.equal(r.git(['show', 'HEAD:shared.txt']), 'PR\n');
+  assert.deepEqual(r.late(reviewed), ['shared.txt']);
+});
+
+test('a merge that drops a new file of main needs a review', (t) => {
+  const r = repo(t);
+  const reviewed = r.commit({ 'own.txt': 'mine\n' });
+  r.onMain({ 'new.txt': 'n\n' });
+  r.merge();
+  r.commit({ 'new.txt': null });
+  assert.deepEqual(r.late(reviewed), ['new.txt']);
+});
+
+test('a PR built on another one needs no new review when that one lands', (t) => {
+  const r = repo(t);
+  r.commit({ 'shared.txt': 'first PR\n', 'árnyék fal.txt': 'first\n' });
+  const reviewed = r.commit({ 'shared.txt': 'second PR\n', 'árnyék fal.txt': 'second\n' });
+  r.onMain({ 'shared.txt': 'first PR\n', 'árnyék fal.txt': 'first\n' }); // squash merge
+  r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
+  assert.deepEqual(r.late(reviewed), []);
+  r.onMain({ 'shared.txt': 'first PR, fixed on main\n' });
+  r.git(['merge', '-q', '--no-edit', '-X', 'ours', 'main']);
+  assert.deepEqual(r.late(reviewed), ['shared.txt']);
+});
+
+test('a file that main removed and the PR kept needs a review', (t) => {
+  const r = repo(t);
+  const reviewed = r.commit({ 'own.txt': 'mine\n' });
+  r.onMain({ 'other.txt': null });
+  r.merge();
+  r.commit({ 'other.txt': 'a\n' });
+  assert.deepEqual(r.late(reviewed), ['other.txt']);
 });

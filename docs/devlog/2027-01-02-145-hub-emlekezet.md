@@ -11,7 +11,7 @@ Dátum: 2027-01-02
 - A zónák, a kezdő hős és a gyertyák száma a `hub_rules.tres` fájlban hangolható. Az emléktárgyak helye a zónák sorrendje szerint kötött, nem a győzelmek sorrendje szerint.
 
 **Mit vett észre a QA, és hogyan javítottuk:**
-- Az átnézés folyamatban van.
+- Az átnézés nem talált hibát. A #151-nek szóló tudnivalókat a bekötésnél vesszük figyelembe: a választott hőst csak sikeres váltás után szabad menteni, és a visszautasított hős helyére a kezdő hős kerüljön.
 
 **Ismert hiányok:**
 - A játékban még semmi sem hívja ezt a logikát. A `HubMemory.defeat_boss()` hívása a boss halálakor a futam feladata, a kardos csontváznál nem szabad meghívni.

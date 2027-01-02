@@ -1,0 +1,80 @@
+{
+  "issue": 148,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 2,
+  "trial_breaks": {
+    "total": 30,
+    "missed": 2
+  },
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "developer",
+      "cause": "test-wrong",
+      "what": "a falak menti egyperces bejárás terhelt gépen 16-ból 2-szer elakadt egy sarkon; az útvonal most visszalép és újrapróbálja"
+    },
+    {
+      "round": 0,
+      "found_by": "developer",
+      "cause": "test-wrong",
+      "what": "az elakadás javítása után a bejárás már nem vette észre, ha hiányzik az akna hátsó vagy oldalsó pereme; külön teszt nyomja meg a peremet és a falakat fél méterenként"
+    },
+    {
+      "round": 0,
+      "found_by": "developer",
+      "cause": "visual",
+      "what": "a talajköd vízként töltötte ki az aknát"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "egyik teszt sem vette észre, ha a hub nem köti be a kamerát"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a tíz kampó falanként egy pontra eshetett volna, a tesztek zöldek maradtak"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az akna moraja észrevétlenül elnémulhatott volna"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "az oszlopok, az oltár, a bábu és a gyertyatartók ütközőjét egyik teszt sem nézte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "spec-unclear",
+      "what": "a kapuhoz legközelebbi négy kampó csak oldalra fordulva látszik; a projektgazda szerint ez elég, a specifikáció pontosítva"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a kampókról szóló döntés a specifikációban minden állomásra vonatkozott"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "18 próbarontás: 115 s",
+    "képek készítése és átnézése minden látványváltozás után"
+  ],
+  "repeated_manual_steps": [
+    "ugyanannak a tesztnek a sokszori futtatása, hogy kiderüljön, ingadozik-e",
+    "ideiglenes jelenet a teljesítményméréshez, mert a perf.mjs nem tud értéket beállítani"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:3d-essentials"
+  ]
+}

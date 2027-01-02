@@ -24,6 +24,7 @@ var _level: String = ""
 @onready var _camera: MenuCamera = $World/Camera
 @onready var _fade: ColorRect = $Interface/Fade
 @onready var _audio: MenuAudio = $Audio
+@onready var _music: MenuMusic = $Music
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_music.advance(delta)
 	launch.advance(delta)
 	_camera.flight = launch.flight()
 	_fade.color.a = launch.darkness()
@@ -55,6 +57,8 @@ func _input(event: InputEvent) -> void:
 	if launch.state == LaunchSequence.State.IDLE:
 		return
 	if _is_button_press(event):
+		if launch.state == LaunchSequence.State.FLYING:
+			_music.leave(fade_time)
 		launch.skip()
 	get_viewport().set_input_as_handled()
 
@@ -94,6 +98,7 @@ func _start(level: String, flight_time: float) -> void:
 	_level = level
 	screen.fade_out()
 	_audio.play_launch()
+	_music.leave(flight_time)
 
 
 func _on_launch_finished() -> void:
@@ -102,8 +107,9 @@ func _on_launch_finished() -> void:
 	# Back to a working menu instead of a black screen.
 	launch = LaunchSequence.new()
 	launch.finished.connect(_on_launch_finished)
+	_music.start()
 	screen.setup(save.status(), settings)
-	screen.show_message("The level could not be loaded.")
+	screen.show_message(LaunchSequence.LOAD_FAILED_TEXT)
 
 
 func _on_volume_changed() -> void:

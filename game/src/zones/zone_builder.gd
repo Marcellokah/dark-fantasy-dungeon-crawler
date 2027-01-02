@@ -195,7 +195,7 @@ func _prepare_flame_noise() -> void:
 	_flame_noise.noise = noise
 
 
-func glow_box(size: Vector3, at: Vector3, color: Color, glow: float, turn: Basis = Basis.IDENTITY, shadow: bool = false) -> void:
+func glow_box(size: Vector3, at: Vector3, color: Color, glow: float, turn: Basis = Basis.IDENTITY, shadow: bool = false) -> MeshInstance3D:
 	# Boxes of one color share a mesh, so the engine draws hundreds of candles together.
 	var key: String = "%s %f" % [color.to_html(), glow]
 	if not _plain_meshes.has(key):
@@ -214,6 +214,7 @@ func glow_box(size: Vector3, at: Vector3, color: Color, glow: float, turn: Basis
 	if not shadow:
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
+	return instance
 
 
 func solid(size: Vector3, at: Vector3) -> void:

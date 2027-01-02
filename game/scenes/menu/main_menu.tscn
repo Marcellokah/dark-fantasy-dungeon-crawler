@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://src/menu/menu_audio.gd" id="3"]
 [ext_resource type="Script" path="res://src/menu/menu_screen.gd" id="4"]
 [ext_resource type="Script" path="res://src/menu/carved_title.gd" id="5"]
+[ext_resource type="Script" path="res://src/menu/menu_music.gd" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/frost_in_the_northern_winter.ogg" id="7"]
 
 [sub_resource type="Gradient" id="shade"]
 colors = PackedColorArray(0.01, 0.01, 0.03, 0.72, 0.01, 0.01, 0.03, 0)
@@ -19,6 +21,10 @@ script = ExtResource("1")
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("3")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("6")
+track = ExtResource("7")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

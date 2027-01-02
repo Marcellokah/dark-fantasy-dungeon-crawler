@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const KEYS: Dictionary[StringName, Key] = {
 	&"move_forward": KEY_W, &"move_back": KEY_S, &"move_left": KEY_A, &"move_right": KEY_D,
 	&"attack_heavy": KEY_E, &"parry": KEY_F, &"roll": KEY_SPACE, &"sprint": KEY_SHIFT,
-	&"lock_on": KEY_Q, &"game_menu": KEY_ESCAPE,
+	&"lock_on": KEY_Q, &"game_menu": KEY_ESCAPE, &"interact": KEY_R,
 }
 const MOUSE: Dictionary[StringName, MouseButton] = {
 	&"attack_light": MOUSE_BUTTON_LEFT, &"block": MOUSE_BUTTON_RIGHT, &"lock_on": MOUSE_BUTTON_MIDDLE,
@@ -12,6 +12,7 @@ const MOUSE: Dictionary[StringName, MouseButton] = {
 const PAD: Dictionary[StringName, JoyButton] = {
 	&"attack_light": JOY_BUTTON_RIGHT_SHOULDER, &"block": JOY_BUTTON_LEFT_SHOULDER, &"roll": JOY_BUTTON_B,
 	&"sprint": JOY_BUTTON_LEFT_STICK, &"lock_on": JOY_BUTTON_RIGHT_STICK, &"game_menu": JOY_BUTTON_START,
+	&"interact": JOY_BUTTON_A,
 }
 ## Axis and direction.
 const AXES: Dictionary[StringName, Vector2i] = {

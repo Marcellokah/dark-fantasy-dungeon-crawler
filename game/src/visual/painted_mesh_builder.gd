@@ -1,19 +1,23 @@
 class_name PaintedMeshBuilder
 extends RefCounted
-## Merges axis-aligned blocks that share one painted texture. The texture runs across
+## Merges blocks that share one painted texture. The texture runs across
 ## neighbouring blocks, so a wall reads as one old surface instead of separate clean cubes.
 
-const DENSITY: float = 16.0
+const WORLD_DENSITY: float = 16.0
+const CHARACTER_DENSITY: float = 32.0
 
 var _texture: Texture2D
+var _density: float
 var _vertices: PackedVector3Array = []
 var _normals: PackedVector3Array = []
 var _colors: PackedColorArray = []
 var _uvs: PackedVector2Array = []
 
 
-func _init(texture: Texture2D) -> void:
+## density is the number of texels per meter.
+func _init(texture: Texture2D, density: float = WORLD_DENSITY) -> void:
 	_texture = texture
+	_density = density
 
 
 ## fitted starts the texture at the corner of each face, for carved pieces.
@@ -26,9 +30,23 @@ func box(size: Vector3, center: Vector3, light: float = 1.0, fitted: bool = fals
 			face(center + normal * size * 0.5, normal, down, Vector2(absf(normal.cross(down).dot(size)), absf(down.dot(size))), light, fitted)
 
 
+## Block with any rotation and scale. Blocks turned the same way share one running texture.
+func turned_box(size: Vector3, at: Transform3D, light: float = 1.0, fitted: bool = false) -> void:
+	var turn: Basis = at.basis.orthonormalized()
+	# Scale makes the block bigger, never its texels.
+	var scaled: Vector3 = size * at.basis.get_scale().abs()
+	for axis: int in 3:
+		for direction: float in [-1.0, 1.0]:
+			var normal: Vector3 = Vector3.ZERO
+			normal[axis] = direction
+			var down: Vector3 = Vector3.DOWN if axis != 1 else Vector3.BACK
+			var area: Vector2 = Vector2(absf(normal.cross(down).dot(scaled)), absf(down.dot(scaled)))
+			face(at.origin + turn * (normal * scaled * 0.5), turn * normal, turn * down, area, light, fitted)
+
+
 func face(center: Vector3, normal: Vector3, down: Vector3, size: Vector2, light: float = 1.0, fitted: bool = false) -> void:
 	var right: Vector3 = normal.cross(down)
-	var scale: Vector2 = Vector2.ONE * DENSITY / _texture.get_size()
+	var scale: Vector2 = Vector2.ONE * _density / _texture.get_size()
 	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)]:
 		var at: Vector3 = center + right * size.x * (corner.x - 0.5) + down * size.y * (corner.y - 0.5)
 		_vertices.append(at)

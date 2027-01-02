@@ -1,0 +1,33 @@
+class_name MenuSurfaces
+extends RefCounted
+## Paints every surface of the menu once, and hands out builders that share these textures.
+
+enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD }
+
+var _textures: Dictionary[Surface, ImageTexture] = {}
+
+
+## The look must have no problems().
+func _init(look: MenuLook) -> void:
+	var painter: SurfacePainter = SurfacePainter.new(look)
+	# No drips on the ground: they would darken the given colors.
+	_textures[Surface.GROUND] = painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
+	_textures[Surface.ROCK] = painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)
+	_textures[Surface.FAR_STONE] = painter.masonry(look.far_stone, Vector2i(9, 15), Vector2i(12, 28), 46, 26)
+	_textures[Surface.WOOD] = painter.blotches(look.wood)
+	_textures[Surface.STEEL] = painter.blotches(look.steel)
+	_textures[Surface.CLOTH] = painter.blotches(look.cloth)
+	_textures[Surface.LEATHER] = painter.blotches(look.leather)
+	_textures[Surface.GOLD] = painter.blotches(look.gold)
+
+
+func picture(surface: Surface) -> Image:
+	return _textures[surface].get_image()
+
+
+func world_blocks(surface: Surface) -> PaintedMeshBuilder:
+	return PaintedMeshBuilder.new(_textures[surface], PaintedMeshBuilder.WORLD_DENSITY)
+
+
+func character_blocks(surface: Surface) -> PaintedMeshBuilder:
+	return PaintedMeshBuilder.new(_textures[surface], PaintedMeshBuilder.CHARACTER_DENSITY)

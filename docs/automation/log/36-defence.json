@@ -27,6 +27,18 @@
       "found_by": "reviewer",
       "cause": "spec-unclear",
       "what": "a védettség a hosszabb tántorgás vége előtt lejárt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a megjegyzett gomb törlését sebződéskor nem fogta meg teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 60 fokos határ felső oldalát csak lazán fogta teszt"
     }
   ],
   "ci_only_failures": [],

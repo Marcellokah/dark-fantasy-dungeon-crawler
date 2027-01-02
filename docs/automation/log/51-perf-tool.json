@@ -1,0 +1,28 @@
+{
+  "issue": 51,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a hibásan írt kapcsolót csendben kihagyta, a határt nem ellenőrizte"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "performance",
+      "what": "a betöltési idő a jelenetek sorrendjétől függött"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "saját script kellett az FPS méréséhez, negyedszer is"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

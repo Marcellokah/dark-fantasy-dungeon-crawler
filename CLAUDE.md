@@ -38,6 +38,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - `node tools/review.mjs <PR> --qa … --reviewer … --rounds … --report … --reviewed …` review rögzítése
 - `node tools/risk.mjs --tests-only` gyengült-e teszt
 - `node tools/check-docs.mjs --base main` dokumentáció
+- `node tools/perf.mjs --scene res://scenes/<x>.tscn` betöltés, GPU-idő, FPS; egyedül fusson
 - `node tools/doctor.mjs` hiányzó eszközök
 
 ## Dokumentáció

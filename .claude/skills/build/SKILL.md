@@ -35,7 +35,7 @@ Megállsz, ha a 3. kör után is FAIL. Ilyenkor a napló `result` értéke `stuc
 - `node tools/check-docs.mjs --base main`.
 - Zárd le a naplót: lassú lépések, ismételt kézi lépések, emberi javítások, megszegett szabályok, használt skillek. Őszintén, mert ebből dolgozik az `/optimize`.
 - Push, majd PR a sablonnal. A cím vége `(#<n>)`, a leírás eleje `Closes #<n>`. Amit játszva kell megítélni, az az „Emberi próba” részbe kerül, a merge-et nem állítja meg.
-- CI: `gh run list --workflow ci --branch <ág> --limit 1`, majd `gh run watch <futás> --exit-status`. A `gh pr checks --watch` itt örökké várna, mert a `human-gate` a review-ra vár. CI-hiba is javítási kör, és a `ci_only_failures` listába is bekerül.
+- CI: `gh run list --workflow ci --commit <HEAD teljes azonosítója>` (push után pár másodpercig üres lehet, próbáld újra), majd `gh run watch <futás> --exit-status`. A `gh pr checks --watch` itt örökké várna, mert a `human-gate` a review-ra vár. CI-hiba is javítási kör, és a `ci_only_failures` listába is bekerül.
 - Review rögzítése: `node tools/review.mjs <PR> --qa PASS --reviewer PASS --rounds <körök> --report .qa/review.md --reviewed <átnézett commit>`. A fájlban a két agent valódi válasza legyen, röviden. Ha a 3. kör után is hibás, a valódi `FAIL` eredményt add meg: a script ekkor tesz `needs-human` címkét. Az átnézett commit után csak a devlog és a napló változhat, másnál új QA-kör kell.
 - Meglévő teszt indokolt módosításánál `--tests-reason "…"`.
 - `node tools/automerge.mjs <PR>`. Ez csak bekapcsolja az automatikus merge-et, a kapu dönt.

@@ -52,8 +52,8 @@ test('a task log names the same issue as its file', () => {
   rmSync(root, { recursive: true });
 });
 test('gate.mjs posts a failure for a reviewed PR without an issue', () => {
-  const run = (title) => {
-    const pr = { title, labels: [], user: { login: 'a' }, head: { sha: 'abc' } };
+  const run = (title, labels = []) => {
+    const pr = { title, labels: labels.map((name) => ({ name })), user: { login: 'a' }, head: { sha: 'abc' } };
     const answers = { pr, reviews: [{ user: { login: 'b' }, state: 'COMMENTED', body: reviewBody('pass', 'x'), commit_id: 'abc', author_association: 'COLLABORATOR' }] };
     const mock = `const a = ${JSON.stringify(answers)};
       globalThis.fetch = async (url, init = {}) => {
@@ -67,6 +67,7 @@ test('gate.mjs posts a failure for a reviewed PR without an issue', () => {
     return /POSTED (\w+)/.exec(result.stdout)?.[1] ?? result.stderr;
   };
   assert.equal(run('feat: a (#7)'), 'success');
+  assert.equal(run('feat: a (#7)', ['needs-human']), 'pending');
   assert.equal(run('feat: a'), 'failure');
   assert.equal(run('feat: a (#8)'), 'failure');
 });

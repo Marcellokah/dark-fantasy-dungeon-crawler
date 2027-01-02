@@ -24,7 +24,7 @@ export function weakenedTests(files) {
     for (const n of names(removed)) if (!now.has(n)) found.push(`${f.path}: ${n} removed or renamed`);
     const assertion = /^\s*(await\s+)?assert_\w+\(|\bassert(\.\w+)?\(/;
     if (count(removed, assertion) > 0) found.push(`${f.path}: existing assertion changed or removed`);
-    if (count(added, /do_skip|skip_reason|^\s*#\s*(func test_|assert_)|^test\.(skip|todo)\(|^\s*\/\/\s*(test\(|assert\b)/) > 0) found.push(`${f.path}: test skipped or commented out`);
+    if (count(added, /do_skip|skip_reason|^\s*#\s*(func test_|assert_)|^test\.(skip|todo)\(|\bt\.(skip|todo)\(|^test\(.*\{\s*(skip|todo):|^\s*\/\/\s*(test\(|assert\b)/) > 0) found.push(`${f.path}: test skipped or commented out`);
   }
   return found;
 }

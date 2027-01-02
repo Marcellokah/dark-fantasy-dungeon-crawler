@@ -108,10 +108,10 @@ A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert 
 
 ### A terem, halál és győzelem
 - A harctér Marcell Benőtt romok mintatermére épül (003-as specifikáció), külön jelenetben, hogy az övé ne változzon. Amíg az nincs a mainben, egyszerű próbaterem helyettesíti.
-- A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt.
+- A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt. A hub elkészülte után mindkettő a hubba visz, és halál vagy győzelem után is a hub jön ([011](011-hub.md)).
 - A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol. A sávok kinézete és elhalványulása a [010](010-hud.md)-ben van.
-- Halálkor „YOU DIED” felirat, 3 másodperc múlva a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
-- Győzelemkor „VICTORY” felirat, és Enterrel, kontrolleren az A gombbal újrakezdhető.
+- Halálkor „YOU DIED” felirat, 3 másodperc múlva, a hub elkészültéig, a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
+- Győzelemkor „VICTORY” felirat, és Enterrel, kontrolleren az A gombbal a hub elkészültéig újrakezdhető.
 - Egy menet egyszer ér véget. Ha a játékos kilép a menübe, a várakozó újraindítás elmarad.
 - Gyógyulás ebben a változatban nincs.
 
@@ -124,6 +124,8 @@ Most csak a szabályok készülnek el, jelenet nélkül. A játékban a hálóza
 - A pihenőszobában a maximum visszaáll, a jelenlegi élet nem nő.
 
 ## Elfogadási feltételek
+A 16., 17., 31., 32. és 33. feltételben a terem újraindulása, illetve a harcterem betöltése a hub elkészültéig érvényes. Utána a hub jön helyette ([011](011-hub.md)).
+
 1. Ha 100 állóképességgel egy könnyű ütést indít, akkor 82 marad. Az ütés vége után 0,5 másodperccel még 82, 1,1 másodperccel 100.
 2. Ha 5 állóképességgel gurul, akkor a gurulás végrehajtódik, és 0 marad. 0-val sem ütés, sem gurulás, sem hárítás nem indul.
 3. Ha három könnyű ütést indít egymás után, akkor a sebzésük 20, 20 és 26. A csontváz a 4. könnyű ütéstől vagy a 2. nehéz ütéstől hal meg.

@@ -62,16 +62,16 @@ test('only logs may change after the review', () => {
 });
 test('Claude can not take the human decision', () => {
   const run = (command) => verdict({ tool_name: 'Bash', tool_input: { command } }, { branch: 'feat/1-x', hasCommits: true });
-  for (const c of ['gh pr edit 3 --remove-label needs-human', 'gh pr edit 3 --remove-label "needs-human"', 'gh api repos/o/r/pulls/3/reviews -f event=APPROVE', 'gh api repos/o/r/pulls/3/reviews -f "event=APPROVE"', 'gh api -X DELETE repos/o/r/issues/3/labels/needs-human',
+  for (const c of ['gh pr edit 3 --remove-label needs-human', 'gh pr edit 3 --remove-label "needs-human"', 'gh pr edit 3 --remove-label "story, needs-human"', 'gh pr edit 3 --remove-label=needs-human', 'gh api repos/o/r/pulls/3/reviews -f event=APPROVE', 'gh api repos/o/r/pulls/3/reviews -f "event=APPROVE"', 'gh api -X DELETE repos/o/r/issues/3/labels/needs-human',
     'gh api -X "DELETE" repos/o/r/issues/3/labels/needs-human', 'gh api repos/o/r/pulls/3/reviews --input - <<< "{\\"event\\": \\"APPROVE\\"}"']) assert.ok(run(c), c);
-  for (const c of ['gh pr edit 3 --add-label needs-human', 'gh pr edit 3 --remove-label story', 'gh pr edit 3 --remove-label story --add-label needs-human', 'node tools/review.mjs 3 --qa PASS']) assert.equal(run(c), null, c);
+  for (const c of ['gh pr edit 3 --add-label needs-human', 'gh pr edit 3 --remove-label story', 'git commit -m "fix: block --remove-label needs-human (#23)"', 'gh pr edit 3 --remove-label story --add-label needs-human', 'node tools/review.mjs 3 --qa PASS']) assert.equal(run(c), null, c);
 });
 test('weaker tests of the tools are noticed too', () => {
   const change = (patch, status = 'modified') => weakenedTests([{ path: 'tools/tests/a.test.mjs', status, patch }]).length;
   assert.equal(change("-test('a', () => {"), 1);
   assert.equal(change('-  for (const x of y) assert.equal(x, 1);'), 1);
   assert.equal(change('-x', 'removed'), 1);
-  assert.equal(change("+test.skip('a', () => {"), 1);
+  for (const skip of ["+test.skip('a', () => {", "+  t.skip('later');", "+test('b', { skip: true }, () => {"]) assert.equal(change(skip), 1, skip);
   assert.equal(change("+test('b', () => {\n+  assert.equal(1, 1);\n+});"), 0);
 });
 test('review.mjs records only what was really reviewed', () => {
@@ -118,5 +118,10 @@ test('review.mjs records only what was really reviewed', () => {
   refused(/local changes/);
   commit('left.txt', 'x');
   refused(/left\.txt/);
+  git('update-ref', 'refs/remotes/origin/main', commit('game/tests/a_test.gd', 'func test_a() -> void:\n\tassert_int(1).is_equal(1)\n'));
+  const weaker = commit('game/tests/a_test.gd', 'func test_a() -> void:\n\tpass\n');
+  refused(/a_test\.gd/, { reviewed: weaker });
+  const explained = run({ reviewed: weaker, 'tests-reason': 'the rule changed' });
+  assert.ok(explained.ok && explained.out.includes('the rule changed'), explained.out + explained.err);
   rmSync(root, { recursive: true, force: true });
 });

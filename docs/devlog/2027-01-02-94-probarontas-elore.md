@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a gyenge teszt volt a leggyakoribb hiba, 54 eset 22 naplóban, és szinte mindig csak a QA vette észre. Az eszköz már megvolt, csak a fejlesztés lépései közül hiányzott. A QA továbbra is saját rontásokat készít, így a két ellenőrzés független marad.
 
-**Mit vett észre a QA, és hogyan javítottuk:** hibát nem talált.
+**Mit vett észre a QA, és hogyan javítottuk:** függőben.
 
 **Ismert hiányok:** hogy tényleg kevesebb lesz-e a gyenge teszt, azt a következő elemzés méri. Ára feladatonként néhány perc gépidő.
 

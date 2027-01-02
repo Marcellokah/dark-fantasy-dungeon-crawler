@@ -49,7 +49,8 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 - A változás azonnal érvényes, és újraindítás után is megmarad. Alapérték 80% és teljes képernyő.
 
 ### Hang
-- Tűzropogás és halk szél szól, a menüpontoknak rövid hangja van. Zene még nincs.
+- Tűzropogás és halk szél szól, a menüpontoknak rövid hangja van.
+- Menüzene szól: 2 másodperc alatt úszik be, a vége után 20 másodperc szünetet tart, és a repülés végére elhal. A részletek: [009](009-audio.md).
 
 ## Elfogadási feltételek
 1. Ha nincs mentés, akkor 4 pont látszik (New Game, Join Friend, Settings, Quit), és a New Game van kijelölve.

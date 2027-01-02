@@ -24,10 +24,12 @@ func test_every_sound_file_has_an_allowed_licence() -> void:
 
 
 func test_a_missing_or_forbidden_licence_is_reported_by_name() -> void:
-	var list: String = "| Made | From |\n|---|---|\n| a/step_*.wav | Good |\n| a/song.ogg | Good; Bad |\n| a/lost.wav | Nowhere |\n" \
+	var list: String = "| Made | From |\n|---|---|\n| a/step_?.wav | Good |\n| a/song.ogg | Good; Bad |\n| a/lost.wav | Nowhere |\n" \
 		+ "## Sources\n| Good | Someone | CC0 1.0 | https://x |\n| Bad | Other | CC-BY 4.0 | https://y |\n"
 	assert_array(_licence_problems(["a/step_1.wav"], list)).is_empty()
 	assert_array(_licence_problems(["a/steps_1.wav"], list)).is_equal(["a/steps_1.wav is not listed"])
+	# The row of a shorter name must not cover a longer one.
+	assert_array(_licence_problems(["a/step_big_1.wav"], list)).is_equal(["a/step_big_1.wav is not listed"])
 	assert_array(_licence_problems(["a/song.ogg"], list)).is_equal(["a/song.ogg: licence of Bad is CC-BY 4.0"])
 	assert_array(_licence_problems(["a/lost.wav"], list)).is_equal(["a/lost.wav: unknown source Nowhere"])
 
@@ -56,12 +58,43 @@ func test_every_agreed_sound_is_there_with_enough_variants() -> void:
 		assert_bool(stream.loop).override_failure_message("%s does not loop" % loop).is_true()
 
 
+func test_capital_letters_do_not_hide_a_file() -> void:
+	assert_bool(_is_sound("hit.WAV")).is_true()
+	assert_bool(_is_sound("hit.wav.import")).is_false()
+
+
+## The air of the crypt is only a bed, so single knocks or drips in it would repeat with every loop.
+func test_nothing_stands_out_of_the_air() -> void:
+	var peak: float = 0.0
+	var squares: float = 0.0
+	var frames: PackedVector2Array = _frames(FOLDER + "/crypt/air.ogg")
+	for frame: Vector2 in frames:
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+		squares += frame.length_squared() / 2.0
+	assert_float(peak / sqrt(squares / frames.size())).is_less(8.0)
+
+
+## Otherwise the grunt would come noticeably later than the wound.
+func test_grunts_begin_at_once() -> void:
+	for file: String in _files("player"):
+		if not file.match("player/grunt_?.wav"):
+			continue
+		var loud: float = 0.0
+		for frame: Vector2 in _frames(FOLDER + "/" + file).slice(0, roundi(AudioServer.get_mix_rate() * 0.05)):
+			loud = maxf(loud, absf(frame.x))
+		assert_float(loud).override_failure_message("%s starts too quietly" % file).is_greater(0.25)
+
+
+func _is_sound(file: String) -> bool:
+	return file.get_extension().to_lower() in ["wav", "ogg", "mp3"]
+
+
 ## Paths relative to the folder.
 func _files(folder: String = "") -> Array[String]:
 	var found: Array[String] = []
 	var path: String = FOLDER.path_join(folder)
 	for file: String in DirAccess.get_files_at(path):
-		if file.get_extension() in ["wav", "ogg", "mp3"]:
+		if _is_sound(file):
 			found.append(folder.path_join(file))
 	for inner: String in DirAccess.get_directories_at(path):
 		found.append_array(_files(folder.path_join(inner)))
@@ -92,17 +125,23 @@ func _licence_problems(files: Array[String], list: String) -> Array[String]:
 
 
 func _peak(path: String) -> float:
+	var peak: float = 0.0
+	for frame: Vector2 in _frames(path):
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	return peak
+
+
+func _frames(path: String) -> PackedVector2Array:
 	var stream: AudioStream = null
-	if path.get_extension() == "wav":
+	if path.get_extension().to_lower() == "wav":
 		stream = AudioStreamWAV.load_from_file(path)
 	else:
 		stream = AudioStreamOggVorbis.load_from_file(path)
 	var playback: AudioStreamPlayback = stream.instantiate_playback()
 	playback.start()
-	var peak: float = 0.0
+	var frames: PackedVector2Array = []
 	var left: int = ceili(stream.get_length() * AudioServer.get_mix_rate())
 	while left > 0:
-		for frame: Vector2 in playback.mix_audio(1.0, mini(left, 16384)):
-			peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+		frames.append_array(playback.mix_audio(1.0, mini(left, 16384)))
 		left -= 16384
-	return peak
+	return frames

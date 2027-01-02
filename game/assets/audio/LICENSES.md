@@ -3,36 +3,36 @@ Every sound file in this folder has a row in the first table, and every source a
 The sources were opened on 2027-01-02, and each page stated CC0. Author credit is not required, we give it anyway.
 
 ## Files
-Cut, layered and repitched with ffmpeg. The music is only trimmed and 2 dB quieter.
+Cut, layered and repitched with ffmpeg. A `?` stands for the number of the variant. The music is only trimmed and 2 dB quieter.
 
 | File | Made from |
 |---|---|
 | crypt/air.ogg | Cave #1 |
-| crypt/bell_*.wav | Bell, 1 o'clock |
-| crypt/chain_*.wav | Heavy chain |
-| crypt/drip_*.wav | Water drops #1 |
-| crypt/stones_*.wav | Falling rock |
+| crypt/bell_?.wav | Bell, 1 o'clock |
+| crypt/chain_?.wav | Heavy chain |
+| crypt/drip_?.wav | Water drops #1 |
+| crypt/stones_?.wav | Falling rock |
 | crypt/torch.ogg | Fireplace #5 |
 | menu/frost_in_the_northern_winter.ogg | Frost in the Northern Winter |
-| player/block_*.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; 20 Sword Sound Effects |
-| player/grunt_*.wav | 15 vocal male strain/hurt/pain/jump sounds |
-| player/guard_break_*.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; 20 Sword Sound Effects; Footsteps Leather, Cloth, Armor; Heavy chain |
-| player/hit_armor_*.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; Footsteps Leather, Cloth, Armor |
-| player/hit_bone_*.wav | Deep Bone Crack/Break SFX; Medieval sound effects - Weapon impacts; Bones rattle |
-| player/last_breath_*.wav | grunts of male death and pain |
+| player/block_?.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; 20 Sword Sound Effects |
+| player/grunt_?.wav | 15 vocal male strain/hurt/pain/jump sounds |
+| player/guard_break_?.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; 20 Sword Sound Effects; Footsteps Leather, Cloth, Armor; Heavy chain |
+| player/hit_armor_?.wav | 10 Impact/Shield Blocks; Medieval sound effects - Weapon impacts; Footsteps Leather, Cloth, Armor |
+| player/hit_bone_?.wav | Deep Bone Crack/Break SFX; Medieval sound effects - Weapon impacts; Bones rattle |
+| player/last_breath_?.wav | grunts of male death and pain |
 | player/panting.ogg | Man out of breath |
-| player/parry_*.wav | Medieval sound effects - Weapon impacts; 20 Sword Sound Effects |
-| player/roll_*.wav | 10 Impact/Shield Blocks; Footsteps Leather, Cloth, Armor; Heavy chain; Fantozzi's Footsteps |
-| player/stab_*.wav | Sword slash; Deep Bone Crack/Break SFX; 20 Sword Sound Effects; Bones rattle |
-| player/step_run_*.wav | Fantozzi's Footsteps; Footsteps Leather, Cloth, Armor; Heavy chain |
-| player/step_sprint_*.wav | Fantozzi's Footsteps; Footsteps Leather, Cloth, Armor; Heavy chain |
-| player/swing_heavy_*.wav | Whoosh #7; Whoosh #2; 20 Sword Sound Effects |
-| player/swing_light_*.wav | Whoosh #1; 20 Sword Sound Effects |
-| skeleton/collapse_*.wav | Deep Bone Crack/Break SFX; 10 Impact/Shield Blocks; Bones rattle; Medieval sound effects - Weapon impacts |
-| skeleton/stagger_*.wav | Deep Bone Crack/Break SFX; Bones rattle |
-| skeleton/step_*.wav | Bones rattle; Fantozzi's Footsteps |
-| skeleton/swing_*.wav | Whoosh #1; 20 Sword Sound Effects; Bones rattle |
-| skeleton/swing_big_*.wav | Whoosh #7; Whoosh #2; 20 Sword Sound Effects; Bones rattle |
+| player/parry_?.wav | Medieval sound effects - Weapon impacts; 20 Sword Sound Effects |
+| player/roll_?.wav | 10 Impact/Shield Blocks; Footsteps Leather, Cloth, Armor; Heavy chain; Fantozzi's Footsteps |
+| player/stab_?.wav | Sword slash; Deep Bone Crack/Break SFX; 20 Sword Sound Effects; Bones rattle |
+| player/step_run_?.wav | Fantozzi's Footsteps; Footsteps Leather, Cloth, Armor; Heavy chain |
+| player/step_sprint_?.wav | Fantozzi's Footsteps; Footsteps Leather, Cloth, Armor; Heavy chain |
+| player/swing_heavy_?.wav | Whoosh #7; Whoosh #2; 20 Sword Sound Effects |
+| player/swing_light_?.wav | Whoosh #1; 20 Sword Sound Effects |
+| skeleton/collapse_?.wav | Deep Bone Crack/Break SFX; 10 Impact/Shield Blocks; Bones rattle; Medieval sound effects - Weapon impacts |
+| skeleton/stagger_?.wav | Deep Bone Crack/Break SFX; Bones rattle |
+| skeleton/step_?.wav | Bones rattle; Fantozzi's Footsteps |
+| skeleton/swing_?.wav | Whoosh #1; 20 Sword Sound Effects; Bones rattle |
+| skeleton/swing_big_?.wav | Whoosh #7; Whoosh #2; 20 Sword Sound Effects; Bones rattle |
 
 ## Sources
 | Source | Author | Licence | Page |

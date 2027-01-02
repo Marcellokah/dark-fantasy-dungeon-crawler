@@ -49,6 +49,11 @@ func test_fire_throws_sparks_and_smokes() -> void:
 	assert_float(look.smoke_color.get_luminance()).is_greater(look.fog_color.get_luminance() * 1.5)
 	var material: ShaderMaterial = (smoke[0] as GPUParticles3D).draw_pass_1.surface_get_material(0)
 	assert_float(material.get_shader_parameter(&"opacity")).is_greater_equal(0.5)
+	assert_that(material.get_shader_parameter(&"color")).is_equal(look.smoke_color)
+	# Swirling air pushes some of the smoke down to the ground.
+	var motion: ParticleProcessMaterial = (smoke[0] as GPUParticles3D).process_material
+	assert_bool(motion.turbulence_enabled).is_false()
+	assert_float(motion.gravity.y).is_greater_equal(0.0)
 
 
 func test_ash_drifts_over_the_whole_cliff() -> void:
@@ -85,6 +90,8 @@ func test_light_and_air_are_never_blue() -> void:
 	for node: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
 		var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
 		if material != null and material.shader.resource_path.ends_with("fog_sheet.gdshader"):
+			# Unset, the sheet would take the blue of its shader.
+			assert_that(material.get_shader_parameter(&"tint")).is_not_null()
 			colors.append(material.get_shader_parameter(&"tint"))
 			sheets += 1
 	assert_int(sheets).is_equal(6)

@@ -5,14 +5,27 @@ extends RefCounted
 enum Surface { GROUND, ROCK, FAR_STONE, WOOD, STEEL, CLOTH, LEATHER, GOLD, GRASS, MOUNTAIN }
 
 const FAR_SIZE: int = 256
-## Random numbers of an older, small far stone picture. Without them every picture from WOOD on would change.
+## Random numbers of an older, small far stone picture, counted with the seed, wear and growth of campfire.tres. Without them every picture from WOOD on would change.
 const OLDER_FAR_STONE_DRAWS: int = 81033
 
+static var _latest: WeakRef
+
 var _textures: Dictionary[Surface, ImageTexture] = {}
+var _look_id: int
+
+
+## The surfaces of a look, painted only if nobody holds them yet.
+static func shared(look: MenuLook) -> MenuSurfaces:
+	var surfaces: MenuSurfaces = _latest.get_ref() if _latest != null else null
+	if surfaces == null or surfaces._look_id != look.get_instance_id():
+		surfaces = MenuSurfaces.new(look)
+		_latest = weakref(surfaces)
+	return surfaces
 
 
 ## The look must have no problems().
 func _init(look: MenuLook) -> void:
+	_look_id = look.get_instance_id()
 	var painter: SurfacePainter = SurfacePainter.new(look)
 	# No drips on the ground: they would darken the given colors.
 	_textures[Surface.GROUND] = painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
@@ -31,6 +44,10 @@ func _init(look: MenuLook) -> void:
 
 func picture(surface: Surface) -> Image:
 	return _textures[surface].get_image()
+
+
+func texture(surface: Surface) -> Texture2D:
+	return _textures[surface]
 
 
 func world_blocks(surface: Surface) -> PaintedMeshBuilder:

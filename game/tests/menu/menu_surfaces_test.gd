@@ -17,7 +17,11 @@ func test_equal_looks_paint_equal_pictures() -> void:
 
 ## The far stones once had a small picture between the rock and the wood. The pictures after it must not change.
 func test_larger_far_stones_leave_the_other_pictures_alone() -> void:
-	var look: MenuLook = _look()
+	var look: MenuLook = _look().duplicate()
+	# The draws of the old picture were counted with these. Tuning the shipped look must not fail here.
+	look.texture_seed = 58
+	look.growth_cover = 0.15
+	look.wear = 1.0
 	var painter: SurfacePainter = SurfacePainter.new(look)
 	painter.masonry(look.floor_tones, Vector2i(14, 20), Vector2i(14, 30), 26, 0)
 	painter.masonry(look.wall, look.wall_rows, look.wall_widths, 46, 26)
@@ -81,6 +85,13 @@ func test_blocks_get_the_texel_size_of_their_use(character: bool, density: float
 	var width: int = surfaces.picture(MenuSurfaces.Surface.WOOD).get_width()
 	# The first two corners lie across a 1 m face.
 	assert_float((uvs[1] - uvs[0]).length() * width).is_equal_approx(density * sqrt(2.0), 0.01)
+
+
+func test_one_look_is_painted_once() -> void:
+	var look: MenuLook = _look()
+	var first: MenuSurfaces = MenuSurfaces.shared(look)
+	assert_object(MenuSurfaces.shared(look)).is_same(first)
+	assert_object(MenuSurfaces.shared(look.duplicate())).is_not_same(first)
 
 
 func _look() -> MenuLook:

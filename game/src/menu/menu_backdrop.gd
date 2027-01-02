@@ -28,7 +28,7 @@ var gate_darkness: MeshInstance3D
 
 func _ready() -> void:
 	_rng.seed = 7
-	_surfaces = MenuSurfaces.new(look)
+	_surfaces = MenuSurfaces.shared(look)
 	_build_environment()
 	_build_cliff()
 	_build_camp()
@@ -122,9 +122,9 @@ func _build_cliff() -> void:
 		var at: Vector3 = Vector3(_rng.randf_range(-11, 11), 0.05, _rng.randf_range(-5, 4))
 		if absf(at.x - 1.3) < 3.0 and absf(at.z) < 2.6:
 			continue
-		_chunk(rocks, sizes, _rng.randi_range(2, 6) / 16.0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), at), _rng.randf_range(0.7, 1.0))
+		rocks.chunk(_rng.randi_range(2, 6) / 16.0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), at), sizes, _rng.randf_range(0.7, 1.0))
 	for spot: Vector3 in [Vector3(-6.0, 0.6, -3.4), Vector3(-7.4, 0.9, -2.4), Vector3(-8.6, 0.5, -3.2), Vector3(7.2, 0.5, -4.6)]:
-		_chunk(rocks, sizes, 1.9, Transform3D(Basis(Vector3.UP, _rng.randf() * 0.6), spot), 0.9)
+		rocks.chunk(1.9, Transform3D(Basis(Vector3.UP, _rng.randf() * 0.6), spot), sizes, 0.9)
 	add_child(rocks.build())
 
 	var grass: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.GRASS)
@@ -141,13 +141,6 @@ func _build_cliff() -> void:
 
 
 ## Stone of a slightly uneven size.
-func _chunk(rocks: PaintedMeshBuilder, sizes: RandomNumberGenerator, size: float, at: Transform3D, light: float) -> void:
-	rocks.turned_box(Vector3(size, size * sizes.randf_range(0.6, 0.9), size * sizes.randf_range(0.7, 1.1)), at, light)
-	# The six draws of the older builder, one per face. Without them every stone would change its shape.
-	for face: int in 6:
-		sizes.randi()
-
-
 func _build_camp() -> void:
 	var wood: PaintedMeshBuilder = _surfaces.world_blocks(MenuSurfaces.Surface.WOOD)
 	_branch(wood, Transform3D(Basis(Vector3.BACK, 0.12), Vector3(5.6, -0.2, -3.2)), 2.1, 0.5, 5)

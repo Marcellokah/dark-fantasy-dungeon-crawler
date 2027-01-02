@@ -10,9 +10,9 @@ Dátum: 2027-01-02
 - Az első változatban a cím repedései rontották az olvashatóságot, ezért kevesebb lett belőlük.
 - A láng alakja, a cím színei és az angol szövegek `JAVASLAT` jelölésűek.
 
-**Mit vett észre a QA, és hogyan javítottuk:** a QA-kör eredménye ide kerül.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör hiba nélkül átment, csak két apróság volt: a devlog ezen sora kitöltetlen maradt (pótoltuk), és egy teszthiány, lásd lent.
 
-**Ismert hiányok:** a láng mozgását és a cím hangulatát csak játszva lehet megítélni. A háttér még a régi, kék éjszaka.
+**Ismert hiányok:** a láng mozgását és a cím hangulatát csak játszva lehet megítélni. A háttér még a régi, kék éjszaka. A láng tesztje a helyét és a láthatóságát nézi, a kirajzolását nem: ha a láng átlátszó lenne, a tesztek zöldek maradnának. Ezt a #63 végső ellenőrzése pótolja. A 60 FPS-t Radeon 680M-en nem mértük.
 
 ## Patch notes
 - New [visual]: A small pixel flame burns in front of the selected menu item.

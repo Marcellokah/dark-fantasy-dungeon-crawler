@@ -3,12 +3,26 @@
   "date": "2027-01-02",
   "result": "done",
   "fix_rounds": 0,
-  "failures": [],
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "kitöltetlen helyőrző a devlogban"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a láng tesztje a kirajzolást nem nézi, a #63-ra marad"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [],
   "repeated_manual_steps": [
     "friss worktree-ben és mappában előbb kézzel kell importálni a Godot-projektet, különben a képkészítés hibára fut",
-    "a menü részleteit külön szkripttel kellett kivágni és nagyítani a képből"
+    "a menü részleteit külön szkripttel kellett kivágni és nagyítani a képből",
+    "a menütesztek közös mentésfájlja miatt két worktree-ben nem futhatnak egyszerre"
   ],
   "human_corrections": [],
   "rules_broken": [

@@ -1,0 +1,57 @@
+{
+  "issue": 60,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a tábortűz füstje nem látszott az éjszaka előtt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a padlóköd magasságára nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a völgy ködlapjainak színe kimaradt a „sosem kék” tesztből"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a füst egy része lesüllyed a talajra, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a ködlapok hiányzó színét a teszt nem veszi észre, a #62-re marad"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a füst tesztje nem a füst anyagának színét nézi, a #62-re marad"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [
+    "két teljes QA-kör, körönként kb. 5 perc"
+  ],
+  "repeated_manual_steps": [
+    "külön szkript kellett annak igazolására, hogy a táj formái nem változtak",
+    "a kép színét és fényességét külön szkripttel kellett mérni, közös eszköz nincs rá"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek ebben a sessionben nem voltak elérhetők, ezért egyik sem futott le"
+  ],
+  "skills_used": []
+}

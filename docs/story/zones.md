@@ -1,6 +1,6 @@
 # Zónák
 
-A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek, a három mélységre osztás **JAVASLAT**. A közös stílus: [009](../decisions/009-festett-pixelstilus.md).
+A zónák listáját, látványát, fényét és egyedi elemét a projektgazda elfogadta (2027-01-02). A nevek munkacímek. A három mélységre osztást és a három zónás útvonalat a [008-as specifikációval](../specs/008-room-generation.md) fogadta el. A közös stílus: [009](../decisions/009-festett-pixelstilus.md).
 
 Minden zónának saját színei, saját faragása, saját fényforrása és egy csak rá jellemző veszélye van. Új zóna akkor kerül be, ha ez a négy megvan.
 
@@ -26,9 +26,11 @@ Minden zónának saját színei, saját faragása, saját fényforrása és egy 
 | 9 | Gyökérszív | Root Heart | hús és gyökér, sötétvörös | lüktető erek | maga a pálya él, a folyosók összehúzódnak |
 | 10 | Fekete nap (**JAVASLAT**) | Black Sun | hibátlan sötét kő, halvány arany faragás | egy fekete nap koronája | minden felé húz: a por, az árnyék és talán a játékos is |
 
+## Útvonal
+Egy futam három zónán vezet át: egy felső, egy középső és egy alsó. Boss után két ajtó közül lehet választani. A Fekete nap nélkül ez 3 × 3 × 3 = 27 útvonal.
+
 ## Ami még nincs eldöntve
 - **JAVASLAT:** egyetlen város, amely lefelé épült. Minden nemzedék rátemette magát az előzőre, hogy elzárja, ami alatta volt. Lejjebb egyre régebbi bűnök vannak.
-- **JAVASLAT:** egy futam három zónán vezet át: egy felső, egy középső és egy alsó. Boss után két ajtó közül lehet választani. A Fekete nap nélkül ez 3 × 3 × 3 = 27 útvonal.
 - **JAVASLAT:** a Fekete nap titkos befejezés, külön feltétellel nyílik. Azt a napot temették el, amely elől a város lefelé épült.
 - **Elvetve:** a tisztán fehér csarnok. Próba után bántotta a szemet (2027-01-02).
 

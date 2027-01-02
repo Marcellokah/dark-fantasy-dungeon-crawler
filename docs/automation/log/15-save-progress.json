@@ -1,0 +1,66 @@
+{
+  "issue": 15,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "engine-api",
+      "what": "Windowson a DirAccess.rename_absolute előbb törli a célt: sikertelen vagy félbeszakadt cserénél a régi mentés elveszik"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "performance",
+      "what": "minor: minden szerzés külön fájlírás, mediánban 14-15 ms a fő szálon"
+    },
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "logic",
+      "what": "minor: a New Game előtt betöltött fejlődés későbbi szerzése visszaírja a régi játékot"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: a fegyverazonosítók összevetése önmagával hasonlít"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "minor: ha ugyanarra a mentésre két LastingProgress él, a régebbi csendben felülírja az újabb szerzést; a játékban egyetlen közös objektum legyen",
+      "deferred_to": 79
+    },
+    {
+      "round": 2,
+      "found_by": "qa, reviewer",
+      "cause": "test-wrong",
+      "what": "minor: a test_weapon_ids_of_the_characters_match_the_weapon_rules önmagával hasonlít, kiírt listához kellene mérnie",
+      "deferred_to": 79
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "engine-api",
+      "what": "minor: csak olvasható save.json után a .bak nem törölhető, és minden további mentés hibát ad",
+      "deferred_to": 79
+    }
+  ],
+  "trial_breaks": {
+    "total": 25,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "25 próbarontás: 179 s",
+    "teljes teszt: 122 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

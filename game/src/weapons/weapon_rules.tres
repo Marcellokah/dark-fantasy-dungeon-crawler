@@ -1,12 +1,8 @@
 [gd_resource type="Resource" script_class="WeaponRules" format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_rules.gd" id="1"]
+[ext_resource type="Resource" path="res://src/progression/character_roster.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
-weapons = Dictionary[StringName, Array]({
-&"assassin": [&"twin_daggers", &"hooked_chain", &"curved_blade"],
-&"paladin": [&"sword_and_shield", &"mace", &"greathammer"],
-&"mage": [&"staff", &"spellbook", &"bladed_staff"],
-&"ranger": [&"longbow", &"crossbow", &"spear"]
-})
+roster = ExtResource("2")

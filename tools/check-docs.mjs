@@ -3,8 +3,10 @@
 import { option, ROOT } from './lib/common.mjs';
 import { localChanges } from './lib/diff.mjs';
 import { docProblems, missingDocs } from './lib/docs.mjs';
+import { missingNotes } from './lib/patch-notes.mjs';
 
 const base = option('base');
-const problems = [...docProblems(ROOT), ...(base ? missingDocs(localChanges(base)) : [])];
+const changes = base ? localChanges(base) : null;
+const problems = [...docProblems(ROOT), ...(changes ? [...missingDocs(changes), ...missingNotes(changes)] : [])];
 console.log(problems.length ? `RESULT: FAIL\n- ${problems.join('\n- ')}` : 'RESULT: PASS - docs are consistent');
 process.exit(problems.length ? 1 : 0);

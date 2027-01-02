@@ -6,3 +6,4 @@ build/
 *.tmp
 .claude/settings.local.json
 CLAUDE.local.md
+PATCH_NOTES.md

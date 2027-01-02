@@ -227,6 +227,9 @@ func test_damage_while_defenceless_does_not_count_for_the_stagger() -> void:
 	_run(2.01, FRONT * 5.0)
 	_brain.receive(20.0)
 	assert_bool(_brain.runner.is_staggered()).is_false()
+	# The second hit is enough, so the earlier damage started no immunity either.
+	_brain.receive(20.0)
+	assert_bool(_brain.runner.is_staggered()).is_true()
 
 
 func test_death_stops_everything() -> void:
@@ -245,3 +248,107 @@ func test_pausing_stops_it() -> void:
 	assert_object(_brain.attack).is_null()
 	_run(1.0, FRONT * 6.0)
 	assert_vector(_brain.velocity).is_equal(Vector3.ZERO)
+
+
+func test_a_stagger_after_the_defenceless_time_is_an_ordinary_one(
+		fps: int, test_parameters: Array = [[30], [60], [144]]) -> void:
+	_brain.make_defenceless()
+	_run(2.0, FRONT * 5.0, fps)
+	assert_bool(_brain.runner.is_staggered()).is_false()
+	_brain.receive(40.0)
+	assert_bool(_brain.runner.is_staggered()).is_true()
+	assert_bool(_brain.is_defenceless()).is_false()
+
+
+func test_death_ends_the_defenceless_time() -> void:
+	_brain.make_defenceless()
+	_brain.receive(1000.0)
+	assert_bool(_brain.is_dead()).is_true()
+	assert_bool(_brain.is_defenceless()).is_false()
+
+
+func test_a_dead_enemy_cannot_become_defenceless() -> void:
+	_brain.receive(1000.0)
+	_brain.make_defenceless()
+	assert_bool(_brain.is_defenceless()).is_false()
+	assert_bool(_brain.runner.is_staggered()).is_false()
+
+
+## The quick attack ends at 1.32 seconds, then it waits for one second.
+func test_waits_again_after_every_stagger(
+		before: float, parried: bool, test_parameters: Array = [
+			[0.0, false], [0.2, false], [1.83, false], [0.55, true], [1.83, true]]) -> void:
+	_rules.min_wait = 1.0
+	_rules.max_wait = 1.0
+	_only_attack(0)
+	_run(before, FRONT * 2.0)
+	if parried:
+		_brain.make_defenceless()
+	else:
+		_brain.receive(40.0)
+	_run(_rules.defenceless_time if parried else _rules.poise_stagger, FRONT * 2.0)
+	assert_bool(_brain.runner.is_staggered()).is_false()
+	_run(0.98, FRONT * 2.0)
+	assert_object(_brain.attack).is_null()
+	_run(0.04, FRONT * 2.0)
+	assert_object(_brain.attack).is_not_null()
+
+
+func test_strikes_start_at_the_same_time_at_any_frame_rate() -> void:
+	var expected: Array[float] = _strike_times(144)
+	assert_int(expected.size()).is_greater(20)
+	for fps: int in [30, 60]:
+		var times: Array[float] = _strike_times(fps)
+		assert_int(times.size()).is_equal(expected.size())
+		for i: int in mini(times.size(), expected.size()):
+			assert_float(times[i]).is_equal_approx(expected[i], 1.0 / fps + 0.01)
+
+
+## The start of the step in which each strike of a minute began.
+func _strike_times(fps: int) -> Array[float]:
+	_new_brain()
+	var times: Array[float] = []
+	var now: Array[float] = [0.0]
+	_brain.runner.started.connect(func(_strike: CombatAction) -> void: times.append(now[0]))
+	for i: int in roundi(59.7 * fps):
+		now[0] = float(i) / fps
+		_brain.advance(1.0 / fps, FRONT * 2.0)
+	return times
+
+
+func test_turning_stops_within_a_step_when_the_blade_moves() -> void:
+	_only_attack(0)
+	_brain.advance(0.03, Vector3.RIGHT * 2.0)
+	assert_int(_brain.runner.phase()).is_equal(ActionRunner.Phase.WINDUP)
+	_run(0.5, Vector3.RIGHT * 2.0, 30)
+	assert_int(_brain.runner.phase()).is_equal(ActionRunner.Phase.ACTIVE)
+	assert_float(_turned()).is_equal_approx(60.0, 0.5)
+
+
+func test_notices_from_twelve_metres(
+		distance: float, noticed: bool, test_parameters: Array = [
+			[11.9, true], [12.1, false]]) -> void:
+	_brain.advance(0.01, FRONT * distance)
+	assert_bool(_brain.has_noticed()).is_equal(noticed)
+
+
+func test_the_wait_passes_while_following() -> void:
+	_rules.min_wait = 1.0
+	_rules.max_wait = 1.0
+	_only_attack(0)
+	_run(1.33, FRONT * 2.0)
+	_run(0.9, FRONT * 4.0)
+	_brain.advance(0.01, FRONT * 2.0)
+	assert_object(_brain.attack).is_null()
+	_run(0.1, FRONT * 4.0)
+	_brain.advance(0.01, FRONT * 2.0)
+	assert_object(_brain.attack).is_not_null()
+
+
+func test_height_does_not_matter() -> void:
+	_brain.advance(0.01, FRONT * 11.9 + Vector3.UP * 5.0)
+	assert_bool(_brain.has_noticed()).is_true()
+	assert_vector(_brain.velocity).is_equal_approx(FRONT * 2.5, Vector3.ONE * 0.001)
+	_brain.advance(0.01, FRONT * 2.1 + Vector3.UP * 5.0)
+	assert_object(_brain.attack).is_not_null()
+	assert_float(_brain.facing.y).is_equal_approx(0.0, 0.001)

@@ -43,7 +43,7 @@ func is_dead() -> bool:
 
 ## After a parry: does not move or attack.
 func is_defenceless() -> bool:
-	return _defenceless and runner.is_staggered()
+	return _defenceless
 
 
 ## The offset points from the enemy to the player.
@@ -71,18 +71,17 @@ func receive(damage: float) -> int:
 	var lost: int = health.hit(damage)
 	if is_dead():
 		_stop_attack()
+		_defenceless = false
 		runner.interrupt()
 	elif not is_defenceless() and _poise.hit(lost):
-		_stop_attack()
-		runner.stagger(_rules.poise_stagger)
+		_stagger(_rules.poise_stagger, false)
 	return lost
 
 
 ## The player parried the strike.
 func make_defenceless() -> void:
-	_stop_attack()
-	_defenceless = true
-	runner.stagger(_rules.defenceless_time)
+	if not is_dead():
+		_stagger(_rules.defenceless_time, true)
 
 
 ## Stops at every change of phase, because turning depends on it. Returns the time left.
@@ -93,11 +92,13 @@ func _advance_runner(delta: float, offset: Vector3) -> float:
 		step = minf(delta, runner.phase_time_left())
 		if runner.phase() == ActionRunner.Phase.WINDUP:
 			_turn(offset, _rules.windup_turn_speed * step)
-	return delta - step + runner.advance(step)
+	var left: float = delta - step + runner.advance(step)
+	if not runner.is_staggered():
+		_defenceless = false
+	return left
 
 
 func _advance_free(delta: float, offset: Vector3) -> float:
-	_defenceless = false
 	var in_range: bool = offset.length() <= _rules.attack_range
 	var step: float = minf(delta, _wait) if in_range else delta
 	_turn(offset, _rules.turn_speed * step)
@@ -130,8 +131,13 @@ func _on_strike_finished(_done: CombatAction) -> void:
 		_stop_attack()
 
 
-## Waits after an attack, also after an interrupted one.
+func _stagger(seconds: float, defenceless: bool) -> void:
+	_stop_attack()
+	_defenceless = defenceless
+	runner.stagger(seconds)
+
+
+## Also starts a new wait. It does not pass during a stagger, so it counts from the end of that.
 func _stop_attack() -> void:
-	if attack != null:
-		_wait = _random.randf_range(_rules.min_wait, _rules.max_wait)
+	_wait = _random.randf_range(_rules.min_wait, _rules.max_wait)
 	attack = null

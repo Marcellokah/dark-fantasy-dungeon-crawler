@@ -32,6 +32,14 @@ func pick() -> EnemyAttack:
 
 
 func _weight(attack: EnemyAttack) -> float:
-	if attack == _last and _repeats >= _rules.max_repeats and _rules.attacks.size() > 1:
+	if attack == _last and _repeats >= _rules.max_repeats and _has_alternative():
 		return 0.0
 	return attack.weight
+
+
+## Whether another attack than the last one has a chance.
+func _has_alternative() -> bool:
+	for attack: EnemyAttack in _rules.attacks:
+		if attack != _last and attack.weight > 0.0:
+			return true
+	return false

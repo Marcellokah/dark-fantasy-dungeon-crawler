@@ -2,13 +2,58 @@
   "issue": 38,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a védtelenség alatti sebzés tesztje nem tudott elbukni"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a védtelen jelző bent maradt kibillentéskor és halál után"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "nem volt teszt a tántorgás utáni várakozásra"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a képkockaszám-teszt csak darabszámot nézett"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a 12 méteres határra, a követés közbeni várakozásra és a magasságra nem volt teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "docs",
+      "what": "a helyben megfordulás szabálya hiányzott a specifikációból"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "0 súlyú támadásoknál a választás null lehetett"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [
     "QA-kör mutációs próbákkal: néhány perc"
   ],
-  "repeated_manual_steps": [],
+  "repeated_manual_steps": [
+    "a fixer nem írhat specifikációt, a szabály szövegét külön kellett pótolni"
+  ],
   "human_corrections": [],
   "rules_broken": [],
   "skills_used": []

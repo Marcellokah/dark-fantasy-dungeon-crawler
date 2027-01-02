@@ -8,14 +8,18 @@ Dátum: 2027-01-02
 - Viselkedésfa helyett egyszerű osztály készült, mert négy helyzetet kell kezelnie, és így a véletlen is rögzíthető a tesztekben.
 - A támadások ideje és a tántorgás a játékoséval közös `ActionRunner`-ben fut. A kettős csapás két egymás utáni csapás.
 - A projektgazda döntése: várakozás közben áll, és lassan, másodpercenként 180 fokkal fordul, így egy jó gurulással a háta mögé lehet kerülni.
-- Megszakított támadás után is vár egy kicsit, hogy a tántorgásból ne azonnal üssön vissza (`JAVASLAT`).
+- Kibillentés és védtelenség után mindig vár egy kicsit, hogy a tántorgásból ne azonnal üssön vissza (`JAVASLAT`).
 
-**Mit vett észre a QA, és hogyan javítottuk:** folyamatban.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör nem ment át.
+- Egy teszt akkor is zöld maradt, ha a védtelen állapotra vonatkozó szabályt kivették. Most elbukik.
+- Ha a védtelenség pontosan egy lépés végén járt le, a következő kibillentés is védtelenségnek látszott, és a #37-ben jogtalan döfést engedett volna. Halál után is védtelennek látszott. Javítottuk.
+- 0 súlyú támadásoknál a választás üres lehetett. Javítottuk.
+- Pótoltuk a hiányzó teszteket, például a 12 méteres határra és a csapások idejére különböző képkockaszámnál.
 
 **Ismert hiányok:**
 - A játékban még semmi sem használja. A modell és a mozgás a #42 része, ott kell a falak kikerülését is megoldani.
 - A csapások sebzése, hatótávja és íve a #37-tel kerül be.
-- Csak akkor indul el, ha legfeljebb 60 fokra néz a játékostól, különben előbb helyben megfordul (`JAVASLAT`).
+- Legalább egy támadásnak 0-nál nagyobb súly kell, különben az ellenfél hibára fut.
 - Ha egyszer észrevette a játékost, nem felejti el.
 
 ## Patch notes

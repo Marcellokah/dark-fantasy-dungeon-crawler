@@ -32,3 +32,15 @@ func test_a_single_attack_may_repeat() -> void:
 	var picker: AttackPicker = AttackPicker.new(rules, RandomNumberGenerator.new())
 	for i: int in 5:
 		assert_object(picker.pick()).is_same(RULES.attacks[0])
+
+
+func test_the_only_attack_with_a_chance_may_repeat() -> void:
+	var rules: EnemyRules = RULES.duplicate()
+	var never: EnemyAttack = RULES.attacks[0].duplicate()
+	never.weight = 0.0
+	var never_either: EnemyAttack = RULES.attacks[1].duplicate()
+	never_either.weight = 0.0
+	rules.attacks = [never, RULES.attacks[2], never_either]
+	var picker: AttackPicker = AttackPicker.new(rules, RandomNumberGenerator.new())
+	for i: int in 5:
+		assert_object(picker.pick()).is_same(RULES.attacks[2])

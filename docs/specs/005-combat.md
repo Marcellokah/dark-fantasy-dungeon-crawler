@@ -14,7 +14,15 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 ### A játékos
 - Paladin, kard és pajzs: 120 élet, 100 állóképesség, 0 védelem. Az élet és a sebzés a 002-es specifikáció szabályai szerint működik.
 - Futás 4,5 m/s, sprint 6,5 m/s, blokkolva 2 m/s.
-- Egyszerre egy művelet fut. Ha a játékos egy művelet utolsó 0,2 másodpercében nyom gombot, a következő művelet utána azonnal elindul.
+- Művelet az ütés, a döfés, a gurulás és a hárítás. Egyszerre egy fut.
+- Ha a játékos legfeljebb 0,2 másodperccel azelőtt nyom gombot, hogy az új művelet elindulhatna, akkor az a lehető legkorábban elindul. A korábban nyomott gomb elvész. Több közül az utolsó számít, sebződéskor törlődik.
+- A pajzs nem művelet: addig van fent, amíg a gombot nyomva tartja. Művelet és tántorgás közben lent van, utána magától visszaemelkedik.
+
+### Egy pillanatban történő események
+- A harc szabályai a fizikai lépésben futnak, és a maradék időt átviszik, így a képkockaszám nem változtat rajtuk.
+- Egy lépésben előbb minden találat összegyűlik, és csak utána hatnak. A node-ok sorrendje nem dönthet.
+- Egy csapás és egy célpont között az első érintkezés dönt: sebez, kivédték, hárították vagy kikerülték. Utána az a csapás azt a célpontot már nem érinti.
+- Ha a játékos és az ellenfél egyszerre hal meg, a játékos vesztett.
 
 ### Támadás
 | Ütés | Előkészület | Talál | Visszatérés | Sebzés | Állóképesség |
@@ -24,35 +32,37 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 | Nehéz | 0,65 s | 0,15 s | 0,60 s | 40 | 30 |
 | Döfés hárítás után | 0,40 s | 0,10 s | 0,70 s | 60 | 0 |
 
-- A könnyű ütések hármas sorozatot alkotnak. Ha a visszatérés végéig nem jön új ütés, a sorozat elölről indul.
-- Az ütés nem szakítható meg. A visszatérés második felét gurulás megszakíthatja.
-- Egy ütés ugyanazt az ellenfelet egyszer sebzi.
-- Találatkor a kép rövid időre megakad (könnyű ütésnél 0,06, nehéznél 0,10 másodperc), szikra és hang jelzi a találatot.
+- Hatótáv a két alak középpontja között: könnyű 2,2 m és 110 fokos ív, nehéz 2,4 m és 90 fokos ív.
+- A könnyű ütések hármas sorozatot alkotnak. A sorozat folytatódik, ha a következő könnyű ütés legfeljebb 0,3 másodperccel a visszatérés vége után elindul. Nehéz ütés, gurulás, hárítás, döfés vagy sebződés után elölről indul.
+- Az ütést a játékos nem szakíthatja meg. Kivétel a visszatérés második fele, ahonnan gurulás indulhat.
+- Találatkor a két érintett alak mozdulata rövid időre megáll (könnyű ütésnél 0,06, nehéznél 0,10 másodperc), szikra és hang jelzi a találatot. A világ és a többi szereplő közben nem áll meg.
 
 ### Állóképesség
 - Gurulás 22, hárítás 10, sprint 12 másodpercenként. A blokkolt ütés annyiba kerül, amennyi a sebzése.
-- 0,6 másodperccel a művelet vége után kezd töltődni, másodpercenként 40-et. Felemelt pajzzsal csak 20-at.
-- Ütni, gurulni és hárítani akkor lehet, ha 0-nál több van. A költség 0-ig viheti le, alá nem.
-- Ha blokkolás közben elfogy, a védelem áttörik: az ütés még nem sebez, de a játékos 1 másodpercig tántorog.
+- 0,6 másodperccel a művelet vagy a sprint vége után kezd töltődni, másodpercenként 40-et. Felemelt pajzzsal csak 20-at. Blokkolt ütésnél a várakozás az ütéstől számít.
+- Ütni, gurulni, hárítani, sprintelni és pajzsot emelni akkor lehet, ha 0-nál több van. A költség 0-ig viheti le, alá nem. Kivétel a döfés: az 0-nál is elindul.
+- Ha sprint közben elfogy, a játékos futásra vált. Újra sprintelni csak a gomb újbóli lenyomásával lehet.
+- **Áttörés:** ha egy blokkolt ütés 0-ra viszi, az az ütés még nem sebez, de a játékos 1 másodpercig tántorog. Közben semmit sem indíthat, és teljesen sebezhető.
 
 ### Gurulás
 - 0,65 másodperc, 4 méter, a mozgás irányába. Ha a játékos áll, hátrafelé.
 - A 0,05. és a 0,40. másodperc között sebezhetetlen.
 
 ### Pajzs és hárítás
-- A felemelt pajzs az elölről, legfeljebb 60 fokos szögből jövő ütést teljesen kivédi. Oldalról és hátulról nem véd.
-- **Hárítás:** külön gomb. A lenyomás utáni 0,08. és 0,28. másodperc között hárít, a teljes művelet 0,7 másodperc. Csak elölről véd.
-- Sikeres hárításnál a játékos nem sebződik, az ellenfél 2 másodpercig védtelen. Ha 2,5 méteren belülről könnyű ütést indít, döfés lesz belőle, és közben sebezhetetlen.
+- A felemelt pajzs teljesen kivédi az elölről jövő ütést. Elölről: a támadó iránya legfeljebb 60 fokkal tér el balra vagy jobbra attól, amerre a játékos néz. A hárításra és a döfésre ugyanez a szög érvényes.
+- **Hárítás:** külön gomb. A lenyomás utáni 0,08. és 0,28. másodperc között hárít, a teljes művelet 0,7 másodperc.
+- Sikeres hárításnál a játékos nem sebződik, az ellenfél 2 másodpercig védtelen: nem mozog és nem támad.
+- **Döfés:** ha ezalatt elölről, 2,5 méteren belülről könnyű ütést indít, döfés lesz belőle, és közben sebezhetetlen. Az ellenfél a döfés végéig védtelen marad akkor is, ha a 2 másodperc közben letelik, utána magához tér. Egy hárítás után egy döfés jár.
 - Rosszul időzített hárításnál az ütés teljesen talál.
 
 ### Sebződés
-- A játékos találatkor 0,4 másodpercig megtántorodik, és a megkezdett művelete megszakad. A tántorgás alatt és utána még 0,3 másodpercig nem sebezhető újra, hogy a csontváz ne tudja sarokba szorítva folyamatosan ütni.
-- A kettős csapás második ütése emiatt nem talál, ha az első már sebzett.
+- A játékos sebződéskor 0,4 másodpercig megtántorodik, és a megkezdett művelete megszakad. Ez alatt és utána még 0,3 másodpercig nem sebezhető újra, hogy a csontváz ne tudja sarokba szorítva folyamatosan ütni.
+- A kettős csapás második ütése emiatt nem talál, ha az első már sebzett. Az áttörés nem ad ilyen védettséget.
 
 ### Kamera és célkövetés
 - Hátulról, 4 méterről követi a játékost. Falnál közelebb jön, és nem lát át rajta.
 - A célkövetés 15 méteren belül kapcsolható be a látható ellenfélre. A karakter ilyenkor felé fordul, és oldalazva mozog. A kép mindkettőjüket mutatja.
-- Kikapcsol gombnyomásra, az ellenfél halálakor és 20 méternél távolabb.
+- Kikapcsol gombnyomásra, az ellenfél halálakor, 20 méternél távolabb, és ha fal takarja az ellenfelet 1 másodpercnél tovább.
 - A célpontok közötti váltás akkor készül el, amikor több ellenfél lesz.
 
 ### Irányítás
@@ -65,35 +75,38 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 | Célkövetés | Q vagy középső egérgomb | jobb kar benyomva |
 | Menü | Esc | Start |
 
-A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert két játékosnál sem állhatna.
+A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert két játékosnál sem állhatna. Amíg a menü nyitva van, a harci gombok nem működnek.
 
 ### Az ellenfél: kardos csontváz (Skeleton Swordsman)
 - 80 élet, 0 védelem, 2,5 m/s. 12 méteren belül veszi észre a játékost, vagy ha megütik.
 
-| Támadás | Előkészület | Visszatérés | Sebzés | Esély |
-|---|---|---|---|---|
-| Gyors vágás | 0,50 s | 0,70 s | 18 | 45% |
-| Kettős csapás | 0,45 s, majd újabb 0,40 s | 0,90 s | 14 + 14 | 30% |
-| Késleltetett nagy ütés | 1,10 s | 1,20 s | 35 | 25% |
+| Támadás | Előkészület | Talál | Visszatérés | Sebzés | Ív | Esély |
+|---|---|---|---|---|---|---|
+| Gyors vágás | 0,50 s | 0,12 s | 0,70 s | 18 | 100 fok | 45% |
+| Kettős csapás | 0,45 s, majd 0,40 s | 0,12 s, kétszer | 0,90 s | 14 + 14 | 100 fok | 30% |
+| Késleltetett nagy ütés | 1,10 s | 0,15 s | 1,20 s | 35 | 60 fok | 25% |
+
+- A kardja 2,4 méterig ér. A kettős csapás két külön csapásnak számít.
 
 - 2,2 méteren belülről támad, két támadás között 0,6–1,4 másodpercet vár. Ugyanaz a támadás legfeljebb kétszer jön egymás után, ezért a tényleges arányok kicsit eltérnek a táblázattól.
 - Előkészület közben lassan a játékos felé fordul. Amikor a kard elindul, már nem fordul, így ki lehet lépni előle.
 - Mindhárom támadásnak jól felismerhető, eltérő mozdulata van. Mindhárom kivédhető, hárítható és kikerülhető.
-- **Kibillentés:** ha 3 másodpercen belül legalább 40 sebzést kap, 0,8 másodpercre megtántorodik, és a támadása megszakad. Utána 3 másodpercig nem billenthető ki újra. A hárítás ettől függetlenül mindig működik.
+- **Kibillentés:** ha 3 másodpercen belül legalább 40 sebzést kap, 0,8 másodpercre megtántorodik, és a támadása megszakad. A tántorgás végétől 3 másodpercig nem billenthető ki újra, és az addig kapott sebzés később sem számít bele. Védtelen állapotban sem számít, így a döfés nem billenti ki. A hárítás mindig működik.
 
 ### A terem, halál és győzelem
 - A harctér Marcell Benőtt romok mintatermére épül (003-as specifikáció), külön jelenetben, hogy az övé ne változzon. Amíg az nincs a mainben, egyszerű próbaterem helyettesíti.
-- A New Game és a Continue ebbe a terembe visz.
+- A New Game és a Continue ebbe a terembe visz. A régi, `main.tscn`-re mutató mentés is érvényes marad, és a Continue azzal is ide tölt.
 - A kijelzőn a játékos élete és állóképessége, valamint az ellenfél élete látszik. Minden szöveg angol.
 - Halálkor „YOU DIED” felirat, 3 másodperc múlva a terem újraindul: teljes élet, teljes állóképesség, új ellenfél.
 - Győzelemkor „VICTORY” felirat, és egy gombbal újrakezdhető.
+- Egy menet egyszer ér véget. Ha a játékos kilép a menübe, a várakozó újraindítás elmarad.
 - Gyógyulás ebben a változatban nincs.
 
 ### Felélesztés két játékosnál
 Most csak a szabályok készülnek el, jelenet nélkül. A játékban a hálózattal együtt jelenik meg. Marcellokah döntése, a számok **JAVASLAT**.
 
 - 0 életnél a játékos a földre kerül, és a társának 30 másodperce van feléleszteni. Ha nem sikerül, meghal.
-- A felélesztés 3 másodperc, és elölről kezdődik, ha közben a felélesztőt megütik. Felélesztés közben a 30 másodperc nem telik.
+- A felélesztés 2 méteren belülről, a gomb nyomva tartásával 3 másodperc. Elölről kezdődik, ha a felélesztőt megütik, ha elengedi a gombot, vagy ha eltávolodik. Felélesztés közben a 30 másodperc nem telik, és ha a kettő egy pillanatra esik, a felélesztés számít.
 - A felélesztett játékos legnagyobb élete a következő pihenőszobáig 20%-kal kisebb. Ez minden felélesztésnél halmozódik, legfeljebb 60%-ig. Ennek a csökkentett maximumnak a 40%-ával kel fel.
 - A pihenőszobában a maximum visszaáll, a jelenlegi élet nem nő.
 
@@ -119,6 +132,24 @@ Most csak a szabályok készülnek el, jelenet nélkül. A játékban a hálóza
 19. Ha a terem 1920×1080 felbontáson fut a fejlesztői gépen (AMD Radeon 680M), akkor harc közben 30 másodperc átlagában legalább 60 FPS.
 20. Ha egy 120 életű játékost felélesztenek, akkor 38/96 élettel kel fel. A második felélesztés után 28/72, a harmadik után 19/48, és a negyedik után is 19/48. A pihenőszobában 19/120 lesz.
 21. Ha a földön lévő játékost 30 másodpercig nem élesztik fel, akkor meghal. Ha a felélesztőt 2 másodperc után megütik, akkor újra 3 másodperc kell.
+22. Ha 10 állóképességgel blokkolja a kettős csapást, akkor az első ütés nem sebez, de áttöri a védelmét, a második talál: 106 élete marad.
+23. Ha 0 állóképességgel tartja nyomva a pajzs gombját, és elölről 18 sebzésű ütés éri, akkor 102 élete marad. Ha pontosan 18 állóképességgel védi ki, akkor nem sebződik, de áttörik a védelme.
+24. Ha az ütés 59 fokról jön, balról vagy jobbról, akkor a pajzs és a hárítás is véd. Ha 61 fokról, akkor egyik sem.
+25. Ha védekezés nélkül éri a kettős csapás, akkor 106 élete marad, nem 92. A megkezdett művelete megszakad, és 0,4 másodpercig nem indíthat újat.
+26. Ha egy csapás a gurulás 0,36. másodpercében ér a játékoshoz, és a 0,45. másodpercben még mindig érinti, akkor nem sebződik.
+27. Ha a hárítás után 1,9 másodperccel indít döfést, akkor az 60-at sebez. Ha a döfés után azonnal újabb könnyű ütést indít, akkor az 20-at. Ha a hárítás után 0 állóképessége maradt, akkor a döfés akkor is elindul.
+28. Ha az 1. könnyű ütés visszatérésének 0,20. másodpercében újra könnyű ütést nyom, akkor a visszatérés végén elindul a 2. ütés. Ha a 0,05. másodpercben nyomja, akkor nem indul el. Ha a 0,10. másodpercben gurulást nyom, akkor a gurulás a 0,175. másodpercben indul.
+29. Ha 50 állóképessége maradt egy művelet végén, akkor 1,6 másodperccel később 90 van, végig felemelt pajzzsal 70.
+30. Ha 24 állóképességgel sprintel, akkor 2 másodperc után futásra vált. Nyomva tartott gombbal nem sprintel újra, a gomb újbóli lenyomásával igen, ha már van állóképessége.
+31. Ha a játékos és a csontváz ugyanabban a lépésben öli meg egymást, akkor csak a „YOU DIED” felirat jelenik meg, és a terem egyszer indul újra.
+32. Ha a csontváz meghal, akkor megjelenik a „VICTORY” felirat, és a gomb után új menet indul. Ha a játékos a halála után 1 másodperccel a Main Menu pontot választja, akkor a főmenü marad, a terem nem töltődik be újra.
+33. Ha a mentés a `main.tscn` jelenetre mutat, akkor a Continue a harctermet tölti be, és a mentés nem számít sérültnek.
+34. Ha a játékosnak 60 élete és 82 állóképessége, a csontváznak 60 élete van, akkor a három sáv 50%, 82% és 75%.
+35. Ha a játékos 11 méterre van, akkor a csontváz elindul felé. 13 méterről nem, de ha ott megütik, akkor igen.
+36. Ha könnyű, nehéz, majd könnyű ütést indít, akkor a sebzésük 20, 40 és 20. Ha két könnyű ütés után 0,4 másodpercet vár, akkor a következő 20-at sebez, nem 26-ot.
+37. Ha 3 másodpercig fut, akkor 13,5 métert halad, sprintelve 19,5 métert (±0,2). Egy gurulás 4 méter (±0,1). 30 és 144 FPS mellett is.
+38. Ha a célkövetés be van kapcsolva, és fal takarja az ellenfelet, akkor 0,5 másodperc után még követi, 1,1 másodperc után már nem.
+39. Ha nyitott menünél megnyomja a gurulás gombját, akkor a karakter nem gurul, a csontváz viszont közben tovább mozog.
 
 ## Emberi próba
 Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet megítélni.
@@ -142,20 +173,20 @@ Ez a specifikáció legfontosabb része: a harc érzését csak játszva lehet m
 ## Feladatok
 | Issue | Feladat | Feltételek | Ettől függ | Jelenet |
 |---|---|---|---|---|
-| #35 | műveletek időzítése és állóképesség | 1, 2, 4 | nincs | – |
-| #36 | gurulás, pajzs, hárítás és megtántorodás szabályai | 6, 7, 8, 9 | #35 | – |
-| #37 | ütések találata, sorozat és döfés | 3, 5, 10 | #36 | – |
-| #38 | a csontváz döntései és kibillentése | 13, 14 | nincs | – |
+| #35 | műveletek időzítése és állóképesség | 1, 2, 4, 28, 29, 30 | nincs | – |
+| #36 | gurulás, pajzs, hárítás és megtántorodás szabályai | 6, 7, 8, 9, 22, 23, 24, 25 | #35 | – |
+| #37 | ütések találata, sorozat és döfés | 3, 5, 10, 26, 27, 36 | #36, #38 | – |
+| #38 | a csontváz döntései és kibillentése | 9, 13, 14, 35 | #35 | – |
 | #39 | a felélesztés szabályai | 20, 21 | nincs | – |
-| #40 | kamera és célkövetés | 11, 12 | nincs | `combat_camera.tscn` |
-| #41 | a paladin mozgása, irányítása és mozdulatai | 18 | #37 | `paladin.tscn` |
+| #40 | kamera és célkövetés | 11, 12, 38 | nincs | `combat_camera.tscn` |
+| #41 | a paladin mozgása, irányítása és mozdulatai | 18, 37 | #37, #40 | `paladin.tscn` |
 | #42 | a kardos csontváz modellje és viselkedése | 15 | #37, #38 | `skeleton_swordsman.tscn` |
-| #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 19 | #40, #41, #42 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
+| #43 | harcterem, kijelző, halál és újraindulás | 16, 17, 18, 19, 31, 32, 33, 34, 39 | #40, #41, #42 | `duel_hall.tscn`, `combat_hud.tscn`, `main_menu.tscn` |
 | #44 | a találatok súlya (megakadás, szikra, hangok) | emberi próba | #43 | `duel_hall.tscn` |
 
 Sorrend, egy soron belül párhuzamosan:
-1. #35, #38, #40
-2. #36
+1. #35, #40
+2. #36, #38
 3. #37
 4. #41, #42
 5. #43: az első játszható változat

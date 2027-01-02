@@ -35,7 +35,7 @@ A hangulat mintája a Borderlands főmenüje: a menü mögött a saját csapatod
 - A kamera New Game esetén 5, Continue esetén 2 másodpercig repül. Mindkettő hangolható.
 - Repülés közben bármely gomb vagy kattintás azonnal a sötétítéshez ugrik. A sötétítés 0,5 másodperc.
 - Indítás után a menü nem fogad újabb választást.
-- Amíg nincs első pálya, a New Game és a Continue a jelenlegi `main.tscn` jelenetet tölti be. A cél beállítható.
+- Amíg nincs első pálya, a New Game és a Continue a jelenlegi `main.tscn` jelenetet tölti be. A cél beállítható. A harcterem elkészülte után mindkettő oda visz, a régi, `main.tscn`-re mutató mentéssel is ([005](005-combat.md)).
 
 ### Ülőhelyek
 - Két hely van, mert a játék legfeljebb kétszemélyes online co-op lesz ([006](../decisions/006-ketszemelyes-coop.md)).

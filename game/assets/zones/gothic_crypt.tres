@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
 [ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
 [ext_resource type="Script" path="res://src/zones/features/drift_feature.gd" id="drift"]
+[ext_resource type="Resource" path="res://assets/zones/gothic_crypt_sounds.tres" id="sounds"]
 
 [sub_resource type="Resource" id="feature_1"]
 script = ExtResource("drift")
@@ -23,6 +24,7 @@ dirt = PackedColorArray(0.17255, 0.15686, 0.14902, 1, 0.13333, 0.12157, 0.11765,
 mortar = Color(0.0549, 0.05882, 0.06667, 1)
 carving = PackedStringArray("...##...", "..####..", ".##..##.", ".#....#.", ".#....#.", ".#....#.", ".#....#.", "########")
 wetness = 1.00
+sounds = ExtResource("sounds")
 features = Array[ExtResource("2")]([SubResource("feature_1")])
 growth = PackedColorArray(0.41961, 0.22745, 0.13333, 1, 0.32157, 0.18824, 0.12157, 1, 0.22745, 0.14118, 0.10196, 1)
 growth_cover = 0.18

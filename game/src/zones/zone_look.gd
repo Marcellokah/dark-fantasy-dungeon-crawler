@@ -26,6 +26,9 @@ const MAX_CHANDELIERS: int = 3
 @export var tombs: bool = true
 ## What only this zone has: water, furnaces, ice and so on.
 @export var features: Array[ZoneFeature] = []
+@export_group("Sound")
+## Null means silence.
+@export var sounds: ZoneSounds = null
 @export_group("Growth")
 ## Moss, rust or dried blood on the stones.
 @export var growth: PackedColorArray = []

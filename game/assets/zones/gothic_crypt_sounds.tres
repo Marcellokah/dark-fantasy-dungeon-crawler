@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ZoneSounds" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/zones/zone_sounds.gd" id="1"]
+[ext_resource type="Script" path="res://src/audio/sound_set.gd" id="2"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_air.tres" id="3"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_torch.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_drip.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_chain.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_stones.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/audio/sets/crypt_bell.tres" id="8"]
+
+[sub_resource type="AudioEffectReverb" id="echo"]
+room_size = 0.75
+damping = 0.6
+spread = 0.9
+hipass = 0.1
+dry = 1.0
+wet = 0.18
+
+[resource]
+script = ExtResource("1")
+air = ExtResource("3")
+torch = ExtResource("4")
+distant = Dictionary[ExtResource("2"), float]({
+ExtResource("5"): 5.0,
+ExtResource("6"): 2.5,
+ExtResource("7"): 2.5,
+ExtResource("8"): 0.3
+})
+echo = SubResource("echo")

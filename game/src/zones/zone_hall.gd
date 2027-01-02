@@ -25,6 +25,8 @@ var painter: SurfacePainter
 var wall: PaintedMeshBuilder
 var band: PaintedMeshBuilder
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Null when the zone has no sounds.
+var ambience: ZoneAmbience = null
 var _torches: Array[OmniLight3D] = []
 var _flicker: FastNoiseLite = FastNoiseLite.new()
 var _flame_noise: NoiseTexture2D = NoiseTexture2D.new()
@@ -65,6 +67,7 @@ func _ready() -> void:
 	add_child(_shaft.build())
 	if look.hanging_rate > 0.0:
 		add_child(_hanging.build(1.0, true))
+	_add_sounds()
 
 
 ## Middle of the wall section between two columns. Index runs from 0 to BAYS - 1.
@@ -99,6 +102,16 @@ func _process(delta: float) -> void:
 	for light: OmniLight3D in _flickering:
 		light.light_energy = _flickering[light] * (1.0 + _flicker.get_noise_2d(_clock * 6.0, row) * torch_flicker)
 		row += 40.0
+
+
+func _add_sounds() -> void:
+	if look.sounds == null:
+		return
+	var places: PackedVector3Array = []
+	for torch: OmniLight3D in _torches:
+		places.append(torch.position)
+	ambience = ZoneAmbience.create(look.sounds, places)
+	add_child(ambience)
 
 
 func _build_environment() -> void:

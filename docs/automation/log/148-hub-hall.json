@@ -2,7 +2,7 @@
   "issue": 148,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "trial_breaks": {
     "total": 30,
     "missed": 2
@@ -55,6 +55,12 @@
       "found_by": "qa",
       "cause": "spec-unclear",
       "what": "a kapuhoz legközelebbi négy kampó csak oldalra fordulva látszik; a projektgazda szerint ez elég, a specifikáció pontosítva"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a kampókról szóló döntés a specifikációban minden állomásra vonatkozott"
     }
   ],
   "ci_only_failures": [],

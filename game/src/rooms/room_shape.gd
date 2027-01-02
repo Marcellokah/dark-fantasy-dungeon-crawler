@@ -15,7 +15,7 @@ class Slab:
 	var level: int
 
 
-## A strip of floor one cell deep that climbs by one level.
+## A strip of floor one cell deep that climbs by one level. Where two meet in a corner, the higher one counts.
 class Slope:
 	var area: Rect2i
 	## Of its lower side.
@@ -52,7 +52,7 @@ var walls: Array[Rect2i] = []
 var ruins: Array[Vector2i] = []
 var edges: Array[Edge] = []
 var niches: Array[Niche] = []
-## Where the floor falls down by more than a step, seen from above.
+## Where level floor falls down without a slope, seen from above. The sides of ramps are not among them.
 var ledges: Array[Edge] = []
 var lowest: int = 0
 
@@ -64,7 +64,9 @@ func _init(room: GeneratedRoom, max_niches: int, random: RandomNumberGenerator) 
 	edges = _find_edges(func(cell: Vector2i, side: Vector2i) -> bool:
 		return not _is_open(cell + side))
 	ledges = _find_edges(func(cell: Vector2i, side: Vector2i) -> bool:
-		return _layout.has_floor(cell + side) and _layout.level(cell) - _layout.level(cell + side) > 1)
+		return _layout.has_floor(cell + side) and _layout.level(cell) > _layout.level(cell + side) \
+			and not _layout.is_joined(cell, cell + side) \
+			and not _SIDES.any(func(way: Vector2i) -> bool: return _layout.climbs(cell, way)))
 	_find_niches(max_niches, random)
 	var inside: Rect2i = Rect2i(Vector2i.ZERO, _layout.size)
 	var has_ruins: bool = _layout.shape == RoomLayout.Shape.BROKEN and not room.is_fallback
@@ -118,6 +120,32 @@ static func merge(cells: Dictionary) -> Array[Rect2i]:
 	return found
 
 
+## The stretches of a wall without doors and niches.
+func free_parts(edge: Edge) -> Array[Edge]:
+	var along: Vector2i = Vector2i(absi(edge.outward.y), absi(edge.outward.x))
+	var parts: Array[Edge] = []
+	var last: Edge = null
+	for i: int in edge.length():
+		var cell: Vector2i = edge.area.position + along * i
+		if _is_in_niche(cell + edge.outward) or _is_at_door(cell, edge.outward):
+			last = null
+		elif last == null:
+			last = Edge.new()
+			last.area = Rect2i(cell, Vector2i.ONE)
+			last.level = edge.level
+			last.outward = edge.outward
+			parts.append(last)
+		else:
+			last.area.size += along
+	return parts
+
+
+## A door and its frame are 3 cells wide.
+func _is_at_door(cell: Vector2i, outward: Vector2i) -> bool:
+	return _layout.doorways().any(func(door: RoomLayout.Doorway) -> bool:
+		return door.direction == outward and Vector2(door.cell - cell).length() < 2.0)
+
+
 func _is_open(cell: Vector2i) -> bool:
 	return _layout.has_floor(cell) or _layout.has_block(cell)
 
@@ -159,10 +187,9 @@ func _find_edges(is_edge: Callable) -> Array[Edge]:
 	return found
 
 
-## Every cell beside one that is a level higher climbs up to it.
 func _find_slopes() -> void:
 	for edge: Edge in _find_edges(func(cell: Vector2i, side: Vector2i) -> bool:
-			return _layout.has_floor(cell + side) and _layout.level(cell + side) - _layout.level(cell) == 1):
+			return _layout.climbs(cell, side)):
 		var slope: Slope = Slope.new()
 		slope.area = edge.area
 		slope.level = edge.level

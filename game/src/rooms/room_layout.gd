@@ -23,6 +23,8 @@ var blocks: Array[Rect2i] = []
 
 var _floor: PackedByteArray = []
 var _levels: PackedInt32Array = []
+## Whether any floor is not at height 0.
+var _is_stepped: bool = false
 
 
 ## An opening in the wall.
@@ -66,9 +68,44 @@ func level(cell: Vector2i) -> int:
 	return _levels[_index(cell)]
 
 
-## Whether one can walk both ways between two neighbouring cells.
+## Whether one can walk both ways between two neighbouring cells. Their floors have to meet along the
+## whole side: from the side of a ramp one would bump into its edge.
 func is_joined(a: Vector2i, b: Vector2i) -> bool:
-	return has_floor(a) and has_floor(b) and absi(level(a) - level(b)) <= 1
+	if not has_floor(a) or not has_floor(b):
+		return false
+	if not _is_stepped:
+		return true
+	var side: Vector2i = b - a
+	var along: Vector2i = Vector2i(side.y, side.x)
+	for corner: Vector2i in [along, -along] as Array[Vector2i]:
+		if level(a) + int(climbs(a, side) or climbs(a, corner)) != level(b) + int(climbs(b, -side) or climbs(b, corner)):
+			return false
+	return true
+
+
+## Whether the floor of a cell climbs by one level towards this side. Ramps do not climb to their sides,
+## and nothing climbs onto the side of a ramp.
+func climbs(cell: Vector2i, side: Vector2i) -> bool:
+	if not _is_stepped or not has_floor(cell) or not has_floor(cell + side) or level(cell + side) - level(cell) != 1:
+		return false
+	var along: Vector2i = Vector2i(side.y, side.x)
+	return not (_is_ramp(cell, along) or _is_ramp(cell + side, along))
+
+
+## Height of the floor at a point, in metres.
+func height(point: Vector2) -> float:
+	var cell: Vector2i = Vector2i(point.floor())
+	var inside: Vector2 = point - Vector2(cell)
+	var climbed: float = 0.0
+	if climbs(cell, Vector2i.RIGHT):
+		climbed = maxf(climbed, inside.x)
+	if climbs(cell, Vector2i.LEFT):
+		climbed = maxf(climbed, 1.0 - inside.x)
+	if climbs(cell, Vector2i.DOWN):
+		climbed = maxf(climbed, inside.y)
+	if climbs(cell, Vector2i.UP):
+		climbed = maxf(climbed, 1.0 - inside.y)
+	return (level(cell) + climbed) * LEVEL
 
 
 func carve(area: Rect2i, at_level: int = 0) -> void:
@@ -171,7 +208,16 @@ func mirror() -> void:
 		door.direction.x = -door.direction.x
 
 
+## Whether the floor goes steadily up or down through this cell.
+func _is_ramp(cell: Vector2i, along: Vector2i) -> bool:
+	if not has_floor(cell + along) or not has_floor(cell - along):
+		return false
+	var ahead: int = level(cell + along) - level(cell)
+	return absi(ahead) == 1 and level(cell) - level(cell - along) == ahead
+
+
 func _fill(area: Rect2i, is_floor: int, at_level: int) -> void:
+	_is_stepped = _is_stepped or at_level != 0
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):
 			_floor[y * size.x + x] = is_floor

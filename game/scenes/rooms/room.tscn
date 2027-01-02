@@ -8,10 +8,11 @@
 script = ExtResource("1")
 look = ExtResource("2")
 
-[node name="PixelScreen" type="CanvasLayer" parent="."]
+[node name="Preview" type="Node3D" parent="."]
+
+[node name="PixelScreen" type="CanvasLayer" parent="Preview"]
 script = ExtResource("3")
 
-[node name="PreviewCamera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="Preview"]
 position = Vector3(0, 1.75, -1.5)
-current = true
 fov = 68.0

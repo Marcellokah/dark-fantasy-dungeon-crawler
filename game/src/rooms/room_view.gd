@@ -7,6 +7,8 @@ const WALL_HEIGHT: float = 9.0
 ## Stone below the lowest floor.
 const FOUNDATION: float = 1.0
 const STEPS: int = 4
+## How far the columns stick out of the wall.
+const COLUMN_DEPTH: float = 0.375
 const _HALF: Vector2 = Vector2(0.5, 0.5)
 
 @export_range(0, 12) var max_niches: int = 6
@@ -30,6 +32,7 @@ const _HALF: Vector2 = Vector2(0.5, 0.5)
 
 var shape: RoomShape
 var _layout: RoomLayout
+var _plants: Array[Vector2i] = []
 var _exit_lights: Array[OmniLight3D] = []
 var _body: StaticBody3D
 
@@ -37,14 +40,20 @@ var _body: StaticBody3D
 func _ready() -> void:
 	if get_parent() == get_tree().root:
 		show_preview()
+	elif has_node(^"Preview"):
+		# In the game the players have their own camera.
+		get_node(^"Preview").free()
 
 
 ## Builds the room. random_seed changes only the small details, never where one can walk.
 func build(zone: ZoneLook, room: GeneratedRoom, random_seed: int) -> void:
+	if not _is_new():
+		return
 	look = zone
-	_layout = room.layout
 	if not prepare(random_seed):
 		return
+	_layout = room.layout
+	_plants = room.placement.plants
 	shape = RoomShape.new(room, max_niches, rng)
 	build_collision()
 	build_environment()
@@ -62,10 +71,19 @@ func build(zone: ZoneLook, room: GeneratedRoom, random_seed: int) -> void:
 
 ## Only what one bumps into. For tests, and for computers that show nothing.
 func build_solids(room: GeneratedRoom, random_seed: int) -> void:
+	if not _is_new():
+		return
 	_layout = room.layout
+	_plants = room.placement.plants
 	rng.seed = random_seed
 	shape = RoomShape.new(room, max_niches, rng)
 	build_collision()
+
+
+func _is_new() -> bool:
+	if shape != null:
+		push_error("This room is already built. Every room needs its own RoomView.")
+	return shape == null
 
 
 ## The exits flare up: the way on is open.
@@ -80,7 +98,7 @@ func exit_lights() -> Array[OmniLight3D]:
 
 ## A point of the floor plan in the world, standing on the floor.
 func to_world(point: Vector2) -> Vector3:
-	return at_height(point, _layout.level(Vector2i(point.floor())) * RoomLayout.LEVEL)
+	return at_height(point, _layout.height(point))
 
 
 func at_height(point: Vector2, height: float) -> Vector3:
@@ -107,12 +125,13 @@ func show_preview() -> void:
 		push_warning("Room %d of area %d is not a fighting room" % [preview_room, preview_area])
 		return
 	build(look, generator.generate(preview_area, preview_room, 0, false, 1, pool), preview_seed)
-	var camera: Camera3D = get_node_or_null(^"PreviewCamera") as Camera3D
+	var camera: Camera3D = get_node_or_null(^"Preview/Camera") as Camera3D
 	if camera != null:
 		# What somebody sees who has just come in.
 		var eye: Vector3 = door_transform(_layout.entrance) * Vector3(0, 1.75, 1.0)
 		var ahead: Vector3 = to_world(Vector2(_layout.exits[0].cell + _layout.exits[1].cell) * 0.5 + _HALF)
 		camera.transform = Transform3D(Basis.looking_at(Vector3(ahead.x - eye.x, -0.4, ahead.z - eye.z)), eye)
+		camera.make_current()
 
 
 ## A direction of the floor plan in the world.
@@ -146,6 +165,13 @@ func build_collision() -> void:
 	for area: Rect2i in _layout.blocks:
 		var ground: float = _layout.level(area.position) * RoomLayout.LEVEL
 		_collide(_block(area, ground, ground + 4.0))
+	for edge: RoomShape.Edge in shape.edges:
+		if not _is_dressed(edge):
+			continue
+		var inward: Vector3 = _direction(edge.outward).abs()
+		for share: float in _column_spots(edge):
+			var size: Vector3 = inward * COLUMN_DEPTH + (Vector3(1, 0, 1) - inward) + Vector3.UP * 4.0
+			_collide(AABB(_along(edge, share, COLUMN_DEPTH * 0.5) + Vector3.UP * 2.0, size))
 	for slope: RoomShape.Slope in shape.slopes:
 		var wedge: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
 		var ground: float = slope.level * RoomLayout.LEVEL
@@ -255,35 +281,51 @@ func _build_walls() -> void:
 			wall.box(box.size, box.position)
 	var columns: int = 0
 	for edge: RoomShape.Edge in shape.edges:
-		if edge.is_ruin or edge.length() < 3:
+		if not _is_dressed(edge):
 			continue
 		var ground: float = edge.level * RoomLayout.LEVEL
-		_strip(wall, edge, ground + 0.25, 0.5, 0.25, 0.85)
+		for part: RoomShape.Edge in shape.free_parts(edge):
+			_strip(wall, part, ground + 0.25, 0.5, 0.25, 0.85)
 		_strip(band, edge, ground + 4.5, 1.0, 0.1875, 0.9, true)
 		_scatter_stones(edge, ground)
-		var amount: int = floori(edge.length() / column_step)
-		for i: int in amount:
-			var share: float = (i + 0.5) / amount
-			if _is_taken(edge, share):
-				continue
+		for share: float in _column_spots(edge):
 			_build_column(edge, share, columns)
 			columns += 1
+
+
+## Ruins and short corners stay bare.
+func _is_dressed(edge: RoomShape.Edge) -> bool:
+	return not edge.is_ruin and edge.length() >= 3
+
+
+## Where the columns of a wall stand, from one end to the other. Doors, niches and plants stay free.
+func _column_spots(edge: RoomShape.Edge) -> PackedFloat32Array:
+	var spots: PackedFloat32Array = []
+	var amount: int = floori(edge.length() / column_step)
+	for i: int in amount:
+		var share: float = (i + 0.5) / amount
+		var foot: Vector3 = _along(edge, share, 0.5)
+		if not _is_taken(edge, share) and not _plants.any(func(plant: Vector2i) -> bool:
+				return to_world(RoomLayout.middle(plant)).distance_to(foot) < 1.5):
+			spots.append(share)
+	return spots
 
 
 func _build_column(edge: RoomShape.Edge, share: float, index: int) -> void:
 	var inward: Vector3 = -_direction(edge.outward)
 	var across: Vector3 = (Vector3.ONE - inward.abs()) * Vector3(1, 0, 1)
 	var foot: Vector3 = _along(edge, share, 0.0)
-	shaft.box(inward.abs() * 0.375 + across + Vector3.UP * 4.0, foot + inward * 0.1875 + Vector3.UP * 2.0, 0.95, true)
+	shaft.box(inward.abs() * COLUMN_DEPTH + across + Vector3.UP * 4.0, foot + inward * COLUMN_DEPTH * 0.5 + Vector3.UP * 2.0, 0.95, true)
 	band.box(inward.abs() * 0.5 + across * 1.25 + Vector3.UP * 0.5, foot + inward * 0.25 + Vector3.UP * 0.25, 0.9, true)
 	if look.torch_spacing > 0 and index % look.torch_spacing == 0 and torch_count() < max_torches:
 		torch(foot + inward * 0.6 + Vector3.UP * 2.35, inward, torch_count() < shadow_torches)
 	elif look.torch_spacing == 0 and candle_spacing > 0 and index % candle_spacing == 0:
 		_build_candles(foot + inward * 0.75, across)
 	for side: int in [-1, 1]:
-		if rng.randf() < look.hanging_rate * 0.6:
-			hanging.face(foot + across * side * rng.randf_range(1.2, 2.2) + inward * 0.2 + Vector3.UP * rng.randf_range(2.6, 5.6),
-				inward, Vector3.DOWN, Vector2(3, 4))
+		# 3 metres wide, so it must not start near an opening.
+		var at: float = share + side * rng.randf_range(1.2, 2.2) / edge.length()
+		if rng.randf() < look.hanging_rate * 0.6 and at > 0.0 and at < 1.0 and not _is_taken(edge, at, 1.5):
+			hanging.face(_along(edge, at, 0.2) + Vector3.UP * rng.randf_range(2.6, 5.6), inward, Vector3.DOWN, Vector2(3, 4))
 
 
 ## A few candles on the floor. They light the wall and show the outline of whoever stands before it.
@@ -422,21 +464,21 @@ func _along(edge: RoomShape.Edge, share: float, away: float) -> Vector3:
 	return at_height(point + Vector2(edge.outward) * (0.5 - away), edge.level * RoomLayout.LEVEL)
 
 
-## Whether a door or a niche is at this point of the wall.
-func _is_taken(edge: RoomShape.Edge, share: float) -> bool:
+## Whether a door or a niche is at this point of the wall, or nearer than the margin.
+func _is_taken(edge: RoomShape.Edge, share: float, margin: float = 0.7) -> bool:
 	var point: Vector3 = _along(edge, share, 0.0)
 	for door: RoomLayout.Doorway in _layout.doorways():
-		if door_transform(door).origin.distance_to(point) < 2.5:
+		if door_transform(door).origin.distance_to(point) < 1.8 + margin:
 			return true
 	for niche: RoomShape.Niche in shape.niches:
-		if niche.outward == edge.outward and _in_front_of(niche, point):
+		if niche.outward == edge.outward and _in_front_of(niche, point, margin):
 			return true
 	return false
 
 
-func _in_front_of(niche: RoomShape.Niche, point: Vector3) -> bool:
+func _in_front_of(niche: RoomShape.Niche, point: Vector3, margin: float) -> bool:
 	var box: AABB = _block(niche.area, -50.0, 50.0)
-	return AABB(box.position - box.size * 0.5, box.size).grow(0.7).has_point(point)
+	return AABB(box.position - box.size * 0.5, box.size).grow(margin).has_point(point)
 
 
 func _scatter_stones(edge: RoomShape.Edge, ground: float) -> void:

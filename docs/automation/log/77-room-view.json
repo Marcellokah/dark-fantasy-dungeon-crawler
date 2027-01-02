@@ -2,12 +2,77 @@
   "issue": 77,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a fal lábazata átfutott az ajtónyílások előtt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a lábazat a fülkék alját is eltakarta"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "pókháló lógott az ajtónyílás elé"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a falioszlopoknak nem volt ütközőjük"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "beállítatlan zónánál a hibaüzenet helyett programhiba jött (régi hiba)"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a to_world a lejtőn a padló alatti pontot adta"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "a galéria feljárója mellett elakadt a test, pedig az alaprajz járhatónak mondta"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "ugyanaz a terem kétszer is felépülhetett egymásba"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "scene-setup",
+      "what": "az előnézet kamerája a játékban is aktív lett volna"
+    }
+  ],
   "ci_only_failures": [],
-  "slow_steps": ["tíz zóna képének elkészítése és átnézése minden látványváltozás után"],
-  "repeated_manual_steps": ["a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik", "képek összeillesztése egy lapra"],
+  "slow_steps": [
+    "tíz zóna képének elkészítése és átnézése minden látványváltozás után"
+  ],
+  "repeated_manual_steps": [
+    "a következő feladat kipróbálása ideiglenes másolatban, amíg az előzőt átnézik",
+    "képek összeillesztése egy lapra"
+  ],
   "human_corrections": [],
-  "rules_broken": ["a godot-prompter skilleket csak az első változat elkészülte után olvastam el; a megoldás megfelelt nekik"],
-  "skills_used": ["godot-prompter:3d-essentials", "godot-prompter:physics-system"]
+  "rules_broken": [
+    "a godot-prompter skilleket csak az első változat elkészülte után olvastam el; a megoldás megfelelt nekik"
+  ],
+  "skills_used": [
+    "godot-prompter:3d-essentials",
+    "godot-prompter:physics-system"
+  ]
 }

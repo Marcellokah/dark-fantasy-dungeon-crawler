@@ -46,6 +46,25 @@ func test_slopes_climb_exactly_one_level() -> void:
 	assert_int(amount).is_greater(50)
 
 
+## Otherwise the sides of a ramp would be steep edges that one gets stuck on.
+func test_ramps_of_a_gallery_do_not_climb_to_their_sides() -> void:
+	var galleries: int = 0
+	for run_seed: int in 30:
+		for room: GeneratedRoom in _rooms(run_seed):
+			if room.layout.shape != RoomLayout.Shape.GALLERY:
+				continue
+			galleries += 1
+			# All ramps lead along the side walls or across, never both in one room.
+			var ways: Dictionary[int, bool] = {}
+			for slope: RoomShape.Slope in _shape(room).slopes:
+				ways[absi(slope.up.x)] = true
+			assert_int(ways.size()).is_equal(1)
+			for ledge: RoomShape.Edge in _shape(room).ledges:
+				for slope: RoomShape.Slope in _shape(room).slopes:
+					assert_bool(ledge.area.intersects(slope.area)).is_false()
+	assert_int(galleries).is_greater(3)
+
+
 func test_merged_rectangles_cover_the_cells_once() -> void:
 	var cells: Dictionary = {}
 	for cell: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(5, 5)]:

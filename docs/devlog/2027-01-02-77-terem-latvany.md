@@ -13,7 +13,7 @@ Dátum: 2027-01-02
 - **JAVASLAT:** fáklya nélküli zónákban minden második falioszlopnál gyertyák égnek. Nélkülük a vak bánya, a csontkápolna és a könyvtár túl sötét volt a harchoz.
 - **JAVASLAT:** a kijáratok mellett két láng ég, hogy messziről látszódjanak. Az utolsó ellenfél halála után a kijárat fénye a háromszorosára erősödik.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés még nem futott le. A fejlesztés közben egy mérés találta meg, hogy a konyhában üres felület készült, ha egyik horgon sem lógott hús. Ezt most teszt figyeli mind a tíz zónában. A #74-ből áthozott két hiány kész: az ellenőrző megnevezi a lejtőn álló tárgyat, és a fedezék rálátás-szűrőjének mindkét átlóját teszt fogja.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör FAIL lett. A fal lábazata fél méter magasan átfutott az ajtónyílások és a fülkék előtt, és néhol pókháló lógott az ajtó elé. A galéria feljárója mellett volt egy perem, ahol a játékos és később az ellenfél is elakadt volna. Most az alaprajz is csak ott mond járhatót, ahol a padlók tényleg összeérnek, és egy teszt minden ilyen lépést végigpróbál. A lejtőre kerülő dolgok a padlóba süllyedtek volna, a falioszlopokba bele lehetett lépni, és ugyanaz a terem kétszer is felépülhetett volna. Mind javítva. A fejlesztés közben egy mérés találta meg, hogy a konyhában üres felület készült, ha egyik horgon sem lógott hús. Ezt most teszt figyeli mind a tíz zónában. A #74-ből áthozott két hiány kész: az ellenőrző megnevezi a lejtőn álló tárgyat, és a fedezék rálátás-szűrőjének mindkét átlóját teszt fogja.
 
 **Ismert hiányok:** a játékban még semmi sem használja. Az ajtók maguk a #78, az ellenfelek a #79, a csapdák és a titkos fülkék a #83 részei. A harmadik, eseményekhez tartozó ajtó helye még sima fal.
 

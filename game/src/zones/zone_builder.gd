@@ -27,7 +27,11 @@ var _flickering: Dictionary[OmniLight3D, float] = {}
 
 ## Paints the textures. Returns false, with an error, if the look has mistakes.
 func prepare(random_seed: int) -> bool:
-	var mistakes: Array[String] = ["no look is set"] if look == null else look.problems()
+	var mistakes: Array[String] = []
+	if look == null:
+		mistakes.append("no look is set")
+	else:
+		mistakes = look.problems()
 	if not mistakes.is_empty():
 		push_error("Zone hall cannot be built: %s" % ", ".join(mistakes))
 		return false

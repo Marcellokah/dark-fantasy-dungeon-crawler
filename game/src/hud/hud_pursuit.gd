@@ -14,6 +14,15 @@ func set_enemies(enemies: Array[EnemyBrain]) -> void:
 	_returned.clear()
 
 
+func add(enemy: EnemyBrain) -> void:
+	_enemies.append(enemy)
+
+
+func remove(enemy: EnemyBrain) -> void:
+	_enemies.erase(enemy)
+	_returned.erase(enemy)
+
+
 ## Call it on RoomFight.enemies_returned.
 func enemies_returned() -> void:
 	_returned = _enemies.duplicate()

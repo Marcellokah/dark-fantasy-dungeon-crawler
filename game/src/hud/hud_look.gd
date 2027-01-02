@@ -25,6 +25,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var crack_rate: float = 0.45
 @export_range(0.0, 1.0, 0.05) var chip_rate: float = 0.4
 @export_range(0.0, 1.0, 0.05) var moss_rate: float = 0.4
+## Less grows on the upper edge, which the light dries out.
+@export_range(0.0, 1.0, 0.05) var top_moss_share: float = 0.4
+## The shortest and the longest patch of moss, in HUD pixels.
+@export var moss_length: Vector2i = Vector2i(2, 5)
 ## The chance that a dark blotch begins at a pixel of a filling.
 @export_range(0.0, 1.0, 0.01) var blotch_rate: float = 0.16
 

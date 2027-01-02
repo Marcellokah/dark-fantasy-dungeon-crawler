@@ -39,6 +39,18 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a sorozat hosszabb állás utáni indítására nem volt teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "a védett időablak széle legfeljebb egy lépéssel eltolódik a képkockaszámtól függően"
+    },
+    {
+      "round": 2,
+      "found_by": "reviewer",
+      "cause": "logic",
+      "what": "rossz pillanatban feloldott szünet után egy véget ért csapás utólag találhat"
     }
   ],
   "ci_only_failures": [],

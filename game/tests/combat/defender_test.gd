@@ -228,3 +228,51 @@ func test_defence_reduces_the_damage() -> void:
 	var stamina: Stamina = Stamina.new(sheet)
 	Defender.new(health, stamina, ActionRunner.new(stamina)).receive(18.0, FRONT)
 	assert_int(health.current).is_equal(111)
+
+
+func test_a_parry_right_after_being_hurt_still_counts() -> void:
+	_defender.receive(14.0, FRONT)
+	_run(0.3)
+	# Remembered, so it starts at the end of the stagger.
+	_runner.request(PARRY)
+	_run(DOUBLE_STRIKE_GAP - 0.3)
+	assert_int(_defender.receive(14.0, BACK)).is_equal(Defender.Result.EVADED)
+	assert_int(_defender.receive(14.0, FRONT)).is_equal(Defender.Result.PARRIED)
+	assert_int(_health.current).is_equal(106)
+
+
+func test_protection_lasts_until_after_the_whole_stagger() -> void:
+	_set_stamina(10.0)
+	_stamina.shield_held = true
+	_defender.receive(14.0, FRONT)
+	_run(0.1)
+	_defender.receive(14.0, FRONT)
+	assert_int(_health.current).is_equal(106)
+	_run(1.19)
+	assert_int(_defender.receive(14.0, BACK)).is_equal(Defender.Result.EVADED)
+	_run(0.02)
+	assert_int(_defender.receive(14.0, BACK)).is_equal(Defender.Result.HURT)
+
+
+func test_exactly_sixty_degrees_is_still_the_front(
+		side: float, test_parameters: Array = [[60.0], [-60.0]]) -> void:
+	_stamina.shield_held = true
+	for look: int in range(0, 360, 15):
+		_defender.facing = _from(look)
+		_stamina.advance(5.0)
+		assert_int(_defender.receive(1.0, _from(look + side))).is_equal(Defender.Result.BLOCKED)
+
+
+func test_stamina_refills_at_full_speed_while_the_guard_is_broken() -> void:
+	_set_stamina(10.0)
+	_stamina.shield_held = true
+	_defender.receive(14.0, FRONT)
+	_run(1.0)
+	_assert_state(120, 16.0)
+
+
+func test_the_shield_is_up_right_after_an_interruption() -> void:
+	_stamina.shield_held = true
+	_runner.request(LIGHT)
+	_runner.interrupt()
+	assert_bool(_stamina.is_shield_up()).is_true()

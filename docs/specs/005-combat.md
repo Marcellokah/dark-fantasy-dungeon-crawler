@@ -60,7 +60,8 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 ### Sebződés
 - A játékos sebződéskor 0,4 másodpercig megtántorodik, és a megkezdett művelete megszakad. Ez alatt és utána még 0,3 másodpercig nem sebezhető újra, hogy a csontváz ne tudja sarokba szorítva folyamatosan ütni.
 - A kettős csapás második ütése emiatt nem talál, ha az első már sebzett. Az áttörés nem ad ilyen védettséget.
-- Ha tántorgás közben újabb ütés sebez, a két tántorgás nem adódik össze: a később lejáró számít.
+- Ha tántorgás közben újabb ütés sebez, a két tántorgás nem adódik össze: a később lejáró számít, és a védettség ennek a vége után tart még 0,3 másodpercig.
+- A jól időzített hárítás a védettség alatt is sikeres: az ellenfél védtelen lesz.
 
 ### Kamera és célkövetés
 - Hátulról, 4 méterről követi a játékost. Falnál közelebb jön, és nem lát át rajta.

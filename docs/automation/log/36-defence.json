@@ -2,8 +2,33 @@
   "issue": 36,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "pontosan 60 foknál a kerekítés miatt nem védett a pajzs"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a tántorgás alatti töltődés sebességét és az interrupt() utáni pajzsot nem fogta meg teszt"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "spec-unclear",
+      "what": "a védettség elnyelte a jól időzített hárítást"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "spec-unclear",
+      "what": "a védettség a hosszabb tántorgás vége előtt lejárt"
+    }
+  ],
   "ci_only_failures": [],
   "slow_steps": [
     "QA-kör mutációs próbákkal: néhány perc"

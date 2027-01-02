@@ -16,12 +16,13 @@ var rules: CombatRules
 var current: CombatAction = null
 ## Seconds since the current action started.
 var elapsed: float = 0.0
+## Seconds until the character can act again. Set by stagger().
+var stagger_left: float = 0.0
 ## Stops the action and the stamina, for the short freeze when a hit lands.
 var paused: bool = false
 
 var _stamina: Stamina
 var _next: CombatAction = null
-var _stagger_left: float = 0.0
 ## Changes with every start and interruption, to notice what listeners did.
 var _change: int = 0
 
@@ -37,7 +38,7 @@ func is_busy() -> bool:
 
 
 func is_staggered() -> bool:
-	return _stagger_left > 0.0
+	return stagger_left > 0.0
 
 
 ## What the running action does against a strike at this moment.
@@ -58,7 +59,7 @@ func phase() -> Phase:
 ## Starts the action if possible, otherwise remembers it when it is only slightly early.
 ## Returns true only if it started now.
 func request(action: CombatAction) -> bool:
-	var wait: float = _stagger_left if current == null else current.opens_at(action) - elapsed
+	var wait: float = stagger_left if current == null else current.opens_at(action) - elapsed
 	if wait <= TIME_SLACK:
 		return _start(action)
 	if wait <= rules.buffer_time + TIME_SLACK:
@@ -79,7 +80,7 @@ func interrupt() -> void:
 ## later counts.
 func stagger(seconds: float) -> void:
 	interrupt()
-	_stagger_left = maxf(_stagger_left, seconds)
+	stagger_left = maxf(stagger_left, seconds)
 	if _stamina != null:
 		_stamina.staggered = is_staggered()
 
@@ -115,13 +116,13 @@ func advance(delta: float) -> void:
 
 ## Returns the time left after the stagger.
 func _advance_stagger(delta: float) -> float:
-	var step: float = minf(delta, _stagger_left)
+	var step: float = minf(delta, stagger_left)
 	if _stamina != null:
 		_stamina.advance(step)
-	_stagger_left -= step
-	if _stagger_left > TIME_SLACK:
+	stagger_left -= step
+	if stagger_left > TIME_SLACK:
 		return 0.0
-	_stagger_left = 0.0
+	stagger_left = 0.0
 	if _stamina != null:
 		_stamina.staggered = false
 	var next: CombatAction = _next

@@ -1,5 +1,15 @@
 [gd_resource type="AudioBusLayout" format=3]
 
+[sub_resource type="AudioEffectDistortion" id="crunch"]
+resource_name = "Crunch"
+mode = 2
+keep_hf_hz = 16000.0
+drive = 0.15
+
+[sub_resource type="AudioEffectLowPassFilter" id="dull"]
+resource_name = "Dull"
+cutoff_hz = 7000.0
+
 [resource]
 bus/1/name = &"Music"
 bus/1/solo = false
@@ -13,3 +23,13 @@ bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
 bus/2/send = &"Master"
+bus/3/name = &"World"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Effects"
+bus/3/effect/0/effect = SubResource("crunch")
+bus/3/effect/0/enabled = true
+bus/3/effect/1/effect = SubResource("dull")
+bus/3/effect/1/enabled = true

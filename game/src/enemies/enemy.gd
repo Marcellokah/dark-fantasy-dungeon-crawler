@@ -5,6 +5,8 @@ extends CharacterBody3D
 signal died
 
 const GRAVITY_SETTING: String = "physics/3d/default_gravity"
+## The number of the layer "characters" in the project settings.
+const CHARACTERS_LAYER: int = 2
 
 @export var rules: EnemyRules
 
@@ -60,6 +62,7 @@ func _has_reason_to_act() -> bool:
 func _on_health_changed() -> void:
 	if not _dead and brain.is_dead():
 		_dead = true
-		# Nobody stumbles over the remains.
+		# Nobody stumbles over the remains, and nobody pushes them: they only rest on the floor.
 		collision_layer = 0
+		set_collision_mask_value(CHARACTERS_LAYER, false)
 		died.emit()

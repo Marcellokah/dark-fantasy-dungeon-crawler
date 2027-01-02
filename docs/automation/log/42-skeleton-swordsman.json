@@ -2,8 +2,33 @@
   "issue": 42,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 0,
-  "failures": [],
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 1,
+      "found_by": "qa, reviewer",
+      "cause": "engine-api",
+      "what": "a játékos maga előtt tolta a tetemet, mert halálkor csak a collision_layer lett 0, a collision_mask nem"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a windup és a strike póz felcserélését egy teszt sem fogta meg"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "minor: a tetem a levegőben lebegett, csak a jobb keze ért le"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "minor: nem volt teszt a gravitációra, a játékossal ütközésre, a megkezdett ütés végére a játékos halálakor, a nulla hosszú visszatérésre és az elforgatott figura lépésére"
+    }
+  ],
   "trial_breaks": {
     "total": 14,
     "missed": 1

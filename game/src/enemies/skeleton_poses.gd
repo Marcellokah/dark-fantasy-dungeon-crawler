@@ -26,13 +26,13 @@ const DEFENCELESS: Dictionary[StringName, Vector3] = {
 	&"leg_right": Vector3(-4, 0, 4), &"shin_right": Vector3(-92, 0, 0),
 	&"leg_left": Vector3(84, 0, -8), &"shin_left": Vector3(-84, 0, 0),
 }
-## Face down, arms and legs bent like a dropped puppet.
+## Face down like a dropped puppet: every part lies flat on the ground, one knee drawn up to the side.
 const DEAD: Dictionary[StringName, Vector3] = {
-	&"shift": Vector3(0, -0.62, -0.1), &"hips": Vector3(-84, 0, 0), &"torso": Vector3(-4, 16, 0), &"head": Vector3(14, 48, 0),
-	&"arm_right": Vector3(0, 0, 96), &"forearm_right": Vector3(0, 0, -34), &"sword": Vector3(-110, 0, 0),
-	&"arm_left": Vector3(0, 0, -64), &"forearm_left": Vector3(0, 0, -50),
-	&"leg_right": Vector3(-6, 0, 24), &"shin_right": Vector3(0, 0, -50),
-	&"leg_left": Vector3(-6, 0, -12), &"shin_left": Vector3(0, 0, 34),
+	&"shift": Vector3(0, -0.725, -0.1), &"hips": Vector3(-85, 0, 0), &"torso": Vector3(-5, 4, 9), &"head": Vector3(0, 88, 5),
+	&"arm_right": Vector3(7, 12, 118), &"forearm_right": Vector3(-7, 12, 22), &"sword": Vector3(-91, -1, 89),
+	&"arm_left": Vector3(25, -1, -42), &"forearm_left": Vector3(6, 0, -48),
+	&"leg_right": Vector3(28, -87, -2), &"shin_right": Vector3(-58, 0, 6),
+	&"leg_left": Vector3(8, 86, 2), &"shin_left": Vector3(-22, 0, -7),
 }
 ## The pose at the end of the windup and at the end of the active part of every strike.
 const STRIKES: Dictionary[StringName, Array] = {

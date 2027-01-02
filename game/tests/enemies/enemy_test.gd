@@ -26,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Input.action_release(&"move_forward")
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	await get_tree().process_frame
@@ -130,3 +131,58 @@ func test_fits_the_rules_of_the_scene() -> void:
 	assert_int(_enemy.collision_layer).is_equal(2)
 	# Hits are settled at the end of the step, by the player.
 	assert_int(_enemy.process_physics_priority).is_less(_player.process_physics_priority)
+
+
+func test_the_remains_stay_where_they_fell_when_walked_through() -> void:
+	_add_enemy(Vector3(0, 0, -3))
+	_enemy.brain.receive(80.0)
+	Input.action_press(&"move_forward")
+	await _wait(90)
+	# The player went all the way through.
+	assert_float(_player.global_position.z).is_less(-4.0)
+	# Neither pushed along nor fallen through the floor.
+	assert_vector(_enemy.global_position).is_equal_approx(Vector3(0, 0, -3), Vector3.ONE * 0.02)
+
+
+func test_a_living_one_does_not_push_the_remains() -> void:
+	_add_enemy(Vector3(0, 0, -4))
+	var remains: Enemy = _enemy
+	remains.brain.receive(80.0)
+	_add_enemy(Vector3(0, 0, -6))
+	_hurry()
+	await _wait(180)
+	assert_float(_enemy.global_position.z).is_greater(-2.5)
+	assert_vector(remains.global_position).is_equal_approx(Vector3(0, 0, -4), Vector3.ONE * 0.02)
+
+
+func test_ends_the_begun_strike_when_the_player_dies() -> void:
+	_add_enemy(Vector3(0, 0, -2), &"quick")
+	var ended: Array[StringName] = []
+	_enemy.brain.runner.finished.connect(func(action: CombatAction) -> void: ended.append(action.id))
+	var steps: int = 0
+	while not _enemy.brain.runner.is_busy() and steps < 60 * 5:
+		await _wait(1)
+		steps += 1
+	assert_bool(_enemy.brain.runner.is_busy()).is_true()
+	_player.health.hit(500.0)
+	# The whole strike takes 1.32 seconds. Afterwards no other one begins.
+	await _wait(200)
+	assert_array(ended).is_equal([&"quick_slash"] as Array[StringName])
+	assert_bool(_enemy.brain.runner.is_busy()).is_false()
+
+
+func test_falls_to_the_floor() -> void:
+	_add_enemy(Vector3(0, 3, -13))
+	await _wait(20)
+	assert_float(_enemy.global_position.y).is_between(1.5, 2.9)
+	await _wait(60)
+	assert_float(_enemy.global_position.y).is_equal_approx(0.0, 0.02)
+	assert_bool(_enemy.is_on_floor()).is_true()
+
+
+func test_a_living_one_cannot_walk_through_the_player() -> void:
+	_add_enemy(Vector3(0, 0, -3))
+	_enemy.set_physics_process(false)
+	await _wait(2)
+	assert_bool(_enemy.test_move(_enemy.global_transform, Vector3.BACK * 2.0)).is_false()
+	assert_bool(_enemy.test_move(_enemy.global_transform, Vector3.BACK * 3.0)).is_true()

@@ -1,0 +1,21 @@
+{
+  "issue": 42,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 14,
+    "missed": 1
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "a próbarontások több percig futottak, mert közben négy másik feladat tesztjei is mentek"
+  ],
+  "repeated_manual_steps": [
+    "a pózok képéhez ideiglenes jelenet kellett"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": []
+}

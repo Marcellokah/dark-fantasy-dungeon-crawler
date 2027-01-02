@@ -1,0 +1,21 @@
+{
+  "issue": 12,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 38,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [
+    "38 próbarontás: 371 s"
+  ],
+  "repeated_manual_steps": [],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:resource-pattern"
+  ]
+}

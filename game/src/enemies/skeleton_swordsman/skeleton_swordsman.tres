@@ -10,6 +10,9 @@ id = &"quick_slash"
 windup = 0.5
 active = 0.12
 recovery = 0.7
+damage = 18.0
+reach = 2.4
+arc = 100.0
 
 [sub_resource type="Resource" id="double_first"]
 script = ExtResource("3")
@@ -17,6 +20,9 @@ id = &"double_first"
 windup = 0.45
 active = 0.12
 recovery = 0
+damage = 14.0
+reach = 2.4
+arc = 100.0
 
 [sub_resource type="Resource" id="double_second"]
 script = ExtResource("3")
@@ -24,6 +30,9 @@ id = &"double_second"
 windup = 0.4
 active = 0.12
 recovery = 0.9
+damage = 14.0
+reach = 2.4
+arc = 100.0
 
 [sub_resource type="Resource" id="delayed_heavy"]
 script = ExtResource("3")
@@ -31,6 +40,9 @@ id = &"delayed_heavy"
 windup = 1.1
 active = 0.15
 recovery = 1.2
+damage = 35.0
+reach = 2.4
+arc = 60.0
 
 [sub_resource type="Resource" id="quick"]
 script = ExtResource("2")

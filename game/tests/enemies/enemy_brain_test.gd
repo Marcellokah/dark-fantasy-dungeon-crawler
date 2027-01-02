@@ -352,3 +352,18 @@ func test_height_does_not_matter() -> void:
 	_brain.advance(0.01, FRONT * 2.1 + Vector3.UP * 5.0)
 	assert_object(_brain.attack).is_not_null()
 	assert_float(_brain.facing.y).is_equal_approx(0.0, 0.001)
+
+
+func test_walks_only_when_nearly_facing_the_player(
+		degrees: float, walks: bool, test_parameters: Array = [[59.0, true], [61.0, false]]) -> void:
+	_brain.advance(0.0001, FRONT.rotated(Vector3.UP, deg_to_rad(degrees)) * 5.0)
+	assert_bool(_brain.velocity.length() > 0.0).is_equal(walks)
+
+
+func test_a_pause_also_stops_the_stagger_window() -> void:
+	_brain.receive(20.0)
+	_brain.runner.paused = true
+	_run(4.0, FRONT * 5.0)
+	_brain.runner.paused = false
+	_brain.receive(20.0)
+	assert_bool(_brain.runner.is_staggered()).is_true()

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponMoves" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/combat/weapon_moves.gd" id="1"]
+[ext_resource type="Script" path="res://src/combat/combat_action.gd" id="2"]
+[ext_resource type="Resource" path="res://src/combat/actions/light_attack.tres" id="3"]
+[ext_resource type="Resource" path="res://src/combat/actions/light_attack_2.tres" id="4"]
+[ext_resource type="Resource" path="res://src/combat/actions/light_attack_3.tres" id="5"]
+[ext_resource type="Resource" path="res://src/combat/actions/heavy_attack.tres" id="6"]
+[ext_resource type="Resource" path="res://src/combat/actions/riposte.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+lights = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+heavy = ExtResource("6")
+riposte = ExtResource("7")

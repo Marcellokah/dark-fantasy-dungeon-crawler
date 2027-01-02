@@ -8,6 +8,7 @@ const TIME_SLACK: float = ActionRunner.TIME_SLACK
 
 var health: Health
 var runner: ActionRunner = ActionRunner.new()
+var strikes: StrikeTracker = StrikeTracker.new(runner)
 ## Horizontal, one unit long.
 var facing: Vector3 = Vector3.FORWARD
 var velocity: Vector3 = Vector3.ZERO
@@ -20,6 +21,7 @@ var _picker: AttackPicker
 var _poise: Poise
 var _noticed: bool = false
 var _defenceless: bool = false
+var _riposted: bool = false
 var _strike: int = 0
 var _wait: float = 0.0
 
@@ -46,6 +48,24 @@ func is_defenceless() -> bool:
 	return _defenceless
 
 
+## Once after every parry.
+func can_be_riposted() -> bool:
+	return _defenceless and not _riposted
+
+
+## Stays defenceless until end_riposte(), even if its time would run out.
+func begin_riposte() -> void:
+	_riposted = true
+
+
+## Recovers at once, even if there is defenceless time left.
+func end_riposte() -> void:
+	if _riposted:
+		_riposted = false
+		_defenceless = false
+		runner.recover()
+
+
 ## The offset points from the enemy to the player.
 func advance(delta: float, to_player: Vector3) -> void:
 	velocity = Vector3.ZERO
@@ -55,6 +75,8 @@ func advance(delta: float, to_player: Vector3) -> void:
 	if offset.length() <= _rules.notice_range:
 		_noticed = true
 	_poise.advance(delta)
+	if _riposted:
+		return
 	var left: float = delta
 	while left > 0.0:
 		if runner.is_busy() or runner.is_staggered():
@@ -72,7 +94,9 @@ func receive(damage: float) -> int:
 	if is_dead():
 		_stop_attack()
 		_defenceless = false
+		_riposted = false
 		runner.interrupt()
+		runner.recover()
 	elif not is_defenceless() and _poise.hit(lost):
 		_stagger(_rules.poise_stagger, false)
 	return lost

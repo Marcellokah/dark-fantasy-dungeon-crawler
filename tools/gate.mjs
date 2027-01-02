@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // CI only: evaluates a PR through the GitHub API and posts the "human-gate" status.
 import { appendFileSync } from 'node:fs';
-import { classify, isApproved } from './lib/risk.mjs';
+import { issueProblem } from './lib/issue.mjs';
+import { classify, gateDecision, isApproved } from './lib/risk.mjs';
 
 const { GH_TOKEN, GITHUB_REPOSITORY: repo, PR, GITHUB_SERVER_URL, GITHUB_RUN_ID, GITHUB_STEP_SUMMARY } = process.env;
-async function api(path, init = {}) {
+async function api(path, { missingOk = false, ...init } = {}) {
   const r = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
     ...init, headers: { authorization: `Bearer ${GH_TOKEN}`, accept: 'application/vnd.github+json' },
   });
+  if (missingOk && [404, 410].includes(r.status)) return null;
   if (!r.ok) throw new Error(`${path}: ${r.status} ${await r.text()}`);
   return r.json();
 }
@@ -26,12 +28,12 @@ const risk = classify(files, pr.labels.map((l) => l.name));
 // The API lists at most 3000 files; never decide on a partial list.
 if (files.length !== pr.changed_files) { risk.level = 'human'; risk.reasons.push('incomplete file list'); }
 const approved = isApproved(reviews, pr.user.login, pr.head.sha);
-const ok = risk.level === 'auto' || approved;
-const description = risk.level === 'auto' ? 'Low risk: no human review needed' : approved ? 'Approved by the other developer' : `Needs the other developer: ${risk.reasons[0]}`;
+const noIssue = await issueProblem(pr.title, (number) => api(`issues/${number}`, { missingOk: true }));
+const { state, description } = gateDecision({ risk, approved, noIssue });
 await api(`statuses/${pr.head.sha}`, {
   method: 'POST',
-  body: JSON.stringify({ state: ok ? 'success' : 'pending', context: 'human-gate', description: description.slice(0, 140), target_url: `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` }),
+  body: JSON.stringify({ state, context: 'human-gate', description: description.slice(0, 140), target_url: `${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}` }),
 });
-const text = `## human-gate: ${ok ? 'OK' : 'waiting'}\n${description}\n\n${risk.reasons.map((r) => `- ${r}`).join('\n')}\n`;
+const text = `## human-gate: ${state}\n${description}\n\n${risk.reasons.map((r) => `- ${r}`).join('\n')}\n`;
 console.log(text);
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, text);

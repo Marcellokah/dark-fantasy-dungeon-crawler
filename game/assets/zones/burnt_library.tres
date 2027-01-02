@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ZoneLook" format=3]
+
+[ext_resource type="Script" path="res://src/zones/zone_look.gd" id="1"]
+[ext_resource type="Script" path="res://src/zones/features/zone_feature.gd" id="2"]
+[ext_resource type="Script" path="res://src/zones/features/bookshelf_feature.gd" id="bookshelf"]
+[ext_resource type="Script" path="res://src/zones/features/drift_feature.gd" id="drift"]
+
+[sub_resource type="Resource" id="feature_1"]
+script = ExtResource("bookshelf")
+
+[sub_resource type="Resource" id="feature_2"]
+script = ExtResource("drift")
+color = Color(1, 0.41569, 0.11765, 1)
+glow = 2.2
+speed = 0.6
+size = 0.035
+amount = 200
+
+[sub_resource type="Resource" id="feature_3"]
+script = ExtResource("drift")
+color = Color(0.41569, 0.39216, 0.37647, 1)
+glow = 0.6
+direction = Vector3(0, -1, 0)
+speed = 0.3
+size = 0.04
+amount = 160
+
+[resource]
+script = ExtResource("1")
+title = "Elégett könyvtár"
+wall = PackedColorArray(0.2902, 0.23137, 0.19216, 1, 0.21569, 0.16863, 0.14118, 1, 0.15294, 0.12157, 0.10196, 1, 0.09804, 0.07843, 0.07059, 1)
+floor_tones = PackedColorArray(0.27451, 0.22745, 0.18824, 1, 0.20784, 0.16863, 0.14118, 1, 0.14902, 0.12157, 0.10196, 1, 0.09412, 0.07843, 0.06667, 1)
+trim = PackedColorArray(0.48627, 0.38431, 0.25098, 1, 0.35294, 0.27451, 0.18824, 1, 0.22745, 0.17647, 0.12549, 1, 0.07059, 0.0549, 0.04706, 1)
+dirt = PackedColorArray(0.29412, 0.27451, 0.25882, 1, 0.21961, 0.20392, 0.19216, 1, 0.15294, 0.14118, 0.13333, 1)
+mortar = Color(0.03137, 0.02353, 0.02353, 1)
+carving = PackedStringArray("........", "###..###", "#..##..#", "#.#..#.#", "#..##..#", "###..###", "...##...", "########")
+wetness = 0.00
+wall_rows = Vector2i(5, 8)
+wall_widths = Vector2i(34, 62)
+wear = 1.0
+tombs = false
+features = Array[ExtResource("2")]([SubResource("feature_1"), SubResource("feature_2"), SubResource("feature_3")])
+growth = PackedColorArray(0.34118, 0.31373, 0.2902, 1, 0.25098, 0.23137, 0.21569, 1, 0.17647, 0.16471, 0.15294, 1)
+growth_cover = 0.30
+strands = PackedColorArray(0.16471, 0.14118, 0.12549, 1)
+leaves = PackedColorArray(0.22745, 0.19608, 0.17255, 1)
+leaf_rate = 0.05
+hanging_rate = 0.20
+torch_color = Color(1, 0.60392, 0.31373, 1)
+torch_spacing = 0
+candle_groups = 0
+reflections = false
+ambient_color = Color(0.4549, 0.40784, 0.36863, 1)
+ambient_energy = 1.05
+fog_color = Color(0.03137, 0.01961, 0.01569, 1)
+fog_density = 0.03
+haze_density = 0.018
+corner_shadow = 1.2
+shaft_color = Color(0.78431, 0.65882, 0.53333, 1)
+shaft_energy = 0.0

@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, low poly, dinamikus fényekkel. Motor: **Godot 4.8**, GDScript.
+Souls-szerű, kockás 3D világ festett, koszos pixelart textúrákkal, dinamikus fényekkel. Motor: **Godot 4.8**, GDScript.
 
 Ti adjátok az ötleteket, és ti ítélitek meg a játékélményt. A fejlesztést, tesztelést, hibajavítást és dokumentálást Claude Code végzi az itt leírt folyamat szerint.
 
@@ -69,7 +69,7 @@ Minden PR-nek három kötelező ellenőrzése van:
 |---|---|
 | `game-tests` | importálás, minden script és jelenet betöltése, GdUnit4 tesztek |
 | `repo-checks` | az automatizálás öntesztjei és a dokumentáció |
-| `human-gate` | a fenti kockázati szabály |
+| `human-gate` | a fenti kockázati szabály, és hogy a PR címe létező issue-ra hivatkozik, például `(#12)` |
 
 A CI-ban nem fut AI, ezért nincs szükség megosztott Claude-kulcsra.
 
@@ -91,11 +91,13 @@ A történet jelenetei azonosítót kapnak (`CH01-S03`), a specifikációk erre 
 2. 10 új napló után Claude a munkamenet elején szól, hogy érdemes lefuttatni az `/optimize` parancsot.
 3. Az `/optimize` legalább két naplóban látott mintára javasol megoldást: scriptet, hookot, tesztet vagy törlést.
 4. Minden elfogadott javaslat külön PR, amelyet a másik fejlesztő hagy jóvá.
-5. A következő elemzés visszaméri, hogy használt-e. Ha nem, a visszavonását javasolja.
+5. Az `/optimize` és a `/plan` azt is megnézi, hogy kell-e új [külső skill](docs/automation/third-party.md). Telepíteni csak jóváhagyással lehet.
+6. A következő elemzés visszaméri, hogy használt-e. Ha nem, a visszavonását javasolja.
 
 A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyási szabályokat.
 
 ## Ketten egy repóban
+- Minden munka issue-val kezdődik, a kicsi is. Nélküle a PR nem mehet be.
 - Egy issue egy emberé. A `/build` magára veszi, és megáll, ha már másé.
 - Egy jelenetfájlt egyszerre egy ág módosít, mert a `.tscn` nehezen egyesíthető.
 - A devlog, a napló és a döntések külön fájlok, így nem írjátok felül egymást.
@@ -105,7 +107,7 @@ A folyamat nem gyengítheti a teszteket, a jogosultságokat vagy a jóváhagyás
 ```text
 CLAUDE.md            közös szabályok Claude-nak
 .claude/agents/      qa, reviewer, fixer
-.claude/skills/      a fenti parancsok és két külső skill
+.claude/skills/      a fenti parancsok és négy külső skill
 .claude/hooks/       tiltott műveletek, munkamenet-indítás
 .github/             CI, human-gate, sablonok
 docs/                dokumentáció és forgatókönyv

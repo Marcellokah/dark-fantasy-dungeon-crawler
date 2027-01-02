@@ -80,3 +80,11 @@ export function isApproved(reviews, author, headSha) {
   return !decisive.some((r) => r.state === 'CHANGES_REQUESTED')
     && decisive.some((r) => r.state === 'APPROVED' && r.commit_id === headSha && trusted(r));
 }
+
+/** The human-gate status. A missing issue wins over low risk and over an approval. */
+export function gateDecision({ risk, approved, noIssue }) {
+  if (noIssue) return { state: 'failure', description: noIssue };
+  if (risk.level === 'auto') return { state: 'success', description: 'Low risk: no human review needed' };
+  if (approved) return { state: 'success', description: 'Approved by the other developer' };
+  return { state: 'pending', description: `Needs the other developer: ${risk.reasons[0]}` };
+}

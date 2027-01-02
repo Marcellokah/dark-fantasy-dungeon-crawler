@@ -31,6 +31,8 @@ var _spark_mesh: BoxMesh = BoxMesh.new()
 
 
 func _ready() -> void:
+	# Set here and not in the project, because the menu camera must not be smoothed.
+	get_tree().physics_interpolation = true
 	_register_input()
 	_prepare_sparks()
 	CryptStage.build(self)

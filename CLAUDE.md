@@ -1,6 +1,6 @@
 # Dark fantasy dungeon crawler (munkacím)
 
-Souls-szerű, low poly, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
+Souls-szerű, kockás 3D világ festett, koszos pixelart textúrákkal, dinamikus fényekkel. Godot 4.8, típusos GDScript, Forward+.
 Ketten fejlesztik. Az ötlet és a játékélmény megítélése az övék, a megvalósítás Claude-é.
 
 ## Munkamenet
@@ -9,6 +9,7 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 
 ## Szabályok
 - Kreatív döntést (történet, hangulat, játékszabály, egyensúly) ne hozz meg csendben: kérdezz, vagy jelöld `JAVASLAT`-nak.
+- Minden PR-hez issue tartozik, kis feladatnál is. Munka előtt hozd létre, és a PR címe `(#issue)`-val végződjön. `#0` nincs.
 - A main ágra csak PR-rel kerül változás. Merge: `node tools/automerge.mjs <PR>`. A PR-t sosem te hagyod jóvá.
 - Tesztet ne törölj, ne hagyj ki és ne gyengíts azért, hogy zöld legyen. Hibajavításhoz előbb a hibát megfogó teszt készül.
 - Csak azt mondd késznek, amit lefuttattál. Ha valami nem ellenőrizhető, írd le.
@@ -21,6 +22,14 @@ Kis, egyértelmű kérésnél nem kell `/idea` és `/plan`, de a QA és a dokume
 - Minden változó, paraméter és visszatérés típusos. A hangolható érték `@export`, nem szám a kód közepén.
 - A szabályok (sebzés, állóképesség, állapotok) jelenet nélkül is tesztelhetők legyenek.
 - Commit: `feat|fix|docs|test|chore: rövid leírás (#issue)`.
+
+## Látvány
+- Festett, koszos felület: szabálytalan kövek, repedések, kopott faragás, kevés szín, durva képernyőpixelek. Zónánként más színek és fény. Oka: `docs/decisions/008-festett-pixelstilus.md`, a zónák: `docs/story/zones.md`.
+- Kockás formák, egész képpontra illesztett méretek. Textúra: 16 képpont/méter a világon, 32 a szereplőkön (`JAVASLAT`).
+- Textúraszűrés: nearest, sosem elmosott. A fény, árnyék és köd modern és dinamikus.
+- Csak a stílus kockás: kézzel tervezett pályák, nincs bontás és építés, nincs voxelmotor.
+- Betű: Jacquard 12 csak nagy, rövid feliratra, Jersey 10 minden másra, a rácsuk többszörösein (`docs/decisions/005-betutipusok.md`).
+- Dark fantasy: fakó színek, kevés fényforrás. Nem vidám, nem mesekönyvszerű.
 
 ## Parancsok
 - `node tools/test.mjs` teljes teszt. Szűkítve: `--suite res://tests/<fájl>`

@@ -1,0 +1,84 @@
+{
+  "issue": 29,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 1,
+  "failures": [
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a konyha, a könyvtár és a Gyökérszív túl sötét és egyszínű vörös volt"
+    },
+    {
+      "round": 0,
+      "found_by": "screenshot",
+      "cause": "visual",
+      "what": "a csatornában nem látszott a víz"
+    },
+    {
+      "round": 0,
+      "found_by": "test",
+      "cause": "test-wrong",
+      "what": "a víztükör tesztje a fáklyalángokat is víznek számolta"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "a húskampók láncai a boltív alatt, a levegőben végződtek"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "engine-api",
+      "what": "az erek a shader óráját, a fény a rendszerórát használta, ezért nem együtt lüktettek"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "talpfák, lámpások és lapok lebegtek a padló fölött"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "visual",
+      "what": "egy holdsugár az oszlopba ütközött"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "scene-setup",
+      "what": "a rácsoknak nem volt ütközésük"
+    },
+    {
+      "round": 1,
+      "found_by": "reviewer",
+      "cause": "docs",
+      "what": "a könyvtárban és a Gyökérszívben a specifikációval ellentétes külön fény is volt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a járda, a zónaadatok és a zónaelemek tesztje hibás kódnál is zöld maradt"
+    },
+    {
+      "round": 1,
+      "found_by": "qa",
+      "cause": "visual",
+      "what": "a kamerához közeli részecskék nagy tömör kockák voltak"
+    }
+  ],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "saját script kellett az FPS méréséhez, harmadszor is"
+  ],
+  "human_corrections": [],
+  "rules_broken": [
+    "a godot-prompter skillek nem voltak telepítve ezen a gépen, ezért nem futottak"
+  ],
+  "skills_used": []
+}

@@ -1,4 +1,4 @@
-# 005: Élő levegő
+# 006: Élő levegő
 Állapot: a projektgazda kérte, a számok `JAVASLAT`
 Jelenetek: game/scenes/zones/ mind a tíz jelenete
 

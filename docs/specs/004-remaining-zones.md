@@ -41,4 +41,4 @@ Minden zónában van legalább egy dolog, amit sehol máshol nem lát: víz, kem
 - A zónák veszélyeinek működése, ellenfelei, bossai, hangjai és valódi pályái.
 
 ## Feladatok
-#29, kész, a 9. feltétel mérése hiányzik. A 10. zóna #34-ben új ötletet kapott, mert a tiszta fehér terem bántotta a szemet. Köd és részecskék: [005](005-living-air.md).
+#29, kész, a 9. feltétel mérése hiányzik. A 10. zóna #34-ben új ötletet kapott, mert a tiszta fehér terem bántotta a szemet. Köd és részecskék: [006](006-living-air.md).

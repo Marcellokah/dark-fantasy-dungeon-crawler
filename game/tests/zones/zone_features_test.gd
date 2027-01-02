@@ -79,6 +79,21 @@ func test_white_hall_has_no_light_source_and_no_shadow() -> void:
 	assert_bool(world.environment.ssao_enabled).is_false()
 
 
+func test_zones_lit_by_fire_or_veins_have_no_falling_light() -> void:
+	for id: String in ["hungry_kitchens", "burnt_library", "root_heart"]:
+		assert_array(_open(id).find_children("*", "SpotLight3D", true, false)).override_failure_message(id).is_empty()
+
+
+func test_all_hearts_beat_at_the_same_pace() -> void:
+	var hall: ZoneHall = _open("root_heart")
+	var lights: Array[Node] = hall.find_children("*", "OmniLight3D", false, false).filter(func(light: OmniLight3D) -> bool: return light is PulseLight)
+	assert_int(lights.size()).is_equal(6)
+	for step: int in 12:
+		for light: PulseLight in lights:
+			light._process(0.1)
+			assert_float(light.light_energy).is_equal_approx((lights[0] as PulseLight).light_energy, 0.001)
+
+
 func test_only_the_lanterns_light_the_mine() -> void:
 	var hall: ZoneHall = _open("blind_mine")
 	var strong: Array[Node] = hall.find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool: return light.light_energy > 1.0)

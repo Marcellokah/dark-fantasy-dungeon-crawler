@@ -15,7 +15,7 @@ Minden zónában van legalább egy dolog, amit sehol máshol nem lát: víz, kem
 | 2. Elsüllyedt csatornák | víz a járda két oldalán, rozsdás rács, kiömlő víz | fáklya, halvány nyaláb a terem végén, tükröződés |
 | 3. Éhező konyhák | téglakemence, rézüst, láncon lógó húskampó | csak a kemencék |
 | 5. Elégett könyvtár | 12 könyvespolc, minden harmadik ég, izzó lapok, pernye | csak a tűz |
-| 6. Fagyott börtön | jégcsap, jégbe fagyott rab, cellarács, hóesés | négy holdsugár |
+| 6. Fagyott börtön | jégcsap, jégbe fagyott rab, cellarács, hóesés | négy holdsugár, halvány derengés a rabok mögött |
 | 8. Vak bánya | sín, lila kristály | két lámpás a kezdőhelyeknél |
 | 9. Gyökérszív | falon kúszó gyökér, lüktető ér | a szívverésre lüktető fény |
 | 10. Fehér csarnok | semmi: nincs repedés, kosz, növény | nincs fényforrás és árnyék |

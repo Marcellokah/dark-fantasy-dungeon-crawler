@@ -1,0 +1,21 @@
+{
+  "issue": 125,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 10,
+    "missed": 1
+  },
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "a kirajzolt kép színeinek számlálásához három felbontáson ideiglenes script kellett"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:hud-system"
+  ]
+}

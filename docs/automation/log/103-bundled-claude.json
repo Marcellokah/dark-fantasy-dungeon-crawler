@@ -1,0 +1,15 @@
+{
+  "issue": 103,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [],
+  "human_corrections": [
+    "a kiírt telepítő parancs nem futott, mert nincs claude parancs a gépen"
+  ],
+  "rules_broken": [],
+  "skills_used": []
+}

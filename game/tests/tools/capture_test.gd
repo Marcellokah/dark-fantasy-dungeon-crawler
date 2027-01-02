@@ -36,7 +36,9 @@ func test_a_wrong_setting_is_named() -> void:
 	assert_str(Capture.apply_setting(scene, "Lamp:position:q=3")).contains("no property position:q")
 	assert_str(Capture.apply_setting(scene, "Lamp:position:q=null")).contains("no property position:q")
 	# A value that cannot be read must not pass as "nothing", not even where nothing was set before.
-	for setting: String in ["Lamp:light_projector=res://nope.tres", "Lamp:light_projector=zzz", "Lamp:light_color=Color(1, 0.5, 0.2)", "Lamp:light_energy=abc"]:
+	for setting: String in ["Lamp:light_projector=res://nope.tres", "Lamp:light_projector=zzz", "Lamp:light_color=Color(1, 0.5, 0.2)", "Lamp:light_energy=abc",
+			# Only the start of these can be read: a decimal comma, a typing mistake, something left over.
+			"Lamp:light_energy=0,7", "Lamp:light_energy=0.7x", "Lamp:light_energy=5 junk", "Lamp:position=Vector3(1,0,0))) x", "Lamp:light_energy=0.7] x", "Lamp:light_energy= ", "Lamp:light_energy=5,\"x\""]:
 		assert_str(Capture.apply_setting(scene, setting)).contains("Cannot read the value")
 	assert_str(Capture.apply_setting(scene, "Lamp:light_projector=null")).is_empty()
 	assert_str(Capture.apply_setting(scene, "Lamp:light_energy=Vector3(1, 2, 3)")).contains("did not accept")
@@ -52,6 +54,8 @@ func test_rounding_is_not_a_refusal() -> void:
 		assert_str(Capture.apply_setting(scene, "Lamp:rotation_degrees=Vector3(0, %d, 0)" % angle)).is_empty()
 	assert_str(Capture.apply_setting(scene, "Lamp:global_position=Vector3(1, 2, 3)")).is_empty()
 	assert_bool(Capture.still_set(scene, "Lamp:global_position=Vector3(1, 2, 3)")).is_true()
+	assert_str(Capture.apply_setting(scene, "Lamp:global_basis=Basis(0, 0, 1, 0, 1, 0, -1, 0, 0)")).is_empty()
+	assert_str(Capture.apply_setting(scene, "Lamp:global_transform=Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 8, 9)")).is_empty()
 	assert_str(Capture.apply_setting(scene, "Lamp:light_color=Color(1, 0.5, 0.2, 1)")).is_empty()
 
 
@@ -71,11 +75,22 @@ func test_a_setting_counts_when_the_scene_starts() -> void:
 	assert_str(Capture.start(_scene(), self, ["Lmp:light_energy=3"])).contains("No node Lmp")
 
 
+func test_places_in_the_world_wait_for_the_start() -> void:
+	assert_bool(Capture.sets_early("Lamp:global_position=Vector3(1, 2, 3)")).is_false()
+	assert_bool(Capture.sets_early("Lamp:position=Vector3(1, 2, 3)")).is_true()
+
+
 func test_an_overwritten_setting_is_noticed() -> void:
 	var scene: Node3D = _scene()
 	Capture.apply_setting(scene, "Lamp:light_energy=3")
 	(scene.get_node("Lamp") as OmniLight3D).light_energy = 1.0
 	assert_bool(Capture.still_set(scene, "Lamp:light_energy=3")).is_false()
+	for pair: Array in [["position=Vector3(1, 2, 3)", "position", Vector3(1, 2, 3.01)], ["light_color=Color(1, 0.5, 0.2, 1)", "light_color", Color(1, 0.5, 0.21)], ["quaternion=Quaternion(0, 0.6, 0, 0.8)", "quaternion", Quaternion.IDENTITY]]:
+		var setting: String = "Lamp:" + pair[0]
+		assert_str(Capture.apply_setting(scene, setting)).is_empty()
+		assert_bool(Capture.still_set(scene, setting)).is_true()
+		scene.get_node("Lamp").set(pair[1], pair[2])
+		assert_bool(Capture.still_set(scene, setting)).is_false()
 	scene.get_node("Lamp").free()
 	assert_bool(Capture.still_set(scene, "Lamp:light_energy=3")).is_false()
 

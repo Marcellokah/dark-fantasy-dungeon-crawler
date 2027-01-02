@@ -2,7 +2,7 @@
   "issue": 109,
   "date": "2027-01-02",
   "result": "done",
-  "fix_rounds": 1,
+  "fix_rounds": 2,
   "failures": [
     {
       "round": 1,
@@ -33,6 +33,18 @@
       "found_by": "qa",
       "cause": "test-wrong",
       "what": "a környezet átvételét és a függőleges nézet irányát nem védte teszt"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "logic",
+      "what": "az érték végén maradó szöveget eldobta, a 0,7 értékből 0 lett"
+    },
+    {
+      "round": 2,
+      "found_by": "qa",
+      "cause": "test-wrong",
+      "what": "a felülírt vektort, a színt és a global_ tulajdonságok kihagyását nem védte teszt"
     }
   ],
   "ci_only_failures": [],
@@ -43,5 +55,8 @@
     "a javítást nem a fixer agent végezte, mert az a tools mappát nem módosíthatja"
   ],
   "skills_used": [],
-  "trial_breaks": "eszközkód, játékkód nem változott"
+  "trial_breaks": {
+    "total": 12,
+    "missed": 1
+  }
 }

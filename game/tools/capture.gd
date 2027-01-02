@@ -54,8 +54,7 @@ func _fail(text: String) -> void:
 ## and after it for nodes the scene makes itself. Returns what is wrong, or nothing.
 static func start(scene: Node, parent: Node, settings: PackedStringArray) -> String:
 	for setting: String in settings:
-		# A place in the world exists only inside the tree.
-		if not _parts(setting)[1].begins_with("global_"):
+		if sets_early(setting):
 			apply_setting(scene, setting)
 	parent.add_child(scene)
 	for setting: String in settings:
@@ -63,6 +62,11 @@ static func start(scene: Node, parent: Node, settings: PackedStringArray) -> Str
 		if problem != "":
 			return problem
 	return ""
+
+
+## A place in the world exists only inside the tree.
+static func sets_early(setting: String) -> bool:
+	return not _parts(setting)[1].begins_with("global_")
 
 
 ## Sets "<node>:<property>=<value>". Returns what is wrong, or nothing.
@@ -128,7 +132,11 @@ static func _has(node: Node, path: String) -> bool:
 
 static func _value(node: Node, parts: PackedStringArray) -> Variant:
 	var now: Variant = node.get_indexed(parts[1])
-	return parts[2] if now is String or now is StringName else str_to_var(parts[2])
+	if now is String or now is StringName:
+		return parts[2]
+	# str_to_var drops what it cannot read at the end: "0,7" would be 0. In a list a second value or a leftover shows.
+	var list: Variant = str_to_var("[%s, \"end\"]" % parts[2])
+	return list[0] if list is Array and (list as Array).size() == 2 and list[1] is String else null
 
 
 static func _same(a: Variant, b: Variant) -> bool:
@@ -142,7 +150,7 @@ static func _same(a: Variant, b: Variant) -> bool:
 	if (a is Vector2 and b is Vector2) or (a is Vector3 and b is Vector3) or (a is Vector4 and b is Vector4):
 		# Turning degrees or world places into what is stored rounds them.
 		return (a - b).length() <= 0.0001 * maxf(1.0, b.length())
-	if (a is Color and b is Color) or (a is Quaternion and b is Quaternion) or (a is Basis and b is Basis) or (a is Transform3D and b is Transform3D):
+	if (a is Quaternion and b is Quaternion) or (a is Basis and b is Basis) or (a is Transform3D and b is Transform3D):
 		return a.is_equal_approx(b)
 	var texts: bool = (a is String or a is StringName) and (b is String or b is StringName)
 	return (texts or typeof(a) == typeof(b)) and a == b

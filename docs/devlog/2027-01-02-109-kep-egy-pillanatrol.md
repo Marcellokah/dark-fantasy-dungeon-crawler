@@ -5,7 +5,8 @@ Dátum: 2027-01-02
 
 **Miért így:** öt feladathoz (0, #34, #40, #61, #63) készült egyszeri script vagy jelenet ugyanerre. Rögzített képkockaidővel a menü repülés közbeni képe két futásban bájtra azonos lett. Ha a jelenet maga felülírja a beállított értéket, a script `NOTE` sorral szól, mert a kép ekkor mást mutat, mint amit kértünk.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az 1. kör elbukott.
+**Mit vett észre a QA, és hogyan javítottuk:** az 1. és a 2. kör elbukott.
+- A tizedesvesszős `0,7` értéket 0-nak olvasta, hiba nélkül. Most az érték végén maradó szöveg is hiba.
 - Az elforgatást és a világbeli helyet a kerekítés miatt visszautasította. Most közelítően hasonlít.
 - Az értelmezhetetlen értéket üresnek vette, és így is képet készített. Most hiba.
 - A beállítás a jelenet indulása után érkezett, ezért amit a jelenet csak egyszer olvas ki, arra nem hatott. Most előtte és utána is beállítja.

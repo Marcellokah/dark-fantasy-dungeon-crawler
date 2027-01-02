@@ -1,0 +1,16 @@
+class_name PulseLight
+extends OmniLight3D
+## Light with a double heartbeat. It never goes fully dark.
+
+@export var peak: float = 2.5
+@export var beats_per_second: float = 0.8
+@export_range(0.0, 1.0) var rest: float = 0.45
+
+
+## Strength from 0 to 1 at a point of the beat, 0 to 1.
+static func beat(phase: float) -> float:
+	return clampf(exp(-phase * 7.0) + 0.6 * exp(-absf(phase - 0.28) * 14.0), 0.0, 1.0)
+
+
+func _process(_delta: float) -> void:
+	light_energy = peak * lerpf(rest, 1.0, beat(fposmod(Time.get_ticks_msec() * 0.001 * beats_per_second, 1.0)))

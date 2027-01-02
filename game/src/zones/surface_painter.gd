@@ -18,7 +18,7 @@ func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: 
 	const SIZE: int = 128
 	var image: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	image.fill(_look.mortar)
-	var blotches: Image = _noise(SIZE, 0.05)
+	var clouds: Image = _noise(SIZE, 0.05)
 	var y: int = 0
 	while y < SIZE:
 		var height: int = _part(rows, SIZE - y)
@@ -26,12 +26,12 @@ func masonry(stone: PackedColorArray, rows: Vector2i, widths: Vector2i, cracks: 
 		var shift: int = _rng.randi_range(0, widths.y)
 		while x < SIZE:
 			var width: int = _part(widths, SIZE - x)
-			_block(image, blotches, stone, Rect2i(x + shift, y, width, height))
+			_block(image, clouds, stone, Rect2i(x + shift, y, width, height))
 			x += width
 		y += height
-	for i: int in drips:
+	for i: int in roundi(drips * _look.wear):
 		_drip(image)
-	for i: int in cracks:
+	for i: int in roundi(cracks * _look.wear):
 		_crack(image, stone[0])
 	_grow(image, SIZE)
 	return _finish(image)
@@ -82,7 +82,7 @@ func carved_shaft() -> ImageTexture:
 				var flute: int = [0, 1, 1, 3][x % 4]
 				pick = stone[_worn(flute, worn)]
 			image.set_pixel(x, y, pick)
-	for i: int in 3:
+	for i: int in roundi(3 * _look.wear):
 		_crack(image, stone[0])
 	return _finish(image)
 
@@ -108,11 +108,40 @@ func hanging() -> ImageTexture:
 
 
 func dirt() -> ImageTexture:
+	return blotches(_look.dirt)
+
+
+## Cloudy patches of the first three colors.
+func blotches(colors: PackedColorArray) -> ImageTexture:
 	var image: Image = Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
-	var blotches: Image = _noise(64, 0.07)
+	var clouds: Image = _noise(64, 0.07)
 	for y: int in 64:
 		for x: int in 64:
-			image.set_pixel(x, y, _look.dirt[clampi(int(blotches.get_pixel(x, y).r * 3.0 + _rng.randf_range(-0.35, 0.35)), 0, 2)])
+			image.set_pixel(x, y, colors[clampi(int(clouds.get_pixel(x, y).r * 3.0 + _rng.randf_range(-0.35, 0.35)), 0, 2)])
+	return _finish(image)
+
+
+## Shelves full of books, four meters by four.
+func books(covers: PackedColorArray, wood: PackedColorArray) -> ImageTexture:
+	var image: Image = Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	image.fill(_look.mortar)
+	for shelf: int in 5:
+		var bottom: int = (shelf + 1) * 12 + 1
+		for x: int in 64:
+			image.set_pixel(x, bottom, wood[0])
+			image.set_pixel(x, bottom + 1, wood[1])
+		var x: int = 1
+		while x < 61:
+			var width: int = _rng.randi_range(2, 4)
+			var height: int = _rng.randi_range(6, 10)
+			# Gaps are stolen or burnt books.
+			if _rng.randf() < 0.82:
+				var cover: Color = covers[_rng.randi() % covers.size()]
+				for px: int in width:
+					for py: int in height:
+						var shade: float = 0.35 if px == width - 1 else (0.2 if py == 2 else 0.0)
+						image.set_pixel(mini(x + px, 63), bottom - 1 - py, cover.darkened(shade))
+			x += width
 	return _finish(image)
 
 
@@ -121,7 +150,7 @@ func _part(limits: Vector2i, left: int) -> int:
 	return left if left - size < limits.x else size
 
 
-func _block(image: Image, blotches: Image, stone: PackedColorArray, rect: Rect2i) -> void:
+func _block(image: Image, clouds: Image, stone: PackedColorArray, rect: Rect2i) -> void:
 	var size: Vector2i = image.get_size()
 	var base: float = _rng.randf_range(0.4, 2.1)
 	var right: int = rect.size.x - 2
@@ -130,10 +159,10 @@ func _block(image: Image, blotches: Image, stone: PackedColorArray, rect: Rect2i
 		for x: int in right + 1:
 			var edge: bool = x == 0 or y == 0 or x == right or y == bottom
 			var corner: bool = (x == 0 or x == right) and (y == 0 or y == bottom)
-			if corner or (edge and _rng.randf() < 0.14):
+			if corner or (edge and _rng.randf() < 0.14 * _look.wear):
 				continue
 			var at: Vector2i = Vector2i((rect.position.x + x) % size.x, (rect.position.y + y) % size.y)
-			var tone: float = base + (0.5 - blotches.get_pixelv(at).r) * 3.2 + _rng.randf_range(-0.3, 0.3)
+			var tone: float = base + (0.5 - clouds.get_pixelv(at).r) * 3.2 * _look.wear + _rng.randf_range(-0.3, 0.3)
 			if y >= bottom - 1 and _rng.randf() < 0.7:
 				tone += 0.9
 			elif y == 0 and _rng.randf() < 0.45:
@@ -168,6 +197,8 @@ func _drip(image: Image) -> void:
 
 
 func _grow(image: Image, size: int) -> void:
+	if _look.growth_cover <= 0.0:
+		return
 	var patches: Image = _noise(size, 0.035)
 	var limit: float = 1.0 - _look.growth_cover
 	for y: int in size:
@@ -178,9 +209,9 @@ func _grow(image: Image, size: int) -> void:
 
 
 func _worn(tone: int, wear: float) -> int:
-	if wear > 0.74:
+	if wear > 0.74 and _look.wear > 0.0:
 		return 2 if _rng.randf() < 0.7 else 3
-	return clampi(tone + (1 if _rng.randf() < 0.16 else 0), 0, 3)
+	return clampi(tone + (1 if _rng.randf() < 0.16 * _look.wear else 0), 0, 3)
 
 
 func _noise(size: int, frequency: float) -> Image:

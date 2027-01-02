@@ -1,0 +1,25 @@
+class_name MoonFeature
+extends ZoneFeature
+## Cold beams falling through narrow windows high in one wall.
+
+@export var color: Color = Color("a8c4ec")
+@export var energy: float = 16.0
+@export_range(1, 6) var beams: int = 4
+
+
+func build(hall: ZoneHall) -> void:
+	for i: int in beams:
+		var z: float = lerpf(ZoneHall.NEAR - 5.0, ZoneHall.FAR + 7.0, (i + 0.5) / beams)
+		var from: Vector3 = Vector3(ZoneHall.HALF_WIDTH - 0.3, 7.6, z)
+		hall.glow_box(Vector3(0.1, 1.5, 0.5), from + Vector3(0.28, -0.2, 0), color, 2.5)
+		hall.glow_box(Vector3(0.14, 1.5, 0.06), from + Vector3(0.24, -0.2, 0), Color("0c0f13"), 0.0)
+		var beam: SpotLight3D = SpotLight3D.new()
+		beam.light_color = color
+		beam.light_energy = energy
+		beam.light_volumetric_fog_energy = 5.0
+		beam.spot_range = 16.0
+		beam.spot_angle = 13.0
+		beam.shadow_enabled = true
+		beam.position = from
+		hall.add_child(beam)
+		beam.look_at(Vector3(-2.2, 0, z - 1.5))

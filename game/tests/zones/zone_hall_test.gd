@@ -1,7 +1,10 @@
 extends GdUnitTestSuite
-## Spec 003: the three sample halls load, differ, and can be walked through by two players.
+## Spec 003: the sample halls load, differ, and can be walked through by two players.
 
-const SCENES: Array[String] = ["overgrown_ruins", "gothic_crypt", "bone_chapel"]
+const SCENES: Array[String] = [
+	"overgrown_ruins", "sunken_canals", "hungry_kitchens", "gothic_crypt", "burnt_library",
+	"frozen_prison", "bone_chapel", "blind_mine", "root_heart", "white_hall",
+]
 
 
 func test_every_hall_builds_with_its_own_look() -> void:
@@ -10,7 +13,7 @@ func test_every_hall_builds_with_its_own_look() -> void:
 		var hall: ZoneHall = _open(id)
 		titles[hall.look.title] = true
 		assert_int(hall.find_children("*", "StaticBody3D", true, false).size()).is_greater(10)
-	assert_int(titles.size()).is_equal(3)
+	assert_int(titles.size()).is_equal(SCENES.size())
 
 
 func test_light_sources_follow_the_zone() -> void:

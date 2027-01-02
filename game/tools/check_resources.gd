@@ -6,7 +6,8 @@ const EXTENSIONS: Array[String] = ["gd", "tscn", "tres", "gdshader"]
 const SKIPPED: Array[String] = ["addons", "reports"]
 
 
-func _init() -> void:
+## Not in _init(): the names of the autoloads are not known yet there.
+func _initialize() -> void:
 	var failed: Array[String] = []
 	var checked: int = _check("res://", failed)
 	for path: String in failed:

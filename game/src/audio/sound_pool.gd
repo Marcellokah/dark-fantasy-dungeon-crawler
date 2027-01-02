@@ -39,10 +39,12 @@ func _start(sounds: SoundSet, place: Vector3, own: bool) -> SoundVoice:
 	var ear: Vector3 = _ear()
 	if not own and ear.distance_to(place) >= sounds.max_distance:
 		return null
-	if not _make_room(ear, place, own):
+	var stream: AudioStream = sounds.variants[picker.next_variant(sounds)]
+	# An empty place in the list would give a player that never ends.
+	if stream == null or not _make_room(ear, place, own):
 		return null
 	var voice: SoundVoice = SoundVoice.new(self, sounds, place, own)
-	voice.start(sounds.variants[picker.next_variant(sounds)], picker.next_pitch(sounds))
+	voice.start(stream, picker.next_pitch(sounds))
 	_voices.append(voice)
 	return voice
 

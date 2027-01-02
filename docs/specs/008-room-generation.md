@@ -39,7 +39,7 @@ A hatodik lehetőség (N N E P N N P B) azért esett ki, mert a 2. területen ne
 ### Ajtók
 - Normál szoba előtt két ajtó közül lehet választani **(döntés)**. Kivétel a terület első szobája: oda a futam kezdete vagy a zónaajtó vezet. Pihenőbe és bosshoz egy ajtó visz.
 - Az ajtó jele mutatja a tárgy fajtáját (páncél vagy rúna), a növény fajtáját és a veszélyt. **(döntés)** Az ellenfeleket, az alaprajzot és a csapdát nem árulja el.
-- A két ajtó tárgyban vagy növényben mindig különbözik. Páncél 70, rúna 30% eséllyel van rajta, a négy növény egyformán gyakori.
+- A két ajtó tárgyban vagy növényben mindig különbözik. Ha egyformák lennének, az egyik növénye változik, a tárgya nem. Páncél 70, rúna 30% eséllyel van rajta, a négy növény egyformán gyakori.
 - A vérmoha nem az ajtóhoz, hanem a szoba sorszámához tartozik, és nem jelzi semmi. Így rossz választással nem lehet elveszíteni.
 - **Nehéz ajtó:** a tárgy legalább szokatlan. **(döntés)** Az XP, a parázs és a növény ugyanannyi.
   - Területenként 1 vagy 2 választásnál van, a D sorrendnél mindig 1-nél. Mindig csak az egyik ajtó nehéz.
@@ -85,11 +85,11 @@ Minden szoba pontokat kap, ebből vásárol ellenfelet. Egy egyszerű ellenfél 
 ### A harc menete
 - Az ellenfelek többnyire már bent vannak, amikor a játékos belép: őrködnek, esznek vagy fekszenek. Területenként legfeljebb egy szoba csapda. **(döntés)**
 - A továbbvezető ajtók akkor nyílnak, ha minden ellenfél meghalt. A tárgy ekkor jelenik meg a terem közepén. A növény kezdettől látszik.
-- A bejárat nyitva marad, de az ellenfelek nem lépik át. Ha 5 másodpercig senki nincs a szobában, az élők visszamennek a helyükre, és teljes életük lesz. A halottak halottak maradnak.
+- A bejárat nyitva marad (kivétel a záródó ajtós csapda), de az ellenfelek nem lépik át. Ha 5 másodpercig senki nincs a szobában, az élők visszamennek a helyükre, és teljes életük lesz. A halottak halottak maradnak.
 
 **Csapda:**
 - Egy területen 60% eséllyel van. Nem lehet nyitó, elit vagy olyan szoba, amely előtt nehéz ajtó volt.
-- Két fajtája van. **Záródó ajtó:** a terem közepén rácsok zárják el a kijáratot, és új ellenfelek jönnek. **Felkelő holtak:** a padlón fekvők egy része felkel.
+- Két fajtája van. **Záródó ajtó:** amikor a játékos a terem közepére ér, a bejárat is bezárul mögötte a harc végéig, és új ellenfelek jönnek. **Felkelő holtak:** a padlón fekvők egy része felkel.
 - A szoba pontszáma nem nő. Legfeljebb az ellenfelek fele rejtőzik el.
 - Mindig van legalább két apró jel, amely az indulás előtt látható vagy hallható: friss vér, túl sok csont, karcolás a rács alatt, hirtelen csend. **(döntés)**
 - Az indulás és az első ütés között legalább 1,5 másodperc telik el.
@@ -147,7 +147,7 @@ Ha ezek készen vannak, az új zóna adatfájl, nem új kód.
 13. Ha a szobában egy ellenfél él, akkor a továbbvezető ajtók zárva vannak. Ha meghal, 1 másodpercen belül kinyílnak, és a tárgy megjelenik.
 14. Ha a játékos 3 ellenfélből egyet megöl, majd 5 másodpercre kimegy, akkor visszatérve 2 teljes életű ellenfél van a helyén. 4 másodperc után a sérülésük megmarad.
 15. Ha 10 000 terület készül, akkor 60%-ukban van csapda (±1,5 százalékpont), egyikben sem több egynél. Nyitó, elit és nehéz ajtós szobában soha.
-16. Ha egy csapdaszoba 6 ellenfélből áll, akkor legfeljebb 3 rejtőzik, legalább 2 jel van a teremben, és az indulás után 1,5 másodpercig egyik ütés sem talál.
+16. Ha egy csapdás harci szobában 6 ellenfél van, akkor legfeljebb 3 rejtőzik, legalább 2 jel van a teremben, és az indulás után 1,5 másodpercig egyik ütés sem talál.
 17. Ha két játékosból csak az egyik áll az ajtónál, akkor az ajtó zárva marad. Ha mindkettő 2 méteren belül van, akkor kinyílik, és mindketten a következő szobába kerülnek.
 18. Ha 1000 futam készül, akkor mindegyik területén pontosan egy eseményajtó van, sosem az első harc után, utána mindig harc jön, és egy futamban nincs két azonos esemény.
 19. Ha 100/100 életű játékos az oltárnál +5% sebzést választ, akkor 70/100 élete lesz, és a következő parázsfejlesztés ára nem változik. 30/100 élettel az oltár nem működik.

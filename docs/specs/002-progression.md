@@ -29,7 +29,7 @@ Az XP és a bossanyag a megszerzésekor azonnal mentődik.
 |---|---|---|---|---|---|
 | Egy normál szoba ellenfelei összesen | 50 | 50 | – | – | – |
 | Normál szoba | – | – | – | 1 (nem vérmoha) | 1: 70% páncél, 30% rúna |
-| Elit (a szobájában még 3 normál, összesen 30 XP és 30 parázs) | 50 | 50 | 1 | 2 (nem vérmoha) | 1 rúna és 1 legalább szokatlan páncél |
+| Elit (a szobájában még 3, két játékosnál 4 normál, összesen 30 XP és 30 parázs) | 50 | 50 | 1 | 2 (nem vérmoha) | 1 rúna és 1 legalább szokatlan páncél |
 | Boss az 1. és 2. területen | 150 | 100 | 3 | – | 1 rúna és 1 legalább ritka páncél |
 | Az utolsó boss | 150 | – | 5 | – | – |
 
@@ -126,7 +126,7 @@ A tartós erő alig számít: maximumon +9,5% élet és +8% fegyversebzés.
 ### Pihenőszoba
 - Nincs ellenfél. Itt lehet főzni, enni és parázsból fejleszteni.
 - **JAVASLAT:** a parázs négy dologra költhető: +8% élet, +8% állóképesség, +5% sebzés vagy +8% skillerő. Mindegyik legfeljebb 5-ször vehető meg.
-- **JAVASLAT:** az első fejlesztés 50 parázs, és minden vásárlás 10-zel drágítja a következőt, bármelyiket is választja. Teljes futamban 10 vásárlásra elég, és minden pihenőben jut legalább egyre.
+- **JAVASLAT:** az első fejlesztés 50 parázs, és minden vásárlás 10-zel drágítja a következőt, bármelyiket is választja. Események és titkos fülkék nélkül egy teljes futamban 10 vásárlásra elég, és minden pihenőben jut legalább egyre.
 
 ### Két játékos
 - A hálózat külön feladat, de a szabályok már erre készülnek.

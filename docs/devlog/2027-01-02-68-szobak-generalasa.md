@@ -5,7 +5,7 @@ Dátum: 2027-01-02
 
 **Miért így:** a harci szobák szabályokból épülnek, hogy minden futam más legyen, de a szobák száma és a jutalom kötött. Így a már jóváhagyott fejlődés és a parázsárak érvényben maradnak. Ezt szimuláció ellenőrizte: a 216 lehetséges területsorrendből azok buktak el, amelyekben a 2. területen az elit közvetlenül az első pihenő előtt, a 3. harcként jött, ezért ez a sorrend kimaradt. A maradék 125-ben minden pihenőben jut legalább egy fejlesztésre.
 
-**Mit vett észre a QA, és hogyan javítottuk:** az átnézés még nem futott le.
+**Mit vett észre a QA, és hogyan javítottuk:** mindkét átnézés elsőre PASS lett, hat apró pontatlansággal. A „csapdaszoba” szó két dolgot jelentett, nem derült ki, hogy a záródó ajtó a bejáratot is elzárja, és az egyforma ajtópárok újrasorsolása elrontotta volna a 70%-os arányt. A 002-ben hiányzott a két játékosra számolt létszám és az, hogy az események több parazsat adhatnak. A 004-es döntés nem hivatkozott a 010-esre. Mindet javítottuk.
 
 **Ismert hiányok:** a több ellenfél elleni harcnak még nincs specifikációja, a végigjátszható futam (#79) erre vár. A haldokló vándor története sincs megírva.
 

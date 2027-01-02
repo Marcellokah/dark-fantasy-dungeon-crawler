@@ -1,6 +1,6 @@
 class_name CharacterRoster
 extends Resource
-## Every playable character, in the order the Hub shows them.
+## Every character, ready or not, in the order the Hub shows them.
 
 @export var characters: Array[CharacterData] = []
 

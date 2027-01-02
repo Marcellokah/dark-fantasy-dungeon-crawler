@@ -42,6 +42,7 @@ display_name = "Judgement"
 script = ExtResource("1")
 id = &"paladin"
 display_name = "Paladin"
+ready_to_play = true
 base_health = 120.0
 base_stamina = 100.0
 weapons = Array[ExtResource("2")]([SubResource("sword_and_shield"), SubResource("mace"), SubResource("greathammer")])

@@ -83,6 +83,7 @@ Ha meghal, tudja, mit rontott el, és pár másodperc múlva újra próbálhatja
 | Pajzs / hárítás | jobb egérgomb / F | LB / LT |
 | Gurulás / sprint | szóköz / Shift | B / bal kar benyomva |
 | Célkövetés | Q vagy középső egérgomb | jobb kar benyomva |
+| Hely kezelése a hubban ([011](011-hub.md)) | R | A |
 | Menü | Esc | Start |
 
 A menü két pontja: Resume és Main Menu. A játék közben nem áll meg, mert két játékosnál sem állhatna. Amíg a menü nyitva van, a karakter nem mozog, nem véd, és nem indít semmit. A már futó művelet végigmegy.

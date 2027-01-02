@@ -1,0 +1,21 @@
+{
+  "issue": 147,
+  "date": "2027-01-02",
+  "result": "done",
+  "fix_rounds": 0,
+  "failures": [],
+  "trial_breaks": {
+    "total": 20,
+    "missed": 0
+  },
+  "ci_only_failures": [],
+  "slow_steps": [],
+  "repeated_manual_steps": [
+    "a mutate.mjs párhuzamos másolatait kézzel kellett kettőre korlátozni, mert nincs rá kapcsoló, és más agentek is használják a gépet"
+  ],
+  "human_corrections": [],
+  "rules_broken": [],
+  "skills_used": [
+    "godot-prompter:resource-pattern"
+  ]
+}

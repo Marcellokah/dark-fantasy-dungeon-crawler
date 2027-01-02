@@ -3,10 +3,12 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { automationStats } from '../../tools/lib/automation.mjs';
 import { findGodot, git, ROOT } from '../../tools/lib/common.mjs';
+import { PLUGIN_FIX, pluginInstalled } from '../../tools/lib/plugin.mjs';
 import { newNotes } from '../../tools/lib/patch-notes.mjs';
 
 const lines = [`Ág: ${git(['branch', '--show-current'], { allowFail: true }).trim() || 'ismeretlen'}`];
 if (!findGodot()) lines.push('A Godot nem található. Javasold a felhasználónak: node tools/doctor.mjs');
+if (!pluginInstalled()) lines.push(`A godot-prompter plugin ehhez a mappához nincs telepítve. Ha a skilljeid között nincs godot-prompter:*, szólj a felhasználónak még az első Godot-munka előtt, és add meg neki a parancsot: ${PLUGIN_FIX}`);
 const s = automationStats();
 if (s.due) lines.push(`${s.sinceLast} új feladatnapló gyűlt össze az utolsó elemzés óta. Említsd meg egy mondatban, hogy érdemes lefuttatni: /optimize`);
 console.log(lines.join('\n'));
